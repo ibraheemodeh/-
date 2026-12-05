@@ -149,3 +149,25 @@ test("progress is announced as an accessible numeric percentage",()=>{
  assert.equal(progress.attributes["aria-valuenow"],"0");
  assert.match(label.textContent,/0%/);
 });
+
+test("passenger terminal visualizes actual waiting riders and updates on a completed stage",()=>{
+ const {game,flush,document}=launch();
+ const count=()=> (document.getElementById("passengerArc").innerHTML.match(/class="arc-passenger"/g)||[]).length;
+ const gate=document.getElementById("boardingGate");
+ assert.equal(count(),48,"Stage one has three groups of 16 riders");
+ assert.match(gate.textContent,/مرجان/);
+ game.start(1);
+ assert.equal(count(),96,"Stage two has six groups of 16 riders");
+ assert.match(gate.textContent,/عسل/);
+ game.start(0);
+ let steps=0;
+ while(game.state().phase==="play"&&steps++<15){
+  flush(120);
+  if(game.state().phase!=="play")break;
+  assert.ok(game.moveSuggested());
+  flush(120);
+ }
+ assert.equal(game.state().phase,"won");
+ assert.equal(count(),0,"No riders should remain on the terminal visual");
+ assert.match(gate.textContent,/اكتمل الصعود/);
+});
