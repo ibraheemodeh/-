@@ -18,10 +18,10 @@ function launch(){
    }};
  };
  function node(id=""){
-  const el={id,children:[],dataset:{},disabled:false,textContent:"",
+  const el={id,children:[],dataset:{},attributes:{},disabled:false,textContent:"",
    style:{cssText:"",setProperty(){}},classList:makeClassList(id==="overlay"),
    append(child){this.children.push(child)},
-   setAttribute(){},remove(){},closest(){return null},
+   setAttribute(key,value){this.attributes[key]=String(value)},remove(){},closest(){return null},
    cloneNode(){return node()},
    getBoundingClientRect(){return {top:0,left:0,right:100,bottom:100,width:100,height:100}}};
   let markup="";
@@ -46,7 +46,7 @@ function launch(){
    if(selector==="#board .bus")return this.getElementById("board").children;
    return [];
   },
-  body:{append(){}}
+  body:{attributes:{},append(){},setAttribute(key,value){this.attributes[key]=String(value)}}
  };
  const cache=new Map();
  const localStorage={
@@ -72,7 +72,7 @@ function launch(){
   }
   return count;
  };
- return {game:context.game,flush,cache};
+ return {game:context.game,flush,cache,document};
 }
 
 test("a dispatched bus can be undone without consuming a move",()=>{
@@ -124,4 +124,28 @@ test("all 24 stages play through the actual game state machine without tools",()
   }
   assert.equal(game.state().phase,"won","Stage "+(stage+1)+" did not complete");
  }
+});
+
+test("light and night themes toggle without resetting gameplay",()=>{
+ const {game,cache,document}=launch();
+ const initial=game.state();
+ const toggle=document.getElementById("themeToggle");
+ assert.match(toggle.textContent,/ليلي/);
+ toggle.onclick();
+ assert.equal(cache.get("trafficTwistThemeV1"),"night");
+ assert.equal(document.body.attributes["data-theme"],"night");
+ assert.equal(toggle.attributes["aria-pressed"],"true");
+ toggle.onclick();
+ assert.equal(cache.get("trafficTwistThemeV1"),"day");
+ assert.equal(document.body.attributes["data-theme"],"day");
+ assert.equal(toggle.attributes["aria-pressed"],"false");
+ assert.equal(game.state().stage,initial.stage);
+ assert.equal(game.state().remaining,initial.remaining);
+});
+test("progress is announced as an accessible numeric percentage",()=>{
+ const {document}=launch();
+ const progress=document.getElementById("progressTrack");
+ const label=document.getElementById("progressText");
+ assert.equal(progress.attributes["aria-valuenow"],"0");
+ assert.match(label.textContent,/0%/);
 });

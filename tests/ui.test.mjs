@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const css=html.match(/<style>([\s\S]+?)<\/style>/)?.[1];
+const js=html.match(/<script>([\s\S]+?)<\/script>/)?.[1];
+
+test("responsive layout supplies a larger phone board after older narrow rules",()=>{
+ assert.ok(css);
+ const oldTiny=css.lastIndexOf("34dvh");
+ const newPhone=css.lastIndexOf(".board{width:100%;max-width:520px}");
+ assert.ok(oldTiny>=0,"Keep compatibility for original breakpoint rules");
+ assert.ok(newPhone>oldTiny,"New mobile width overrides the previous 34dvh constraint");
+ assert.match(css,/@media\(max-width:980px\)/);
+ assert.match(css, /grid-template-areas:"top" "hud" "progress" "nav" "queue" "bays" "arena" "tools" "guide"/);
+ assert.match(html,/<meta name="viewport"/);
+});
+test("night mode and high-contrast focused controls exist",()=>{
+ assert.match(css,/body\[data-theme="night"\]/);
+ assert.match(css,/button:focus-visible/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ assert.match(html,/id="themeToggle"[^>]+aria-pressed="false"/);
+ assert.match(js,/trafficTwistThemeV1/);
+ assert.match(js,/function applyVisualTheme\(mode\)/);
+});
+test("feedback and bus states are visual and accessible",()=>{
+ assert.match(html,/id="progressTrack" role="progressbar"/);
+ assert.match(html,/aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"/);
+ assert.match(html,/id="progressText"/);
+ assert.match(html,/aria-labelledby="modalTitle" aria-describedby="modalText"/);
+ assert.match(js,/is-blocked/);
+ assert.match(css,/\.bus\.is-blocked/);
+ assert.match(css,/\.group\.next/);
+});
