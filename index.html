@@ -31,15 +31,83 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff4a
 .guide{color:#9ebfcb;font-size:11px;line-height:1.55;padding:0 5px 12px}.overlay{position:fixed;inset:0;background:#031923df;display:grid;place-items:center;padding:18px;z-index:10}.modal{max-width:390px;width:100%;border:1px solid #8bcabd;background:#123b49;border-radius:24px;padding:26px;text-align:center;box-shadow:0 22px 70px #0009}.modal h2{margin:4px 0 8px;font-size:28px}.modal p{color:#d2e6df;line-height:1.6}.modal .action{width:100%;margin-top:8px}.hidden{display:none!important}
 @media(max-width:420px){body{padding:10px 8px 25px}.panel{padding:11px;border-radius:18px}.bay{min-height:70px}.group{min-width:72px}.bus{border-radius:10px}.bus:before{height:9px}.tool{font-size:10px;min-height:61px}.chip{padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Traffic Twist visual world: original vector art, no external assets. */
+:root{--ink:#17374c;--mint:#6ce9b3}
+body{color:#17374c;background:
+ radial-gradient(ellipse 14% 7% at 18% 8%,#fff9 0 70%,transparent 74%),
+ radial-gradient(ellipse 11% 5% at 82% 13%,#fff9 0 70%,transparent 74%),
+ radial-gradient(circle at 86% 5%,#ffe58d 0 38px,#ffedb580 39px 59px,transparent 60px),
+ linear-gradient(180deg,#77d3ed 0%,#b5f1ee 38%,#81c8b1 79%,#5baa8e 100%);
+ min-height:100dvh;padding:10px 15px 14px}
+.shell{max-width:1120px;display:grid;grid-template-columns:minmax(420px,540px) minmax(380px,1fr);grid-template-areas:"top top" "hud hud" "progress progress" "nav nav" "arena queue" "arena bays" "arena tools" "arena guide";grid-template-rows:auto auto auto auto auto auto auto 1fr;gap:8px 15px;align-items:start}
+.top{grid-area:top;margin:0 2px 2px}.hud{grid-area:hud;margin:0}.progress{grid-area:progress;margin:0 2px}.stages{grid-area:nav;margin:0 2px}
+.queue-panel{grid-area:queue}.bays-panel{grid-area:bays}.arena-panel{grid-area:arena}.toolbar{grid-area:tools}.guide{grid-area:guide}
+.brand{color:#fff;font-size:clamp(25px,4vw,34px);text-shadow:0 4px 0 #2670a1,0 7px 12px #196a7d66}.brand span{color:#fff5a6}.tag{color:#2a6878;font-weight:800}
+.level{background:linear-gradient(#fff8cf,#ffcc73);border:2px solid #fff7d2;color:#86512a;box-shadow:0 4px 0 #bc783c,0 8px 14px #327b8780}
+.chip{background:#ffffffd9;border:2px solid #f8ffff;color:#23767c;box-shadow:0 3px 0 #67a9b0;padding:6px 12px}.chip:first-child{color:#bd7a1d}
+.progress{background:#ffffffaa;height:8px;box-shadow:inset 0 2px #77a7a4}.progress span{background:linear-gradient(90deg,#62d3eb,#35be88)}
+.stages button{background:#ffffffc9;color:#31778b;border:2px solid #f2ffff;box-shadow:0 3px 0 #7fbbc1}.stages button.active{background:#fff092;color:#87572d}
+.panel{background:linear-gradient(155deg,#fafffdf0,#e3f7f3ee);border:2px solid #fff;color:#244b60;box-shadow:0 5px 0 #6baeb7,0 12px 23px #24778849;border-radius:22px;padding:11px 13px;margin:0}
+.section h2{color:#22576d;margin-bottom:8px;font-size:17px}.count{background:#c9ede9;color:#2a7581;font-weight:900}
+.queue{min-height:71px;gap:6px}.group{background:#ffffff;border:2px solid #d4ebdf;box-shadow:0 4px 0 #aecfd1;opacity:.74;min-width:73px;padding:5px 4px}.group.now{opacity:1;border-color:#43c897;box-shadow:0 4px 0 #48bda7,0 0 0 3px #77e8bd88}
+.group .icon{background:transparent!important;box-shadow:none!important;width:100%;height:35px;position:relative;display:flex;gap:2px}
+.rider{display:inline-block;position:relative;align-self:end;width:15px;height:19px;background:var(--route);border-radius:7px 7px 3px 3px;box-shadow:inset -3px -2px #0002,0 2px 0 #567a80}
+.rider:before{content:"";position:absolute;left:2px;top:-9px;width:11px;height:11px;border-radius:50%;background:#f5cfa9;box-shadow:inset -2px -1px #b8806233}
+.rider:after{content:"";position:absolute;bottom:-5px;left:2px;width:4px;height:6px;background:#3a6372;box-shadow:7px 0 #3a6372}
+.route-glyph{display:inline-grid;place-items:center;position:absolute;right:0;top:-9px;width:17px;height:17px;border-radius:50%;background:#fff;color:#315f71;font:900 12px system-ui;box-shadow:0 1px 2px #24526766}
+.group small{color:#31596a;font-weight:900}.queue-note{color:#5d8791}
+.bays{gap:7px}.bay{background:linear-gradient(150deg,#7caaa9,#638d91);border:2px dashed #f8ebaf;color:#e9fff8;box-shadow:inset 0 3px #416b7970;min-height:83px}.bay.empty{color:#ecf8f1}.bay.empty:before{color:#fff4a7}.bay.filled{background:linear-gradient(#7caaa9,#4e737f);border-color:#fff6ae!important}
+.bay.fresh{animation:park-in .32s ease-out}.bay-bus{position:relative;width:72%;height:27px;border:2px solid #fff9e2;border-radius:8px;background:var(--bus);box-shadow:0 4px 0 #34536b,inset 0 -4px #0002}
+.bay-bus:before{content:"";position:absolute;left:6px;right:6px;top:4px;height:9px;border-radius:3px;background:repeating-linear-gradient(90deg,#27708a 0 12px,#d0f6fd 12px 15px)}.bay-bus:after{content:"";position:absolute;bottom:-7px;left:8px;width:8px;height:8px;border-radius:50%;background:#1d3444;box-shadow:24px 0 #1d3444}
+.bay .remain{background:#ffffffdb;color:#244960;border-radius:7px;padding:2px 5px}.bay .symbol{font-size:14px;color:#23485c!important}
+.vipbay{background:linear-gradient(100deg,#ffe7a8,#ffce70);border:2px solid #fff6c1;color:#7c542b;box-shadow:0 3px #c99c54;font-weight:1000;margin-top:8px}
+.arena-panel{padding:11px}.board-wrap{padding:8px;border:3px solid #fafee5;background:linear-gradient(135deg,#99dc9d,#68bfa6);border-radius:19px;box-shadow:0 4px 0 #429883}
+.board{width:min(100%,455px);max-width:455px;background-color:#668b8b;background-image:
+ linear-gradient(to right,#faf5d680 2px,transparent 2px),
+ linear-gradient(to bottom,#faf5d680 2px,transparent 2px),
+ repeating-linear-gradient(135deg,#ffffff0b 0 3px,transparent 3px 15px);
+ background-size:20% 20%,20% 20%,auto;box-shadow:inset 0 0 0 6px #335d66a8,0 4px 12px #356b71a0;border-radius:14px}
+.board:before{content:"";position:absolute;inset:9px;border:2px dashed #e5f5d789;border-radius:6px;pointer-events:none}.board:after{border:0}
+.bus{border:3px solid #fff6de;border-radius:17px;background:linear-gradient(140deg,#ffffff85 0,transparent 35%),var(--bus);box-shadow:0 6px 0 #2f6770,0 10px 13px #234358a0,inset 0 -7px #0002;transition:transform .38s cubic-bezier(.2,.8,.1,1),opacity .38s,filter .2s}
+.bus:before{inset:5px 8px auto 8px;height:17px;background:repeating-linear-gradient(90deg,#2686a4 0 16px,#e6fbf9 16px 19px);border:2px solid #e7ffff;opacity:1}.bus:after{bottom:-8px;width:14px;height:11px;background:#1b3d4c;box-shadow:49px 0 #1b3d4c}
+.bus.vertical:before{width:17px;inset:9px 5px 9px auto;background:repeating-linear-gradient(0deg,#2686a4 0 16px,#e6fbf9 16px 19px)}
+.bus.vertical:after{left:-7px;top:16%;width:11px;height:14px;box-shadow:0 48px #1b3d4c}
+.bus .arrow{background:#ffffffea;color:#174859;border:2px solid #fff;box-shadow:0 2px 0 #306875;font-size:20px;line-height:1}.bus .small{background:#ffffffed;color:#205569;font-weight:1000;border-radius:7px;padding:2px 5px}
+.bus.depart-right{transform:translateX(290%) scale(.72);opacity:0}.bus.depart-left{transform:translateX(-290%) scale(.72);opacity:0}.bus.depart-up{transform:translateY(-290%) scale(.72);opacity:0}.bus.depart-down{transform:translateY(290%) scale(.72);opacity:0}.bus.vip-lift{transform:translateY(-160%) scale(.5) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 16px #ffe383)}
+@keyframes park-in{from{transform:translateY(-15px) scale(.75);opacity:.4}to{transform:translateY(0) scale(1);opacity:1}}
+.hint{color:#32697a;font-weight:800;margin:8px 2px 0;min-height:30px}.action{background:linear-gradient(#70d9e7,#4da8c6);border:2px solid #f4ffff;color:#fff;box-shadow:0 3px 0 #3286a0}.action.primary{background:linear-gradient(#fff29a,#ffd06b);color:#7d562a;border-color:#fff9cb;box-shadow:0 3px 0 #c7954d}.footer{margin-top:6px}.footer .action{padding:7px 8px;font-size:12px}
+.toolbar{grid-template-columns:repeat(4,1fr);margin:0}.tool{min-height:63px;background:linear-gradient(#ffffff,#d8efeb);border:2px solid #fff;color:#3a7182;box-shadow:0 4px 0 #7abcb9;font-size:12px}.tool .emoji{font-size:20px}.tool strong{color:#d28532}.guide{color:#296371;font-weight:700;font-size:11px;padding:0 4px;text-shadow:0 1px #fff9}
+.modal{background:linear-gradient(#f9ffef,#ccefea);color:#28546a;border:4px solid #fff;box-shadow:0 9px 0 #4d9ca9,0 25px 60px #093c5680}.modal p{color:#416c79}.modal h2{color:#236376}
+@media(max-width:760px){
+ body{padding:6px 8px 12px}
+ .shell{max-width:520px;display:grid;grid-template-columns:1fr;grid-template-areas:"top" "hud" "progress" "nav" "queue" "bays" "arena" "tools" "guide";grid-template-rows:auto auto auto auto auto auto auto auto auto;gap:5px}
+ .top{margin:0}.brand{font-size:23px}.tag{font-size:10px;margin-top:2px}.level{font-size:11px;padding:6px 8px}
+ .hud{gap:5px}.chip{padding:4px 7px;font-size:10px;border-width:1px}.progress{height:5px}.stages button{padding:3px 8px;font-size:10px;border-width:1px}
+ .panel{padding:7px 9px;border-radius:15px;box-shadow:0 3px 0 #6baeb7,0 6px 12px #24778835}.section h2{font-size:13px;margin:0 0 4px}.count{font-size:10px;padding:2px 7px}
+ .queue{min-height:56px;padding:2px 1px 4px}.group{min-width:60px;padding:3px}.group .icon{height:29px}.rider{width:11px;height:14px}.rider:before{width:9px;height:9px;top:-7px;left:1px}.rider:after{bottom:-4px;height:5px;box-shadow:5px 0 #3a6372}.group small{font-size:9px}.queue-note{display:none}
+ .bay{min-height:56px;border-radius:10px}.bay.empty{font-size:9px;gap:0}.bay.empty:before{font-size:18px}.bay-bus{height:21px}.bay .remain{font-size:9px;padding:1px 3px}.vipbay{margin-top:4px;padding:3px 6px;font-size:10px;border-width:1px}
+ .arena-panel{padding:6px}.board-wrap{padding:4px;border-width:2px}.board{width:min(100%,38dvh);max-width:none;margin:auto}.bus{border-radius:10px;border-width:2px}.bus:before{height:10px}.bus:after{bottom:-5px;width:9px;height:7px;box-shadow:34px 0 #1b3d4c}.bus.vertical:before{width:10px}.bus.vertical:after{width:7px;height:9px;box-shadow:0 34px #1b3d4c}.bus .arrow{font-size:13px;padding:0 3px;border-width:1px}.bus .small{font-size:8px}
+ .hint{min-height:0;margin:4px 0;font-size:10px;line-height:1.2}.footer{margin-top:3px;gap:4px}.footer .action{font-size:10px;padding:5px 3px;border-width:1px}
+ .toolbar{gap:5px}.tool{min-height:50px;padding:3px 1px;font-size:10px;border-radius:10px}.tool .emoji{font-size:17px;margin:0}.guide{font-size:9px;line-height:1.2}
+}
+@media(max-width:380px){.board{width:min(100%,39dvh)}.bay{min-height:49px}.queue{min-height:49px}.group .icon{height:24px}}
+@media(prefers-reduced-motion:reduce){.bus{transition:none!important}.bay.filled{animation:none!important}}
+
+
+.flying-rider{position:fixed;z-index:50;width:13px;height:19px;border-radius:7px 7px 3px 3px;pointer-events:none;box-shadow:0 2px 7px #21445d80,inset -3px -2px #0002}
+.flying-rider:before{content:"";position:absolute;left:1px;top:-8px;width:11px;height:11px;background:#f5cfa9;border-radius:50%}
+.bay.filled .remain{animation:count-pop .26s ease-out}
+@keyframes count-pop{50%{transform:scale(1.15)}}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div id="levelLabel" class="level"></div></header>
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
-  <section class="panel" aria-label="طابور الركاب"><div class="section"><h2>الركاب القادمون</h2><span id="queueCount" class="count"></span></div><div id="queue" class="queue"></div><p class="queue-note">الرمز واللون يحددان الحافلة المطلوبة. يصعد الركاب من أول الطابور.</p></section>
-  <section class="panel" aria-label="المواقف"><div class="section"><h2>مواقف المحطة</h2><span id="bayCount" class="count"></span></div><div id="bays" class="bays"></div><div class="vipbay"><span>⭐ موقف VIP مستقل</span><span id="vipBay">متاح بالأداة</span></div></section>
-  <section class="panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
+  <section class="panel queue-panel" aria-label="طابور الركاب"><div class="section"><h2>الركاب القادمون</h2><span id="queueCount" class="count"></span></div><div id="queue" class="queue"></div><p class="queue-note">الرمز واللون يحددان الحافلة المطلوبة. يصعد الركاب من أول الطابور.</p></section>
+  <section class="panel bays-panel" aria-label="المواقف"><div class="section"><h2>مواقف المحطة</h2><span id="bayCount" class="count"></span></div><div id="bays" class="bays"></div><div class="vipbay"><span>⭐ موقف VIP مستقل</span><span id="vipBay">متاح بالأداة</span></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">نسخة أصلية قيد التطوير، مستلهمة من قواعد رصدناها في أول أربع مراحل من اللعبة المرجعية. الأدوات مجانية للتجربة، بلا إعلانات أو مشتريات.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -67,7 +135,7 @@ const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 const $ = id => document.getElementById(id);
 const CAPACITY = 16;
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
-let boardingTimer = null, jamTimer = null, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
+let boardingTimer = null, jamTimer = null, travelTimer = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 try {
  const saved = JSON.parse(localStorage.getItem("trafficTwistV2") || "{}");
@@ -110,7 +178,7 @@ function render(){
  $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}`);b.onclick=()=>start(i);$("stageNav").append(b)});
  $("queue").innerHTML=waiting.slice(0,8).map((g,i)=>{
   const r=ROUTES[g.route];
-  return `<div class="group ${i===0?"now":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon">${r.symbol}</span><small>${r.name} · ${g.count}</small></div>`;
+  return `<div class="group ${i===0?"now":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
  }).join("")||'<div class="group now">اكتمل الطابور ✓</div>';
  const normal=normalBays();
  $("bayCount").textContent=`${normal.length} من ${bayLimit} مشغولة`;
@@ -118,7 +186,7 @@ function render(){
  $("bays").innerHTML=Array.from({length:bayLimit},(_,i)=>{
   const b=normal[i];if(!b)return '<div class="bay empty">موقف متاح</div>';
   const route=ROUTES[b.route];
-  return `<div class="bay filled" style="border-color:${route.color}" aria-label="حافلة ${route.name}، بقي ${b.need} ركاب"><span class="symbol" style="color:${route.color}">${route.symbol}</span><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
+  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
  }).join("");
  const vip=parked.find(b=>b.vip);
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
@@ -143,7 +211,7 @@ function render(){
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
 }
 function start(index){
- clearTimeout(boardingTimer);clearTimeout(jamTimer);
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);moving=false;
  stage=index;remaining=LEVELS[index].buses.map(b=>b.slice());
  waiting=LEVELS[index].queue.map(route=>({route,count:CAPACITY}));
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
@@ -151,22 +219,38 @@ function start(index){
  render();scheduleBoarding();
 }
 function dispatch(bus,button){
- if(phase!=="play")return;
- if(vipPicking){
-  if(parked.some(b=>b.vip)){say("موقف VIP مشغول.");return}
-  remaining=remaining.filter(b=>b!==bus);parked.push({route:bus[5],need:CAPACITY,vip:true});
-  tools.vip--;vipPicking=false;moves++;saveMeta();
-  say(`التقطت المروحية حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`);
- } else {
-  if(!clearExit(bus)){
-   button.classList.add("blocked");say("الطريق محجوب. حرّك الحافلة التي تعترض السهم.");
-   setTimeout(()=>button.classList.remove("blocked"),700);return;
-  }
-  if(normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
-  remaining=remaining.filter(b=>b!==bus);parked.push({route:bus[5],need:CAPACITY,vip:false});
-  moves++;say(`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+ if(phase!=="play"||moving)return;
+ const vip=vipPicking;
+ if(vip&&parked.some(b=>b.vip)){say("موقف VIP مشغول.");return}
+ if(!vip&&!clearExit(bus)){
+  button.classList.add("blocked");say("الطريق محجوب. حرّك الحافلة التي تعترض السهم.");
+  setTimeout(()=>button.classList.remove("blocked"),700);return;
  }
- render();scheduleBoarding();checkState();
+ if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
+ moving=true;
+ button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
+ say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تغادر الساحة إلى المحطة...");
+ travelTimer=setTimeout(()=>{
+  if(phase!=="play")return;
+  remaining=remaining.filter(b=>b!==bus);
+  parked.push({route:bus[5],need:CAPACITY,vip});
+  if(vip){tools.vip--;vipPicking=false;saveMeta()}
+  moves++;moving=false;
+  say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+  render();scheduleBoarding();checkState();
+ },380);
+}
+function animateBoarding(group,bus){
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+ const source=[...document.querySelectorAll("#queue .group")][waiting.indexOf(group)];
+ const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][normalBays().indexOf(bus)];
+ if(!source||!target)return;
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const rider=document.createElement("span");rider.className="flying-rider";rider.style.background=ROUTES[group.route].color;
+ rider.style.left=(a.left+a.width/2)+"px";rider.style.top=(a.top+a.height/2)+"px";document.body.append(rider);
+ if(!rider.animate){rider.remove();return}
+ const animation=rider.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.55)`,opacity:.2}],{duration:510,easing:"cubic-bezier(.2,.7,.2,1)"});
+ animation.onfinish=()=>rider.remove();animation.oncancel=()=>rider.remove();
 }
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
@@ -180,6 +264,7 @@ function scheduleBoarding(){
    const bus=parked.find(b=>b.route===group.route&&b.need>0);
    if(!bus)continue;
    const amount=Math.min(2,group.count,bus.need);
+   animateBoarding(group,bus);
    group.count-=amount;bus.need-=amount;boarding+=amount;
    if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
   }
@@ -212,19 +297,19 @@ function checkState(){
  }
 }
 function addSlot(){
- if(phase!=="play"||slotUsed)return;
+ if(phase!=="play"||slotUsed||moving)return;
  slotUsed=true;bayLimit++;say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
  render();scheduleBoarding();checkState();
 }
 function sortQueue(){
- if(stage<1||tools.sort<1||phase!=="play")return;
+ if(stage<1||tools.sort<1||phase!=="play"||moving)return;
  const index=waiting.findIndex((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
  if(index<0){say("لا توجد مجموعة ركاب في الخلف تطابق حافلة منتظرة.");return}
  const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;saveMeta();
  say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
 function shuffleBuses(){
- if(stage<2||tools.shuffle<1||phase!=="play")return;
+ if(stage<2||tools.shuffle<1||phase!=="play"||moving)return;
  const target=remaining.find(b=>b[5]===waiting[0]?.route&&!clearExit(b));
  const free=remaining.find(b=>b!==target&&clearExit(b));
  if(!target||!free){say("لا توجد حافلة محجوبة باللون المطلوب لتبديلها الآن.");return}
@@ -235,7 +320,7 @@ $("restart").onclick=()=>start(stage);
 $("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
 $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. غادرت الحافلة عند اكتمال 16 راكبًا. الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
-$("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play")return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
+$("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
 start(unlocked);
 
