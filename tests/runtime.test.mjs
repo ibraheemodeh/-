@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 24 stages play through the actual game state machine without tools",()=>{
+test("all 40 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<24;stage++){
+ for(let stage=0;stage<40;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -170,4 +170,40 @@ test("passenger terminal visualizes actual waiting riders and updates on a compl
  assert.equal(game.state().phase,"won");
  assert.equal(count(),0,"No riders should remain on the terminal visual");
  assert.match(gate.textContent,/اكتمل الصعود/);
+});
+
+test("sound is user opt-in, persistent and does not affect game state",()=>{
+ const {game,cache,document}=launch();
+ const button=document.getElementById("soundToggle");
+ const initial=game.state();
+ assert.equal(button.attributes["aria-pressed"],"false","sound should start muted");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistSoundV1"),"on");
+ assert.equal(button.attributes["aria-pressed"],"true");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistSoundV1"),"off");
+ assert.equal(button.attributes["aria-pressed"],"false");
+ assert.deepEqual(game.state(),initial);
+});
+
+test("earned coins purchase a booster and save it without losing the live run",()=>{
+ const {game,flush,cache,document}=launch();
+ let steps=0;
+ while(game.state().phase==="play"&&steps++<15){
+  flush(100);
+  if(game.state().phase!=="play")break;
+  assert.ok(game.moveSuggested());
+  flush(100);
+ }
+ assert.equal(game.state().coins,20);
+ game.start(1);
+ document.getElementById("shop").onclick();
+ assert.equal(document.getElementById("shopPanel").classList.contains("hidden"),false);
+ document.getElementById("buySort").onclick();
+ assert.equal(game.state().coins,0);
+ const saved=JSON.parse(cache.get("trafficTwistV2"));
+ const run=JSON.parse(cache.get("trafficTwistRunV1"));
+ assert.equal(saved.tools.sort,3);
+ assert.equal(run.tools.sort,3);
+ assert.equal(document.getElementById("buySort").disabled,true,"Cannot purchase without coins");
 });

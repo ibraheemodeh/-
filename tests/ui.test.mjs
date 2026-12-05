@@ -47,3 +47,20 @@ test("reference-inspired screen stacks live terminal, parking strip, bus lot and
  assert.match(js,/visible=waiting\.flatMap/);
  assert.match(css,/@media\(max-width:520px\)/);
 });
+
+test("audio button and victory effect have an accessible, reduced-motion-safe implementation",()=>{
+ assert.match(html,/id="soundToggle"[^>]*aria-pressed="false"/);
+ assert.match(js,/trafficTwistSoundV1/);
+ assert.match(js,/function playSound\(kind\)/);
+ assert.match(css,/\.modal\.won/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
+
+test("earned-coin shop is labeled and does not advertise paid purchases",()=>{
+ for(const id of ["shop","shopPanel","shopBalance","buySort","buyShuffle","buyVip"])
+  assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(js,/function purchaseTool\(kind\)/);
+ assert.match(js,/const SHOP_PRICES=\{sort:20,shuffle:25,vip:30\}/);
+ assert.match(js,/d\.tools\[k\]>99/);
+ assert.match(css,/\.shop-option:disabled/);
+});

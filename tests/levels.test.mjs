@@ -63,8 +63,8 @@ function solve(level){
 }
 
 test("inline JavaScript parses cleanly",()=>assert.doesNotThrow(()=>new vm.Script(code)));
-test("exactly 24 stages, and each bus has a matching passenger group",()=>{
- assert.equal(levels.length,24);
+test("exactly 40 stages, and each bus has a matching passenger group",()=>{
+ assert.equal(levels.length,40);
  for(const [index,level] of levels.entries()){
   assert.equal(level.buses.length,level.queue.length,"Stage "+(index+1));
   const busRoutes=level.buses.map(bus=>bus[5]).sort();
@@ -84,7 +84,7 @@ test("exactly 24 stages, and each bus has a matching passenger group",()=>{
   }
  }
 });
-test("all 24 stages have a win path without paid tools",()=>{
+test("all 40 stages have a win path without paid tools",()=>{
  for(const [i,stage] of levels.entries())
   assert.equal(solve(stage),true,"Stage "+(i+1)+" should be solvable");
 });
@@ -95,4 +95,19 @@ test("undo, score indicators and persistent best result are connected",()=>{
  assert.match(code,/bestStars\[stage\]/);
  assert.match(code,/function saveRun\(\)/);
  assert.match(code,/function resumeRun\(\)/);
+});
+
+test("sixteen new layouts are independently arranged, reproducible and not symmetry clones",()=>{
+ const original=levels.slice(0,24);
+ const newLevels=levels.slice(24);
+ assert.equal(newLevels.length,16);
+ const shape=level=>level.buses.map(([,r,c,axis,dir])=>[r,c,axis,dir].join("-")).sort().join("|");
+ const existing=new Set(original.map(shape));
+ assert.equal(new Set(newLevels.map(shape)).size,16,"new puzzles must have unique bus layouts");
+ for(const level of newLevels){
+  assert.ok(!existing.has(shape(level)),"new puzzle must not repeat an old geometry");
+  assert.ok(level.buses.length>=6&&level.buses.length<=9);
+ }
+ const duplicate=JSON.parse(JSON.stringify(vm.runInNewContext(code.slice(start,finish)+"\nLEVELS")));
+ assert.deepEqual(newLevels,duplicate.slice(24),"generated stages must remain deterministic across reloads");
 });
