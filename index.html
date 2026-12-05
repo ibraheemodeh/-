@@ -1083,7 +1083,49 @@ function checkState(){
   },1000);
  }
 }
+function denseWinningPath(){
+ const known=LEVELS[stage].solution;
+ if(!known)return null;
+ const board=remaining.map(bus=>bus.slice());
+ const staged=parked.map(b=>({...b}));
+ let line=waiting.map(g=>({...g}));
+ const plan=known.filter(id=>board.some(b=>b[0]===id));
+ const unload=()=>{
+  let repeat;
+  do{
+   repeat=false;
+   for(const group of line.slice(0,2)){
+    const bus=staged.find(b=>b.route===group.route&&b.need>0);
+    if(!bus)continue;
+    const amount=Math.min(group.count,bus.need);
+    if(amount<1)continue;
+    group.count-=amount;bus.need-=amount;repeat=true;
+    if(bus.need===0)staged.splice(staged.indexOf(bus),1);
+   }
+   line=line.filter(g=>g.count>0);
+  }while(repeat);
+ };
+ unload();
+ for(const id of plan){
+  const selected=board.find(b=>b[0]===id);
+  if(!selected||staged.filter(b=>!b.vip).length>=bayLimit)return null;
+  const occupied=new Set(board.filter(b=>b!==selected).flatMap(b=>cells(b).map(p=>p.join(","))));
+  const [,r,c,axis,dir]=selected,size=LEVELS[stage].size||5;
+  let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
+  let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
+  const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
+  while(y>=0&&y<size&&x>=0&&x<size){
+   if(occupied.has(y+","+x))return null;
+   y+=dy;x+=dx;
+  }
+  staged.push({route:selected[5],need:CAPACITY,vip:false});
+  board.splice(board.indexOf(selected),1);
+  unload();
+ }
+ return !board.length&&!line.length&&!staged.length?plan:null;
+}
 function winningPath(){
+ if(LEVELS[stage].solution)return denseWinningPath();
  const busById=new Map(remaining.map(b=>[b[0],b]));
  const size=LEVELS[stage].size||5;
  const drain=s=>{
@@ -1144,7 +1186,7 @@ $("hint").onclick=()=>{
  if(phase!=="play"||moving)return;
  if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
  const path=winningPath();
- if(!path?.length){say("لا يظهر مسار فوز دون أداة من هذا الوضع. استخدم أداة مناسبة أو أعد المرحلة.");return}
+ if(!path?.length){say("لم أجد مسارًا مضمونًا من هذا الوضع. جرّب التراجع عن حركة أو استخدم أداة أو أعد المرحلة.");return}
  hintsTaken++;playSound("hint");saveRun();
  const bus=remaining.find(b=>b[0]===path[0]);
  const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
