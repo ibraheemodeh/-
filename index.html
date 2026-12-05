@@ -41,7 +41,7 @@ body{color:#17374c;background:
  linear-gradient(180deg,#77d3ed 0%,#b5f1ee 38%,#81c8b1 79%,#5baa8e 100%);
  min-height:100dvh;padding:10px 15px 14px}
 .shell{max-width:1120px;display:grid;grid-template-columns:minmax(420px,540px) minmax(380px,1fr);grid-template-areas:"top top" "hud hud" "progress progress" "nav nav" "arena queue" "arena bays" "arena tools" "arena guide";grid-template-rows:auto auto auto auto auto auto auto 1fr;gap:8px 15px;align-items:start}
-.top{grid-area:top;margin:0 2px 2px}.hud{grid-area:hud;margin:0}.progress{grid-area:progress;margin:0 2px}.stages{grid-area:nav;margin:0 2px}
+.top{grid-area:top;margin:0 2px 2px}.hud{grid-area:hud;margin:0}.progress{grid-area:progress;margin:0 2px}.shell>*{min-width:0}.stages{grid-area:nav;margin:0 2px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin}.stages button{flex:0 0 auto}
 .queue-panel{grid-area:queue}.bays-panel{grid-area:bays}.arena-panel{grid-area:arena}.toolbar{grid-area:tools}.guide{grid-area:guide}
 .brand{color:#fff;font-size:clamp(25px,4vw,34px);text-shadow:0 4px 0 #2670a1,0 7px 12px #196a7d66}.brand span{color:#fff5a6}.tag{color:#2a6878;font-weight:800}
 .level{background:linear-gradient(#fff8cf,#ffcc73);border:2px solid #fff7d2;color:#86512a;box-shadow:0 4px 0 #bc783c,0 8px 14px #327b8780}
@@ -86,7 +86,7 @@ body{color:#17374c;background:
 .modal{background:linear-gradient(#f9ffef,#ccefea);color:#28546a;border:4px solid #fff;box-shadow:0 9px 0 #4d9ca9,0 25px 60px #093c5680}.modal p{color:#416c79}.modal h2{color:#236376}
 @media(max-width:760px){
  body{padding:6px 8px 12px}
- .shell{max-width:520px;display:grid;grid-template-columns:1fr;grid-template-areas:"top" "hud" "progress" "nav" "queue" "bays" "arena" "tools" "guide";grid-template-rows:auto auto auto auto auto auto auto auto auto;gap:5px}
+ .shell{max-width:520px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "hud" "progress" "nav" "queue" "bays" "arena" "tools" "guide";grid-template-rows:auto auto auto auto auto auto auto auto auto;gap:5px}
  .top{margin:0}.brand{font-size:23px}.tag{font-size:10px;margin-top:2px}.level{font-size:11px;padding:6px 8px}
  .hud{gap:5px}.chip{padding:4px 7px;font-size:10px;border-width:1px}.progress{height:5px}.stages button{padding:3px 8px;font-size:10px;border-width:1px}
  .panel{padding:7px 9px;border-radius:15px;box-shadow:0 3px 0 #6baeb7,0 6px 12px #24778835}.section h2{font-size:13px;margin:0 0 4px}.count{font-size:10px;padding:2px 7px}
@@ -146,7 +146,11 @@ const LEVELS = [
   {name:"الانعطافة الأخيرة", queue:["amber","leaf","mint","rose","pearl","violet","sky","gold","coral"], buses:[
     ["a",0,0,"h","right","coral"],["b",0,3,"v","down","sky"],["c",2,1,"h","left","amber"],
     ["d",3,3,"v","down","violet"],["e",3,0,"v","down","leaf"],["f",1,4,"v","up","rose"],
-    ["g",4,1,"h","left","mint"],["h",1,1,"h","right","gold"],["i",3,4,"v","down","pearl"]]}
+    ["g",4,1,"h","left","mint"],["h",1,1,"h","right","gold"],["i",3,4,"v","down","pearl"]]},
+  {name:"دوّار المدينة", queue:["coral","gold","sky","mint","pearl","amber"], buses:[["a",2,2,"v","down","mint"],["b",0,3,"v","up","gold"],["c",0,0,"v","up","pearl"],["d",2,4,"v","down","coral"],["e",3,0,"v","down","sky"],["f",4,2,"h","left","amber"]]},
+  {name:"المخرج المزدوج", queue:["amber","leaf","rose","coral","sky","gold","pearl"], buses:[["a",0,0,"h","right","gold"],["b",3,1,"h","right","pearl"],["c",1,2,"h","left","coral"],["d",0,4,"v","down","sky"],["e",2,1,"h","left","amber"],["f",1,0,"v","down","leaf"],["g",4,3,"h","left","rose"]]},
+  {name:"ساعة الازدحام", queue:["violet","amber","leaf","sky","pearl","coral","rose","mint"], buses:[["a",2,2,"v","down","pearl"],["b",1,0,"h","right","coral"],["c",1,3,"h","right","sky"],["d",0,0,"h","right","amber"],["e",2,3,"v","down","leaf"],["f",2,1,"v","up","rose"],["g",4,2,"h","right","violet"],["h",3,0,"v","down","mint"]]},
+  {name:"رحلة الختام", queue:["sky","leaf","violet","coral","pearl","rose","gold","mint","amber"], buses:[["a",1,4,"v","down","coral"],["b",0,1,"h","left","sky"],["c",2,1,"v","down","amber"],["d",2,0,"v","down","leaf"],["e",2,2,"h","right","rose"],["f",4,2,"h","left","violet"],["g",1,2,"h","left","mint"],["h",3,2,"h","left","gold"],["i",0,3,"h","left","pearl"]]}
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#ff9384"},sky:{name:"سماء",symbol:"●",color:"#89d1ff"},amber:{name:"عسل",symbol:"▲",color:"#ffd279"},leaf:{name:"ورق",symbol:"✦",color:"#a9e878"},rose:{name:"ورد",symbol:"♥",color:"#f5a2c7"},violet:{name:"ليل",symbol:"⬟",color:"#c8a6f7"},mint:{name:"نعناع",symbol:"✚",color:"#7ae3cd"},gold:{name:"شمس",symbol:"☀",color:"#fae889"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#f1f3ed"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -156,6 +160,7 @@ const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 const $ = id => document.getElementById(id);
 const CAPACITY = 16;
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
+const RUN_KEY = "trafficTwistRunV1";
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 try {
@@ -167,6 +172,30 @@ try {
 } catch(e) {}
 function saveMeta(){
  try {localStorage.setItem("trafficTwistV2",JSON.stringify({unlocked,coins,rewarded,tools}))} catch(e) {}
+}
+function saveRun(){
+ try {
+  if(phase!=="play"){localStorage.removeItem(RUN_KEY);return}
+  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,bayLimit,slotUsed,moves,tools}));
+ } catch(e) {}
+}
+function resumeRun(){
+ try {
+  const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");
+  if(!d||d.v!==1||!Number.isInteger(d.stage)||d.stage<0||d.stage>unlocked||d.stage>=LEVELS.length)return false;
+  const source=LEVELS[d.stage],sourceIds=new Map(source.buses.map(b=>[b[0],b]));
+  const legalRoutes=new Set(source.queue),seenIds=new Set(),seenSlots=new Set();
+  if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
+  if(!Number.isInteger(d.bayLimit)||![4,5].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit===5))return false;
+  if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>2))return false;
+  if(d.remaining.some(b=>!Array.isArray(b)||b.length!==6||!sourceIds.has(b[0])||seenIds.has(b[0])||b.slice(1,5).some((v,i)=>v!==sourceIds.get(b[0])[i+1])||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
+  if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>CAPACITY))return false;
+  if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>CAPACITY||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
+  if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
+  stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
+  bayLimit=d.bayLimit;slotUsed=d.slotUsed;moves=d.moves;tools={...d.tools};phase="play";vipPicking=false;moving=false;
+  saveMeta();render();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
+ }catch(e){return false}
 }
 function cells(bus){const [,r,c,axis]=bus;return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]]}
 function blockerFor(bus){
@@ -236,6 +265,7 @@ function render(){
  $("vipTool").disabled=stage<3||tools.vip===0||phase!=="play"||!!vip;
  $("slotTool").disabled=slotUsed||phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
+ saveRun();
 }
 function start(index){
  clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);travelGhost?.remove();travelGhost=null;moving=false;
@@ -336,18 +366,19 @@ function checkState(){
  clearTimeout(jamTimer);
  if(!waiting.length&&!remaining.length&&!parked.length){
   phase="won";unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
-  if(!rewarded.includes(stage)){coins+=20;rewarded.push(stage)}
+  const firstWin=!rewarded.includes(stage);
+  if(firstWin){coins+=20;rewarded.push(stage)}
   saveMeta();render();
-  showModal("رحلة ناجحة!","أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة عند الفوز الأول.",stage<LEVELS.length-1?"المرحلة التالية":"العب من البداية",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
+  showModal("رحلة ناجحة!",firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
   return;
  }
  const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
  const full=normalBays().length>=bayLimit;
  const canDispatch=!full&&remaining.some(clearExit);
  const canSort=stage>=1&&tools.sort>0&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
- const canShuffle=stage>=2&&tools.shuffle>0&&remaining.some(b=>b[5]===waiting[0]?.route&&!clearExit(b))&&remaining.some(clearExit);
+ const canShuffle=!full&&stage>=2&&tools.shuffle>0&&remaining.some(b=>b[5]===waiting[0]?.route&&!clearExit(b))&&remaining.some(clearExit);
  const canVip=stage>=3&&tools.vip>0&&remaining.length>0&&!parked.some(b=>b.vip);
- const canSlot=full&&!slotUsed;
+ const canSlot=full&&!slotUsed&&remaining.some(clearExit);
  if(waiting.length&&!boarding&&!canDispatch){
   if(canSort||canShuffle||canVip||canSlot){
    say(canSlot?"المواقف ممتلئة. أضف الموقف الخامس أو استخدم أداة.":"الطريق متوقف. استخدم أداة مناسبة أو أعد المرحلة.");
@@ -389,7 +420,7 @@ $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفت�
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
-start(unlocked);
+if(!resumeRun())start(unlocked);
 
 </script>
 </body>
