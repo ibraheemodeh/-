@@ -234,3 +234,15 @@ test("crowded stages use 7-cell geometry and precomputed safe hint paths",()=>{
  assert.match(document.getElementById("board").style.backgroundSize,/14\.285/);
  assert.ok(game.moveSuggested(),"Dense stage should have a safe starting dispatch");
 });
+
+test("arcade action menu exposes help, shop and reset without crowding the game",()=>{
+ const {document}=launch();
+ const toggle=document.getElementById("extrasToggle"),drawer=document.getElementById("extrasMenu");
+ assert.equal(drawer.classList.contains("hidden"),true);
+ toggle.onclick();
+ assert.equal(drawer.classList.contains("hidden"),false);
+ assert.equal(toggle.attributes["aria-expanded"],"true");
+ toggle.onclick();
+ assert.equal(drawer.classList.contains("hidden"),true);
+ assert.equal(toggle.attributes["aria-expanded"],"false");
+});
