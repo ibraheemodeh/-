@@ -1,7 +1,7 @@
 name: Traffic Twist gameplay checks
 on:
   push:
-    branches: [main, feature/traffic-twist-gameplay-24-levels]
+    branches: [main, 'feature/**']
   pull_request:
 permissions:
   contents: read
