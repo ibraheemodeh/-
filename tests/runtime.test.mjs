@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 40 stages play through the actual game state machine without tools",()=>{
+test("all 52 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<40;stage++){
+ for(let stage=0;stage<52;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -224,4 +224,13 @@ test("arcade road shows person-shaped walkers based on real queue and stage pick
  assert.equal(toggle.attributes["aria-expanded"],"false");
  game.start(1);
  assert.equal((document.getElementById("passengerArc").innerHTML.match(/class="person-face"/g)||[]).length,96);
+});
+
+test("crowded stages use 7-cell geometry and precomputed safe hint paths",()=>{
+ const {game,document}=launch();
+ game.start(46);
+ assert.equal(game.state().remaining,18);
+ assert.equal(document.getElementById("board").children.length,18);
+ assert.match(document.getElementById("board").style.backgroundSize,/14\.285/);
+ assert.ok(game.moveSuggested(),"Dense stage should have a safe starting dispatch");
 });
