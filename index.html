@@ -704,6 +704,51 @@ function generatedChallenge(index){
  throw Error("Cannot generate puzzle "+(25+index));
 }
 
+const DENSE_NAMES=["دوار السفن","مهرجان الحافلات","بوابة النور","زحمة وسط البلد","موقف الشاطئ","رحلة الألوان","عقدة الميناء","الشارع الملكي","ساعة الذروة","ساحة الفرح","متاهة المحطة","الطريق الأخير"];
+function denseChallenge(index){
+ const size=7,count=12+index%7,colors=["coral","sky","amber","leaf","rose","violet","mint","gold","pearl"];
+ let seed=(9485731+index*9029)>>>0;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const shuffle=x=>{const a=x.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const candidates=[];
+ for(const axis of ["h","v"])
+  for(let row=0;row<size-(axis==="v"?1:0);row++)
+   for(let col=0;col<size-(axis==="h"?1:0);col++)
+    for(const dir of (axis==="h"?["left","right"]:["up","down"]))candidates.push([row,col,axis,dir]);
+ const cells=b=>b[3]==="h"?[[b[1],b[2]],[b[1],b[2]+1]]:[[b[1],b[2]],[b[1]+1,b[2]]];
+ const canExit=(bus,list)=>{
+  const occupied=new Set(list.filter(b=>b!==bus).flatMap(b=>cells(b).map(p=>p.join(","))));
+  const [,r,c,axis,dir]=bus;
+  let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
+  let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
+  const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
+  while(y>=0&&y<size&&x>=0&&x<size){if(occupied.has(y+","+x))return false;y+=dy;x+=dx}
+  return true;
+ };
+ for(let trial=0;trial<2500;trial++){
+  const occupied=new Set(),placed=[];
+  for(const [row,col,axis,dir] of shuffle(candidates)){
+   const squares=axis==="h"?[[row,col],[row,col+1]]:[[row,col],[row+1,col]];
+   if(squares.some(cell=>occupied.has(cell.join(","))))continue;
+   for(const cell of squares)occupied.add(cell.join(","));
+   placed.push([row,col,axis,dir]);if(placed.length===count)break;
+  }
+  if(placed.length!==count)continue;
+  const routeList=shuffle(Array.from({length:count},(_,i)=>colors[(i+index)%colors.length]));
+  const buses=placed.map((arr,i)=>[String.fromCharCode(97+i),...arr,routeList[i]]);
+  const exits=buses.filter(b=>canExit(b,buses)).length;
+  if(exits<2||exits>8)continue;
+  const left=buses.slice(),order=[],queue=[];
+  while(left.length){
+   const options=left.filter(bus=>canExit(bus,left));if(!options.length)break;
+   const picked=options[Math.floor(rand()*options.length)];
+   order.push(picked[0]);queue.push(picked[5]);left.splice(left.indexOf(picked),1);
+  }
+  if(!left.length)return {name:DENSE_NAMES[index],size,queue,buses,solution:order};
+ }
+ throw Error("Dense puzzle generation failed: "+index);
+}
+
 // Symmetric variations are fully equivalent to the original solvable layouts.
 const LEVELS = [
  ...BASE_LEVELS,
@@ -716,7 +761,8 @@ const LEVELS = [
    return axis==="h"?[id,c,4-r,"v",turned,route]:[id,c,3-r,"h",turned,route];
   })
  }))),
- ...Array.from({length:16},(_,i)=>generatedChallenge(i))
+ ...Array.from({length:16},(_,i)=>generatedChallenge(i)),
+ ...Array.from({length:12},(_,i)=>denseChallenge(i))
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#fb5d65"},sky:{name:"سماء",symbol:"●",color:"#369eea"},amber:{name:"عسل",symbol:"▲",color:"#ffca38"},leaf:{name:"ورق",symbol:"✦",color:"#55cc6d"},rose:{name:"ورد",symbol:"♥",color:"#f65bb4"},violet:{name:"ليل",symbol:"⬟",color:"#ae69e7"},mint:{name:"نعناع",symbol:"✚",color:"#28cdd2"},gold:{name:"شمس",symbol:"☀",color:"#ffc947"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#eff7ff"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -774,11 +820,12 @@ function resumeRun(){
 function cells(bus){const [,r,c,axis]=bus;return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]]}
 function blockerFor(bus){
  const occupied=new Map(remaining.filter(b=>b!==bus).flatMap(b=>cells(b).map(([r,c])=>[r+","+c,b])));
+ const size=LEVELS[stage].size||5;
  const [,r,c,axis,dir]=bus;
  let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
  let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
  const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
- while(y>=0&&y<5&&x>=0&&x<5){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
+ while(y>=0&&y<size&&x>=0&&x<size){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
  return null;
 }
 function clearExit(bus){return !blockerFor(bus)}
@@ -851,7 +898,7 @@ function renderPassengerArc(){
  $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
 }
 function render(){
- const level=LEVELS[stage], left=waiting.reduce((n,g)=>n+g.count,0), total=level.queue.length*CAPACITY;
+ const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
  $("undo").disabled=phase!=="play"||moving||history.length===0;
@@ -881,10 +928,11 @@ function render(){
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
  $("boardCount").textContent=`${remaining.length} حافلة`;
  $("board").innerHTML="";
+ $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
  for(const b of remaining){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
   button.type="button";button.className="bus "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked");button.dataset.busId=b[0];
-  button.style.cssText=`--bus:${info.color};top:calc(${r*20}% + 3px);left:calc(${c*20}% + 3px);width:calc(${axis==="h"?40:20}% - 6px);height:calc(${axis==="v"?40:20}% - 6px)`;
+  button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
   button.innerHTML=`<span class="arrow">${ARROW[dir]}</span><span>${info.symbol}</span><span class="small">${info.name}</span>${stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':""}`;
@@ -1037,6 +1085,7 @@ function checkState(){
 }
 function winningPath(){
  const busById=new Map(remaining.map(b=>[b[0],b]));
+ const size=LEVELS[stage].size||5;
  const drain=s=>{
   let changed;
   do{
@@ -1064,7 +1113,7 @@ function winningPath(){
    let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
    const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
    let free=true;
-   while(y>=0&&y<5&&x>=0&&x<5){const other=occupied.get(y+","+x);if(other&&other!==bus[0]){free=false;break}y+=dy;x+=dx}
+   while(y>=0&&y<size&&x>=0&&x<size){const other=occupied.get(y+","+x);if(other&&other!==bus[0]){free=false;break}y+=dy;x+=dx}
    if(!free)continue;
    queue.push(drain({ids:state.ids.filter(id=>id!==bus[0]),park:[...state.park,{route:bus[5],vip:false}],wait:state.wait.slice(),path:[...state.path,bus[0]]}));
   }
