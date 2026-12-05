@@ -96,7 +96,7 @@ test("four-button action bar retains the full set of accessible controls",()=>{
 test("SVG bus models, proper exiting motion and actual person count have regression guards",()=>{
  assert.match(js,/function renderBusRoof\(bus,covered=false\)/);
  assert.match(js,/viewBox="\$\{view\}"/);
- assert.match(js,/button\.innerHTML=renderBusRoof\(b\)/);
+ assert.match(js,/button\.innerHTML=renderBusRoof\(b,covered\)/);
  assert.match(css,/\.bus\.illustrated:before,\.bus\.illustrated:after\{display:none!important\}/);
  assert.match(css,/\.bus\.illustrated \.vehicle-art/);
  assert.match(js,/const turnPoint=vip\?/);
@@ -140,7 +140,7 @@ test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fall
 });
 
 test("colorful 3D vehicle bodies and large tappable bus picker are always available",()=>{
- assert.match(js,/const paint=this\.palette\[bus\[5\]\]/);
+ assert.match(js,/const paint=covered\?"#414b67":this\.palette\[bus\[5\]\]/);
  assert.match(js,/function renderBusPicker\(\)/);
  assert.match(js,/function closeBusPicker\(\)/);
  assert.match(js,/renderBusPicker\(\);/);
