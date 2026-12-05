@@ -829,6 +829,9 @@ body[data-theme="night"] .pick-bus small{color:#b8f1db}
 }
 @media(max-width:340px){.pick-bus{padding:3px;grid-template-columns:24px 1fr 16px}.pick-bus .pick-swatch{width:23px;height:23px}.pick-bus .pick-name{font-size:10px}.scene-shortcut{font-size:10px}}
 
+
+/* Keep the 3D vehicle visible through the full 860 ms departure tween. */
+
 </style>
 </head>
 <body>
@@ -1244,13 +1247,15 @@ function dispatch(bus,button){
  }
  if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
  recordHistory();moving=true;playSound(vip?"vip":"move");
- if(isWebGLWorld())trafficWorld3D.depart(bus,vip);
+ const active3D=isWebGLWorld();
+ const reducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ if(active3D&&!reducedMotion)trafficWorld3D.depart(bus,vip);
  const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
  const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
  const goal=destination?.getBoundingClientRect();
- const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
- const fly=!!(goal&&button.animate&&!reduced&&!isWebGLWorld());
- let travelDuration=380;
+ const reduced=reducedMotion;
+ const fly=!!(goal&&button.animate&&!reduced&&!active3D);
+ let travelDuration=active3D&&!reduced?860:380;
  if(fly){
   const ghost=button.cloneNode(true);ghost.classList.add("travel-bus");ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
   ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;z-index:60;pointer-events:none;transform-origin:center`;
