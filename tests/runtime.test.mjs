@@ -18,7 +18,7 @@ function launch(){
    }};
  };
  function node(id=""){
-  const el={id,children:[],disabled:false,textContent:"",
+  const el={id,children:[],dataset:{},disabled:false,textContent:"",
    style:{cssText:"",setProperty(){}},classList:makeClassList(id==="overlay"),
    append(child){this.children.push(child)},
    setAttribute(){},remove(){},closest(){return null},
