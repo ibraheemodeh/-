@@ -179,3 +179,10 @@ test("mystery-bus feature masks obstructed buses across CSS, SVG and 3D",()=>{
  assert.match(js,/renderBusRoof\(b,covered\)/);
  assert.match(js,/covered\?"\?":info\.symbol/);
 });
+
+test("3D zoom is an accessible optional control adjacent to the camera",()=>{
+ assert.match(html,/id="zoomQuick"/);
+ assert.match(js,/cycleZoom\(\)\{/);
+ assert.match(js,/\$\("zoomQuick"\)\.onclick/);
+ assert.match(css,/#zoomQuick:not\(:disabled\)/);
+});
