@@ -642,6 +642,23 @@ body[data-theme="night"] .footer #restart{background:#28556c;color:#def7ff;borde
 body[data-theme="night"] .footer #extrasToggle{background:#77623c;color:#fff1bf;border-color:#bb9b5c}
 @media(max-width:520px){.footer .action{min-height:39px;font-size:10px}.extras-menu .action{min-height:36px;font-size:10px}}
 
+
+/* Original toy-bus SVG models, actual front and wheel geometry for all directions. */
+.bus.illustrated{display:block;overflow:visible;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;isolation:isolate;touch-action:manipulation;transition:transform .22s ease,filter .2s ease,opacity .28s ease}
+.bus.illustrated:before,.bus.illustrated:after{display:none!important}
+.bus.illustrated:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.bus.illustrated.is-blocked{filter:saturate(.83) brightness(.92)}
+.bus.illustrated:not(.is-blocked){outline:0}
+.bus.illustrated .vehicle-art{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 1px #213344b0) drop-shadow(0 5px 4px #203d6080)}
+.bus.illustrated.vertical .vehicle-art{filter:drop-shadow(2px 2px 1px #213344b0) drop-shadow(3px 5px 4px #203d6080)}
+.bus.illustrated.suggested .vehicle-art{filter:drop-shadow(0 0 6px #fff8a7) drop-shadow(0 0 8px #ffdf6b)}
+.bus.illustrated.blocked .vehicle-art{filter:drop-shadow(0 2px 2px #ab4459) brightness(.87)}
+.bus.illustrated .tap-cue{z-index:9}
+.bus.illustrated:focus-visible{outline:3px solid #ffee75;outline-offset:2px;border-radius:10px}
+.travel-bus.illustrated{border:0!important;background:transparent!important;box-shadow:none!important;filter:none!important}
+.travel-bus.illustrated .vehicle-art{filter:drop-shadow(0 8px 6px #19304c88)}
+@media(prefers-reduced-motion:reduce){.bus.illustrated{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -911,6 +928,40 @@ function renderPassengerArc(){
   '<circle class="tree-crown" cx="230" cy="76" r="11"/>'+crowd;
  $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
 }
+function renderBusRoof(bus){
+ const axis=bus[3],dir=bus[4],route=bus[5],paint=ROUTES[route];
+ const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
+ const view=axis==="v"?"0 0 64 120":"0 0 120 64";
+ return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <g class="vehicle-model" transform="${transform}">
+  <ellipse cx="61" cy="57" rx="52" ry="7" fill="#142839" opacity=".23"/>
+  <rect x="18" y="1" width="19" height="10" rx="4" fill="#213149"/>
+  <rect x="79" y="1" width="19" height="10" rx="4" fill="#213149"/>
+  <rect x="18" y="53" width="19" height="10" rx="4" fill="#213149"/>
+  <rect x="79" y="53" width="19" height="10" rx="4" fill="#213149"/>
+  <rect x="3" y="7" width="114" height="53" rx="12" fill="#263c53" opacity=".8"/>
+  <rect x="5" y="4" width="110" height="53" rx="11" fill="${paint.color}" stroke="#fff9ea" stroke-width="2.5"/>
+  <path d="M 13 7 H 105 Q 112 7 112 14 V 17 H 8 V 14 Q 8 7 13 7" fill="#ffffff" opacity=".29"/>
+  <rect x="12" y="13" width="77" height="37" rx="8" fill="#ffffff" opacity=".14" stroke="#ffffff" stroke-opacity=".4" stroke-width="1.1"/>
+  <rect x="18" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <rect x="40" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <rect x="62" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <rect x="18" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <rect x="40" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <rect x="62" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
+  <path d="M 20 11 h 13 M 42 11 h 13 M 64 11 h 13 M 20 44 h 13 M 42 44 h 13 M 64 44 h 13" stroke="#eeffff" stroke-width="1.25" opacity=".7"/>
+  <path d="M 92 10 Q 107 8 110 18 L 110 44 Q 107 54 92 51 Z" fill="#255b7d" stroke="#dbf7ff" stroke-width="2"/>
+  <path d="M 94 14 Q 103 11 106 19 V 42 Q 103 48 94 47" fill="#a6e9f7" opacity=".8"/>
+  <rect x="110" y="23" width="4" height="15" rx="2" fill="#203a50"/>
+  <rect x="112" y="13" width="5" height="7" rx="2" fill="#fffcba"/>
+  <rect x="112" y="42" width="5" height="7" rx="2" fill="#fffcba"/>
+  <rect x="3" y="15" width="5" height="8" rx="2" fill="#e24451"/>
+  <rect x="3" y="39" width="5" height="8" rx="2" fill="#e24451"/>
+  <path d="M 52 26 H 71 V 20 L 86 31 L 71 42 V 36 H 52 Z" fill="#fff" stroke="#29526a" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
+  <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
+ </g></svg>`;
+}
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
@@ -945,11 +996,11 @@ function render(){
  $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
  for(const b of remaining){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
-  button.type="button";button.className="bus "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked");button.dataset.busId=b[0];
+  button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=`<span class="arrow">${ARROW[dir]}</span><span>${info.symbol}</span><span class="small">${info.name}</span>${stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':""}`;
+  button.innerHTML=renderBusRoof(b)+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
