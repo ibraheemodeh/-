@@ -74,8 +74,13 @@ body{color:#17374c;background:
 .bus.vertical:before{width:17px;inset:9px 5px 9px auto;background:repeating-linear-gradient(0deg,#2686a4 0 16px,#e6fbf9 16px 19px)}
 .bus.vertical:after{left:-7px;top:16%;width:11px;height:14px;box-shadow:0 48px #1b3d4c}
 .bus .arrow{background:#ffffffea;color:#174859;border:2px solid #fff;box-shadow:0 2px 0 #306875;font-size:20px;line-height:1}.bus .small{background:#ffffffed;color:#205569;font-weight:1000;border-radius:7px;padding:2px 5px}
-.bus.depart-right{transform:translateX(290%) scale(.72);opacity:0}.bus.depart-left{transform:translateX(-290%) scale(.72);opacity:0}.bus.depart-up{transform:translateY(-290%) scale(.72);opacity:0}.bus.depart-down{transform:translateY(290%) scale(.72);opacity:0}.bus.vip-lift{transform:translateY(-160%) scale(.5) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 16px #ffe383)}
+.bus.depart-right{transform:translateX(var(--travel,320px)) scale(.8);opacity:0}.bus.depart-left{transform:translateX(calc(-1 * var(--travel,320px))) scale(.8);opacity:0}.bus.depart-up{transform:translateY(calc(-1 * var(--travel,320px))) scale(.8);opacity:0}.bus.depart-down{transform:translateY(var(--travel,320px)) scale(.8);opacity:0}.bus.vip-lift{transform:translateY(-160%) scale(.5) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 16px #ffe383)}
 @keyframes park-in{from{transform:translateY(-15px) scale(.75);opacity:.4}to{transform:translateY(0) scale(1);opacity:1}}
+.bus.blocked{animation:bump-axis .3s 2}.bus.obstacle{animation:obstacle-glow .35s 2;z-index:4}
+@keyframes bump-axis{50%{transform:translate(var(--bump-x,5px),var(--bump-y,0px))}}
+@keyframes obstacle-glow{50%{filter:brightness(1.3) drop-shadow(0 0 12px #ffcf44);outline:4px solid #ffe686}}
+.board-wrap:after{content:"";display:block;width:45%;height:7px;border-radius:0 0 12px 12px;margin:3px auto -9px;background:repeating-linear-gradient(90deg,#fff5ab 0 16px,#62bdad 16px 26px);opacity:.8}
+
 .hint{color:#32697a;font-weight:800;margin:8px 2px 0;min-height:30px}.action{background:linear-gradient(#70d9e7,#4da8c6);border:2px solid #f4ffff;color:#fff;box-shadow:0 3px 0 #3286a0}.action.primary{background:linear-gradient(#fff29a,#ffd06b);color:#7d562a;border-color:#fff9cb;box-shadow:0 3px 0 #c7954d}.footer{margin-top:6px}.footer .action{padding:7px 8px;font-size:12px}
 .toolbar{grid-template-columns:repeat(4,1fr);margin:0}.tool{min-height:63px;background:linear-gradient(#ffffff,#d8efeb);border:2px solid #fff;color:#3a7182;box-shadow:0 4px 0 #7abcb9;font-size:12px}.tool .emoji{font-size:20px}.tool strong{color:#d28532}.guide{color:#296371;font-weight:700;font-size:11px;padding:0 4px;text-shadow:0 1px #fff9}
 .modal{background:linear-gradient(#f9ffef,#ccefea);color:#28546a;border:4px solid #fff;box-shadow:0 9px 0 #4d9ca9,0 25px 60px #093c5680}.modal p{color:#416c79}.modal h2{color:#236376}
@@ -148,14 +153,20 @@ function saveMeta(){
  try {localStorage.setItem("trafficTwistV2",JSON.stringify({unlocked,coins,rewarded,tools}))} catch(e) {}
 }
 function cells(bus){const [,r,c,axis]=bus;return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]]}
-function clearExit(bus){
- const occupied=new Set(remaining.filter(b=>b!==bus).flatMap(b=>cells(b).map(([r,c])=>r+","+c)));
+function blockerFor(bus){
+ const occupied=new Map(remaining.filter(b=>b!==bus).flatMap(b=>cells(b).map(([r,c])=>[r+","+c,b])));
  const [,r,c,axis,dir]=bus;
  let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
  let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
  const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
- while(y>=0&&y<5&&x>=0&&x<5){if(occupied.has(y+","+x))return false;y+=dy;x+=dx}
- return true;
+ while(y>=0&&y<5&&x>=0&&x<5){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
+ return null;
+}
+function clearExit(bus){return !blockerFor(bus)}
+function firstOpenBay(){
+ const used=new Set(normalBays().map(b=>b.slot));
+ for(let i=0;i<bayLimit;i++)if(!used.has(i))return i;
+ return -1;
 }
 function say(message){$("message").textContent=message}
 function normalBays(){return parked.filter(b=>!b.vip)}
@@ -184,9 +195,9 @@ function render(){
  $("bayCount").textContent=`${normal.length} من ${bayLimit} مشغولة`;
  $("bays").style.gridTemplateColumns=`repeat(${Math.min(bayLimit,4)},1fr)`;
  $("bays").innerHTML=Array.from({length:bayLimit},(_,i)=>{
-  const b=normal[i];if(!b)return '<div class="bay empty">موقف متاح</div>';
+  const b=normal.find(parkedBus=>parkedBus.slot===i);if(!b)return `<div class="bay empty" aria-label="الموقف ${i+1} متاح"><small>موقف ${i+1}</small> متاح</div>`;
   const route=ROUTES[b.route];
-  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
+  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
  }).join("");
  const vip=parked.find(b=>b.vip);
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
@@ -194,7 +205,7 @@ function render(){
  $("board").innerHTML="";
  for(const b of remaining){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
-  button.type="button";button.className="bus "+(axis==="v"?"vertical":"");
+  button.type="button";button.className="bus "+(axis==="v"?"vertical":"");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*20}% + 3px);left:calc(${c*20}% + 3px);width:calc(${axis==="h"?40:20}% - 6px);height:calc(${axis==="v"?40:20}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.innerHTML=`<span class="arrow">${ARROW[dir]}</span><span>${info.symbol}</span><span class="small">${info.name}</span>`;
@@ -223,17 +234,24 @@ function dispatch(bus,button){
  const vip=vipPicking;
  if(vip&&parked.some(b=>b.vip)){say("موقف VIP مشغول.");return}
  if(!vip&&!clearExit(bus)){
-  button.classList.add("blocked");say("الطريق محجوب. حرّك الحافلة التي تعترض السهم.");
-  setTimeout(()=>button.classList.remove("blocked"),700);return;
+  const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
+  button.style.setProperty("--bump-x",bus[4]==="right"?"6px":bus[4]==="left"?"-6px":"0px");
+  button.style.setProperty("--bump-y",bus[4]==="down"?"6px":bus[4]==="up"?"-6px":"0px");
+  button.classList.add("blocked");other?.classList.add("obstacle");
+  say(`الطريق محجوب بحافلة ${ROUTES[obstacle[5]].name}. حرّكها أولًا.`);
+  setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
  }
  if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
  moving=true;
+ const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
+ const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
+ button.style.setProperty("--travel",travel+"px");
  button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
  say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تغادر الساحة إلى المحطة...");
  travelTimer=setTimeout(()=>{
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
-  parked.push({route:bus[5],need:CAPACITY,vip});
+  parked.push({route:bus[5],need:CAPACITY,vip,slot:vip?-1:firstOpenBay()});
   if(vip){tools.vip--;vipPicking=false;saveMeta()}
   moves++;moving=false;
   say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
@@ -243,7 +261,7 @@ function dispatch(bus,button){
 function animateBoarding(group,bus){
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
  const source=[...document.querySelectorAll("#queue .group")][waiting.indexOf(group)];
- const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][normalBays().indexOf(bus)];
+ const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][bus.slot];
  if(!source||!target)return;
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
  const rider=document.createElement("span");rider.className="flying-rider";rider.style.background=ROUTES[group.route].color;
@@ -283,16 +301,24 @@ function checkState(){
   return;
  }
  const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
- const noBuses=remaining.length===0;
  const full=normalBays().length>=bayLimit;
- if(waiting.length&&!boarding&&(noBuses||full)){
-  say("Out of Slot: لا توجد حافلة تخدم الركاب الظاهرين. جرّب أداة أو موقفًا إضافيًا.");
-  if(!slotUsed&&full)return; // keep tools accessible; filling the bays alone is not an immediate loss
+ const canDispatch=!full&&remaining.some(clearExit);
+ const canSort=stage>=1&&tools.sort>0&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
+ const canShuffle=stage>=2&&tools.shuffle>0&&remaining.some(b=>b[5]===waiting[0]?.route&&!clearExit(b))&&remaining.some(clearExit);
+ const canVip=stage>=3&&tools.vip>0&&remaining.length>0&&!parked.some(b=>b.vip);
+ const canSlot=full&&!slotUsed;
+ if(waiting.length&&!boarding&&!canDispatch){
+  if(canSort||canShuffle||canVip||canSlot){
+   say(canSlot?"المواقف ممتلئة. أضف الموقف الخامس أو استخدم أداة.":"الطريق متوقف. استخدم أداة مناسبة أو أعد المرحلة.");
+   return;
+  }
+  say("لا توجد حركة أو أداة تتيح التقدم. أعد المرحلة.");
   jamTimer=setTimeout(()=>{
-   const stillBlocked=waiting.length&&!waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
-   if(phase!=="play"||!stillBlocked)return;
+   if(phase!=="play"||moving)return;
+   const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
+   if(canBoard)return;
    phase="lost";render();
-   showModal("Out of Slot","تعذّر تقدم الركاب. يمكنك إعادة المرحلة بنفس أدواتك المتبقية.","إعادة المحاولة",()=>start(stage));
+   showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
  }
 }
