@@ -1524,9 +1524,16 @@ refreshSoundButton();
 class TrafficWebGLWorld {
  constructor(canvas,choose){
   this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();
-  const gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"low-power"});
-  if(!gl)throw Error("WebGL not supported");
-  this.gl=gl;
+  let gl=null;
+  try{gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"low-power"})}catch(e){}
+  // Share the exact 3D meshes/camera between GPU and CPU Canvas renderers.
+  // A missing WebGL driver must not silently downgrade the player to a flat board.
+  this.gl=gl;this.software=!gl;
+  if(!gl){
+   this.ctx2d=canvas.getContext("2d",{alpha:false});
+   if(!this.ctx2d)throw Error("No 3D-capable canvas renderer");
+  }
+  if(gl){
   const compile=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh};
   const vertex=compile(gl.VERTEX_SHADER,"attribute vec3 position;attribute vec3 color;uniform mat4 mvp;varying vec3 pixelColor;void main(){gl_Position=mvp*vec4(position,1.0);pixelColor=color;}");
   const fragment=compile(gl.FRAGMENT_SHADER,"precision mediump float;varying vec3 pixelColor;void main(){gl_FragColor=vec4(pixelColor,1.0);}");
@@ -1535,6 +1542,7 @@ class TrafficWebGLWorld {
   this.program=program;this.matLoc=gl.getUniformLocation(program,"mvp");this.posLoc=gl.getAttribLocation(program,"position");this.colorLoc=gl.getAttribLocation(program,"color");
   this.posBuffer=gl.createBuffer();this.colorBuffer=gl.createBuffer();
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  }
   canvas.addEventListener("pointerup",event=>{const bus=this.pick(event);if(bus)this.choose(bus)});
   canvas.addEventListener("pointermove",event=>{const bus=this.pick(event),id=bus?.[0]||null;canvas.style.cursor=bus?"pointer":"default";if(id!==this.hover){this.hover=id;this.schedule()}});
   canvas.addEventListener("pointerleave",()=>{this.hover=null;this.schedule()});
@@ -1690,12 +1698,48 @@ class TrafficWebGLWorld {
   this.scheduled=true;
   requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if(this.moving&&now<this.moving.start+this.moving.duration)this.schedule()});
  }
+ drawSoftware(){
+  const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;
+  const cssWidth=canvas.clientWidth||420,cssHeight=canvas.clientHeight||420;
+  const density=canvas.width/cssWidth;
+  ctx.setTransform(density,0,0,density,0,0);
+  ctx.fillStyle="#a9d9e7";ctx.fillRect(0,0,cssWidth,cssHeight);
+  const tri=[];
+  for(let i=0;i<this.points.length;i+=9){
+   const projected=[],rgb=this.tones.slice(i,i+3);
+   let depth=0;
+   for(let j=0;j<9;j+=3){
+    const x=this.points[i+j],y=this.points[i+j+1],z=this.points[i+j+2];
+    const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+    if(w<.05){projected.length=0;break}
+    const cx=(m[0]*x+m[4]*y+m[8]*z+m[12])/w;
+    const cy=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;
+    projected.push([(cx+1)*cssWidth/2,(1-cy)*cssHeight/2]);
+    depth+=w;
+   }
+   if(projected.length===3){
+    tri.push({points:projected,depth:depth/3,
+      fill:"rgb("+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*255)))).join(",")+")"});
+   }
+  }
+  // Painter's algorithm, back-to-front. Geometric depth comes from the same
+  // perspective matrix that drives WebGL and touch picking.
+  tri.sort((a,b)=>b.depth-a.depth);
+  for(const t of tri){
+   ctx.beginPath();ctx.moveTo(t.points[0][0],t.points[0][1]);
+   ctx.lineTo(t.points[1][0],t.points[1][1]);
+   ctx.lineTo(t.points[2][0],t.points[2][1]);
+   ctx.closePath();ctx.fillStyle=t.fill;ctx.fill();
+  }
+ }
  draw(now=performance.now()){
   if(!this.active)return;
   const g=this.gl,c=this.canvas,r=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(c.clientWidth*r)),h=Math.max(1,Math.floor(c.clientHeight*r));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  this.camera();this.mesh(now);
+  if(this.software){this.drawSoftware();return}
   g.viewport(0,0,w,h);g.clearColor(.66,.85,.9,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  this.camera();this.mesh(now);g.useProgram(this.program);g.uniformMatrix4fv(this.matLoc,false,this.mvp);
+  g.useProgram(this.program);g.uniformMatrix4fv(this.matLoc,false,this.mvp);
   g.bindBuffer(g.ARRAY_BUFFER,this.posBuffer);g.bufferData(g.ARRAY_BUFFER,new Float32Array(this.points),g.DYNAMIC_DRAW);
   g.enableVertexAttribArray(this.posLoc);g.vertexAttribPointer(this.posLoc,3,g.FLOAT,false,0,0);
   g.bindBuffer(g.ARRAY_BUFFER,this.colorBuffer);g.bufferData(g.ARRAY_BUFFER,new Float32Array(this.tones),g.DYNAMIC_DRAW);
@@ -1719,7 +1763,7 @@ function syncWebGLMode(enabled){
  wrap.classList.toggle("webgl-active",active);
  $("cameraTurn").disabled=!active;
  $("cameraQuick").disabled=!active;
- $("sceneTitle").textContent=active?"🟢 مجسّم WebGL 3D":"🟡 3D خفيف";
+ $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
  if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
