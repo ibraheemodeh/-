@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 40 stages play through the actual game state machine without tools",()=>{
+test("all 52 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<40;stage++){
+ for(let stage=0;stage<52;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -152,7 +152,7 @@ test("progress is announced as an accessible numeric percentage",()=>{
 
 test("passenger terminal visualizes actual waiting riders and updates on a completed stage",()=>{
  const {game,flush,document}=launch();
- const count=()=> (document.getElementById("passengerArc").innerHTML.match(/class="arc-passenger"/g)||[]).length;
+ const count=()=> (document.getElementById("passengerArc").innerHTML.match(/class="arc-passenger(?: arc-person)?"/g)||[]).length;
  const gate=document.getElementById("boardingGate");
  assert.equal(count(),48,"Stage one has three groups of 16 riders");
  assert.match(gate.textContent,/مرجان/);
@@ -206,4 +206,43 @@ test("earned coins purchase a booster and save it without losing the live run",(
  assert.equal(saved.tools.sort,3);
  assert.equal(run.tools.sort,3);
  assert.equal(document.getElementById("buySort").disabled,true,"Cannot purchase without coins");
+});
+
+test("arcade road shows person-shaped walkers based on real queue and stage picker toggles",()=>{
+ const {game,document}=launch();
+ const road=document.getElementById("passengerArc").innerHTML;
+ assert.match(road,/class="road-main"/);
+ assert.match(road,/class="arc-lane road-markings"/);
+ assert.equal((road.match(/class="person-face"/g)||[]).length,48);
+ assert.equal((road.match(/class="arc-passenger arc-person"/g)||[]).length,48);
+ const toggle=document.getElementById("stagePicker");
+ assert.equal(toggle.attributes["aria-expanded"],undefined);
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"true");
+ assert.equal(document.getElementById("stageNav").classList.contains("is-open"),true);
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"false");
+ game.start(1);
+ assert.equal((document.getElementById("passengerArc").innerHTML.match(/class="person-face"/g)||[]).length,96);
+});
+
+test("crowded stages use 7-cell geometry and precomputed safe hint paths",()=>{
+ const {game,document}=launch();
+ game.start(46);
+ assert.equal(game.state().remaining,18);
+ assert.equal(document.getElementById("board").children.length,18);
+ assert.match(document.getElementById("board").style.backgroundSize,/14\.285/);
+ assert.ok(game.moveSuggested(),"Dense stage should have a safe starting dispatch");
+});
+
+test("arcade action menu exposes help, shop and reset without crowding the game",()=>{
+ const {document}=launch();
+ const toggle=document.getElementById("extrasToggle"),drawer=document.getElementById("extrasMenu");
+ assert.equal(drawer.classList.contains("hidden"),true);
+ toggle.onclick();
+ assert.equal(drawer.classList.contains("hidden"),false);
+ assert.equal(toggle.attributes["aria-expanded"],"true");
+ toggle.onclick();
+ assert.equal(drawer.classList.contains("hidden"),true);
+ assert.equal(toggle.attributes["aria-expanded"],"false");
 });

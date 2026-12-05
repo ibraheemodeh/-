@@ -16,6 +16,26 @@ function cells(bus){
  return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]];
 }
 function solve(level){
+ const size=level.size||5;
+ if(level.solution){
+  const active=level.buses.slice();
+  if(level.solution.length!==active.length)return false;
+  for(let index=0;index<level.solution.length;index++){
+   const bus=active.find(b=>b[0]===level.solution[index]);
+   if(!bus||bus[5]!==level.queue[index])return false;
+   const occupied=new Set(active.filter(b=>b!==bus).flatMap(other=>cells(other).map(pair=>pair.join(","))));
+   const [,r,c,axis,dir]=bus;
+   const [dy,dx]=dirs[dir];
+   let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
+   let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
+   while(y>=0&&y<size&&x>=0&&x<size){
+    if(occupied.has(y+","+x))return false;
+    y+=dy;x+=dx;
+   }
+   active.splice(active.indexOf(bus),1);
+  }
+  return !active.length;
+ }
  const byId=new Map(level.buses.map(bus=>[bus[0],bus]));
  const drain=state=>{
   let changed=true;
@@ -49,7 +69,7 @@ function solve(level){
    let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
    let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
    let free=true;
-   while(y>=0&&y<5&&x>=0&&x<5){
+   while(y>=0&&y<size&&x>=0&&x<size){
     if(occupied.has([y,x].join(","))){free=false;break;}
     y+=dy;x+=dx;
    }
@@ -63,8 +83,8 @@ function solve(level){
 }
 
 test("inline JavaScript parses cleanly",()=>assert.doesNotThrow(()=>new vm.Script(code)));
-test("exactly 40 stages, and each bus has a matching passenger group",()=>{
- assert.equal(levels.length,40);
+test("exactly 52 stages, and each bus has a matching passenger group",()=>{
+ assert.equal(levels.length,52);
  for(const [index,level] of levels.entries()){
   assert.equal(level.buses.length,level.queue.length,"Stage "+(index+1));
   const busRoutes=level.buses.map(bus=>bus[5]).sort();
@@ -76,7 +96,7 @@ test("exactly 40 stages, and each bus has a matching passenger group",()=>{
    assert.ok(["h","v"].includes(bus[3]));
    assert.ok(bus[3]==="h"?["left","right"].includes(bus[4]):["up","down"].includes(bus[4]));
    for(const [r,c] of cells(bus)){
-    assert.ok(r>=0&&r<5&&c>=0&&c<5,"out-of-bounds bus");
+    assert.ok(r>=0&&r<(level.size||5)&&c>=0&&c<(level.size||5),"out-of-bounds bus");
     const key=r+","+c;
     assert.ok(!occupied.has(key),"overlapping buses: stage "+(index+1));
     occupied.add(key);
@@ -84,7 +104,7 @@ test("exactly 40 stages, and each bus has a matching passenger group",()=>{
   }
  }
 });
-test("all 40 stages have a win path without paid tools",()=>{
+test("all 52 stages have a win path without paid tools",()=>{
  for(const [i,stage] of levels.entries())
   assert.equal(solve(stage),true,"Stage "+(i+1)+" should be solvable");
 });
@@ -99,7 +119,7 @@ test("undo, score indicators and persistent best result are connected",()=>{
 
 test("sixteen new layouts are independently arranged, reproducible and not symmetry clones",()=>{
  const original=levels.slice(0,24);
- const newLevels=levels.slice(24);
+ const newLevels=levels.slice(24,40);
  assert.equal(newLevels.length,16);
  const shape=level=>level.buses.map(([,r,c,axis,dir])=>[r,c,axis,dir].join("-")).sort().join("|");
  const existing=new Set(original.map(shape));
@@ -109,5 +129,17 @@ test("sixteen new layouts are independently arranged, reproducible and not symme
   assert.ok(level.buses.length>=6&&level.buses.length<=9);
  }
  const duplicate=JSON.parse(JSON.stringify(vm.runInNewContext(code.slice(start,finish)+"\nLEVELS")));
- assert.deepEqual(newLevels,duplicate.slice(24),"generated stages must remain deterministic across reloads");
+ assert.deepEqual(newLevels,duplicate.slice(24,40),"generated stages must remain deterministic across reloads");
+});
+
+test("twelve crowded 7x7 scenes are unique and have independently verified legal dispatch orders",()=>{
+ const dense=levels.slice(40);
+ assert.equal(dense.length,12);
+ assert.equal(new Set(dense.map(stage=>JSON.stringify(stage.buses))).size,12);
+ for(const stage of dense){
+  assert.equal(stage.size,7);
+  assert.ok(stage.buses.length>=12&&stage.buses.length<=18);
+  assert.equal(stage.solution.length,stage.buses.length);
+  assert.equal(solve(stage),true);
+ }
 });
