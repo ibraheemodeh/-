@@ -171,3 +171,17 @@ test("passenger terminal visualizes actual waiting riders and updates on a compl
  assert.equal(count(),0,"No riders should remain on the terminal visual");
  assert.match(gate.textContent,/اكتمل الصعود/);
 });
+
+test("sound is user opt-in, persistent and does not affect game state",()=>{
+ const {game,cache,document}=launch();
+ const button=document.getElementById("soundToggle");
+ const initial=game.state();
+ assert.equal(button.attributes["aria-pressed"],"false","sound should start muted");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistSoundV1"),"on");
+ assert.equal(button.attributes["aria-pressed"],"true");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistSoundV1"),"off");
+ assert.equal(button.attributes["aria-pressed"],"false");
+ assert.deepEqual(game.state(),initial);
+});
