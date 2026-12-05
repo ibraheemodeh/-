@@ -138,3 +138,15 @@ test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fall
  assert.match(css,/\.board-wrap\.webgl-active \.board/);
  assert.match(css,/\.scene-toolbar/);
 });
+
+test("colorful 3D vehicle bodies and large tappable bus picker are always available",()=>{
+ assert.match(js,/const paint=this\.palette\[bus\[5\]\]/);
+ assert.match(js,/function renderBusPicker\(\)/);
+ assert.match(js,/function closeBusPicker\(\)/);
+ assert.match(js,/renderBusPicker\(\);/);
+ assert.match(html,/id="busPickToggle"[^>]*aria-controls="busPicker"/);
+ assert.match(html,/id="busPicker" class="bus-picker hidden"/);
+ assert.match(css,/\.bus-picker\{display:grid/);
+ assert.match(css,/\.pick-bus\{display:grid/);
+ assert.match(css,/max-width:420px/);
+});
