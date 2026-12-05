@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const source=readFileSync(new URL("../index.html",import.meta.url),"utf8")
+ .match(/<script>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(source);
+
+function launch(){
+ const nodes=new Map(),tasks=[];
+ const makeClassList=(hidden=false)=>{
+  const set=new Set(hidden?["hidden"]:[]);
+  return {add:v=>set.add(v),remove:v=>set.delete(v),
+   contains:v=>set.has(v),toggle:(v,force)=>{
+    if(force===true)set.add(v);else if(force===false)set.delete(v);
+    else if(set.has(v))set.delete(v);else set.add(v);
+   }};
+ };
+ function node(id=""){
+  const el={id,children:[],dataset:{},disabled:false,textContent:"",
+   style:{cssText:"",setProperty(){}},classList:makeClassList(id==="overlay"),
+   append(child){this.children.push(child)},
+   setAttribute(){},remove(){},closest(){return null},
+   cloneNode(){return node()},
+   getBoundingClientRect(){return {top:0,left:0,right:100,bottom:100,width:100,height:100}}};
+  let markup="";
+  Object.defineProperty(el,"innerHTML",{
+   get(){return markup},
+   set(v){
+    markup=v;this.children=[];
+    if(id==="bays")this.children=Array.from({length:(v.match(/class="bay /g)||[]).length},()=>node());
+    if(id==="queue")this.children=Array.from({length:(v.match(/class="group /g)||[]).length},()=>node());
+   }
+  });
+  return el;
+ }
+ const document={
+  getElementById(id){if(!nodes.has(id))nodes.set(id,node(id));return nodes.get(id)},
+  createElement(){return node()},
+  addEventListener(){},
+  querySelectorAll(selector){
+   if(selector===".flying-rider")return [];
+   if(selector==="#queue .group")return this.getElementById("queue").children;
+   if(selector==="#bays .bay")return this.getElementById("bays").children;
+   if(selector==="#board .bus")return this.getElementById("board").children;
+   return [];
+  },
+  body:{append(){}}
+ };
+ const cache=new Map();
+ const localStorage={
+  getItem:k=>cache.get(k)??null,
+  setItem:(k,v)=>cache.set(k,v),
+  removeItem:k=>cache.delete(k)
+ };
+ const context={
+  document,localStorage,
+  window:{matchMedia:()=>({matches:true})},
+  setTimeout:(callback)=>{const item={callback,canceled:false};tasks.push(item);return item},
+  clearTimeout:(item)=>{if(item)item.canceled=true},
+  console
+ };
+ const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,start};';
+ vm.runInNewContext(source+"\n"+exposed,context);
+ const flush=(limit=100)=>{
+  let count=0;
+  while(count<limit){
+   const next=tasks.find(task=>!task.canceled);
+   if(!next)break;
+   next.canceled=true;next.callback();count++;
+  }
+  return count;
+ };
+ return {game:context.game,flush,cache};
+}
+
+test("a dispatched bus can be undone without consuming a move",()=>{
+ const {game,flush}=launch();
+ const initial=game.state();
+ assert.equal(initial.remaining,3);
+ assert.ok(game.move());
+ flush(1);
+ assert.equal(game.state().moves,1);
+ assert.equal(game.state().history,1);
+ game.undo();
+ assert.equal(game.state().moves,0);
+ assert.equal(game.state().remaining,initial.remaining);
+ assert.equal(game.state().parked,0);
+});
+test("extra bay is reversible and restores the four-bay limit",()=>{
+ const {game}=launch();
+ assert.equal(game.state().slots,4);
+ game.extraBay();
+ assert.equal(game.state().slots,5);
+ game.undo();
+ assert.equal(game.state().slots,4);
+});
+test("first stage can be completed, rewarded and starred",()=>{
+ const {game,flush,cache}=launch();
+ let steps=0;
+ while(game.state().phase==="play"&&steps++<10){
+  flush(100);
+  if(game.state().phase!=="play")break;
+  assert.ok(game.moveSuggested(),"Expected solver backed playable move");
+  flush(100);
+ }
+ assert.equal(game.state().phase,"won");
+ assert.equal(game.state().coins,20);
+ assert.equal(game.state().best,3);
+ assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
+});
+
+test("all 24 stages play through the actual game state machine without tools",()=>{
+ const {game,flush}=launch();
+ for(let stage=0;stage<24;stage++){
+  game.start(stage);
+  let count=0;
+  while(game.state().phase==="play"&&count++<40){
+   flush(120);
+   if(game.state().phase!=="play")break;
+   assert.ok(game.moveSuggested(),"No next move in stage "+(stage+1));
+   flush(120);
+  }
+  assert.equal(game.state().phase,"won","Stage "+(stage+1)+" did not complete");
+ }
+});
