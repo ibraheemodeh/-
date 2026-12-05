@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate gameplay and all 52 solvable levels
+      - name: Validate gameplay and all 72 solvable levels
         run: node --test tests/*.test.mjs
       - name: Bundle standalone HTML for offline testing
         uses: actions/upload-artifact@v4
