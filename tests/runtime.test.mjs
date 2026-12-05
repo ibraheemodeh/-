@@ -152,7 +152,7 @@ test("progress is announced as an accessible numeric percentage",()=>{
 
 test("passenger terminal visualizes actual waiting riders and updates on a completed stage",()=>{
  const {game,flush,document}=launch();
- const count=()=> (document.getElementById("passengerArc").innerHTML.match(/class="arc-passenger"/g)||[]).length;
+ const count=()=> (document.getElementById("passengerArc").innerHTML.match(/class="arc-passenger(?: arc-person)?"/g)||[]).length;
  const gate=document.getElementById("boardingGate");
  assert.equal(count(),48,"Stage one has three groups of 16 riders");
  assert.match(gate.textContent,/مرجان/);
