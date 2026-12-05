@@ -323,3 +323,23 @@ test("3D canvas falls back safely and quick buttons preserve 52-stage gameplay",
  assert.equal(game.state().remaining,18);
  assert.equal(document.getElementById("board").children.length,18);
 });
+
+test("accessible colored bus picker works with all 18 buses without altering state",()=>{
+ const {game,document}=launch();
+ const toggle=document.getElementById("busPickToggle");
+ const picker=document.getElementById("busPicker");
+ assert.equal(picker.classList.contains("hidden"),true);
+ const before=game.state();
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"true");
+ assert.equal(picker.classList.contains("hidden"),false);
+ assert.ok(picker.innerHTML.includes('data-bus-id="a"'));
+ assert.deepEqual(game.state(),before);
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"false");
+ game.start(46);
+ assert.equal((picker.innerHTML.match(/data-bus-id="/g)||[]).length,18);
+ assert.match(picker.innerHTML,/pick-swatch/);
+ assert.match(picker.innerHTML,/مفتوح|محجوب/);
+ assert.equal(picker.classList.contains("hidden"),true,"starting stage closes old picker");
+});
