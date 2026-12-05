@@ -61,7 +61,7 @@ function launch(){
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
  };
- const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,start};';
+ const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,start,drawBus:renderBusRoof};';
  vm.runInNewContext(source+"\n"+exposed,context);
  const flush=(limit=100)=>{
   let count=0;
@@ -245,4 +245,27 @@ test("arcade action menu exposes help, shop and reset without crowding the game"
  toggle.onclick();
  assert.equal(drawer.classList.contains("hidden"),true);
  assert.equal(toggle.attributes["aria-expanded"],"false");
+});
+
+test("original SVG vehicle roofs orient correctly and retain all four bus directions",()=>{
+ const {game,document}=launch();
+ const arrangements=[
+  ["right","h","transform=\"\""],
+  ["left","h","translate(120 64) rotate(180)"],
+  ["down","v","translate(64 0) rotate(90)"],
+  ["up","v","translate(0 120) rotate(-90)"]
+ ];
+ for(const [dir,axis,transform] of arrangements){
+  const svg=game.drawBus(["z",0,0,axis,dir,"coral"]);
+  assert.match(svg,/class="vehicle-art"/);
+  assert.ok(svg.includes(transform),"bus face must point "+dir);
+  assert.match(svg,/stroke="#fff9ea"/);
+  assert.match(svg,/fill="#fb5d65"/);
+  assert.match(svg,/stroke-linejoin="round"/);
+ }
+ game.start(46);
+ const children=document.getElementById("board").children;
+ assert.equal(children.length,18,"dense game shows all buses");
+ assert.ok(children.every(bus=>bus.className.includes("illustrated")));
+ assert.ok(children.every(bus=>bus.innerHTML.includes('class="vehicle-art"')));
 });
