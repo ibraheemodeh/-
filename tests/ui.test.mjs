@@ -64,3 +64,16 @@ test("earned-coin shop is labeled and does not advertise paid purchases",()=>{
  assert.match(js,/d\.tools\[k\]>99/);
  assert.match(css,/\.shop-option:disabled/);
 });
+
+test("game-first arcade layout keeps stage selection opt-in, real toy buses and pedestrian visuals",()=>{
+ assert.match(html,/id="stagePicker"[^>]*aria-controls="stageNav"/);
+ assert.match(css,/\.stages\{display:none/);
+ assert.match(css,/\.stages\.is-open\{display:flex/);
+ assert.match(css,/\.road-main/);
+ assert.match(css,/\.arc-person/);
+ assert.match(css,/\.bus\.tutorial/);
+ assert.match(css,/\.tap-cue/);
+ assert.match(css,/\.board\{width:100%/);
+ assert.match(js,/class="person-shirt"/);
+ assert.match(js,/class="arc-passenger arc-person"/);
+});
