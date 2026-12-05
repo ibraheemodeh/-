@@ -121,20 +121,28 @@ body{color:#17374c;background:
  .arena-panel{padding:4px}.board-wrap{padding:3px}.board{width:min(100%,34dvh)}.bus .small{display:none}
  .hint{font-size:9px}.footer .action{font-size:9px;padding:3px 2px}.tool{min-height:43px}
 }
+
+/* 24 stages and score/undo controls, without horizontal page overflow. */
+.hud{flex-wrap:wrap}
+.stages{padding:2px 2px 6px;scroll-snap-type:x proximity}
+.stages button{scroll-snap-align:start}
+#bestScore{color:#9a6114}
+.footer .action{min-width:90px;min-height:35px}
+@media(max-width:760px){.hud{flex-wrap:wrap}#bestScore{flex:1 1 auto;text-align:center}.footer .action{flex:1 1 30%;min-width:0}}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div id="levelLabel" class="level"></div></header>
-  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
+  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="طابور الركاب"><div class="section"><h2>الركاب القادمون</h2><span id="queueCount" class="count"></span></div><div id="queue" class="queue"></div><p class="queue-note">الرمز واللون يحددان الحافلة المطلوبة. يصعد الركاب من أول الطابور.</p></section>
   <section class="panel bays-panel" aria-label="المواقف"><div class="section"><h2>مواقف المحطة</h2><span id="bayCount" class="count"></span></div><div id="bays" class="bays"></div><div class="vipbay"><span>⭐ موقف VIP مستقل</span><span id="vipBay">متاح بالأداة</span></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">نسخة أصلية قيد التطوير، مستلهمة من قواعد رصدناها في أول أربع مراحل من اللعبة المرجعية. الأدوات مجانية للتجربة، بلا إعلانات أو مشتريات.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
 <script>
-const LEVELS = [
+const BASE_LEVELS = [
   {name:"أول رحلة", queue:["coral","sky","amber"], buses:[
     ["a",0,2,"h","right","coral"],["b",2,0,"v","down","sky"],["c",4,3,"h","right","amber"]]},
   {name:"الممر الضيق", queue:["amber","leaf","rose","violet","sky","coral"], buses:[
@@ -153,6 +161,19 @@ const LEVELS = [
   {name:"ساعة الازدحام", queue:["violet","amber","leaf","sky","pearl","coral","rose","mint"], buses:[["a",2,2,"v","down","pearl"],["b",1,0,"h","right","coral"],["c",1,3,"h","right","sky"],["d",0,0,"h","right","amber"],["e",2,3,"v","down","leaf"],["f",2,1,"v","up","rose"],["g",4,2,"h","right","violet"],["h",3,0,"v","down","mint"]]},
   {name:"رحلة الختام", queue:["sky","leaf","violet","coral","pearl","rose","gold","mint","amber"], buses:[["a",1,4,"v","down","coral"],["b",0,1,"h","left","sky"],["c",2,1,"v","down","amber"],["d",2,0,"v","down","leaf"],["e",2,2,"h","right","rose"],["f",4,2,"h","left","violet"],["g",1,2,"h","left","mint"],["h",3,2,"h","left","gold"],["i",0,3,"h","left","pearl"]]}
 ];
+// Symmetric variations are fully equivalent to the original solvable layouts.
+const LEVELS = [
+ ...BASE_LEVELS,
+ ...["mirror","rotate"].flatMap(mode=>BASE_LEVELS.map(level=>({
+  name:level.name+(mode==="mirror"?" · مرآة":" · دوران"),
+  queue:level.queue.slice(),
+  buses:level.buses.map(([id,r,c,axis,dir,route])=>{
+   if(mode==="mirror")return [id,r,axis==="h"?3-c:4-c,axis,({left:"right",right:"left"}[dir]||dir),route];
+   const turned={right:"down",down:"left",left:"up",up:"right"}[dir];
+   return axis==="h"?[id,c,4-r,"v",turned,route]:[id,c,3-r,"h",turned,route];
+  })
+ })))
+];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#ff9384"},sky:{name:"سماء",symbol:"●",color:"#89d1ff"},amber:{name:"عسل",symbol:"▲",color:"#ffd279"},leaf:{name:"ورق",symbol:"✦",color:"#a9e878"},rose:{name:"ورد",symbol:"♥",color:"#f5a2c7"},violet:{name:"ليل",symbol:"⬟",color:"#c8a6f7"},mint:{name:"نعناع",symbol:"✚",color:"#7ae3cd"},gold:{name:"شمس",symbol:"☀",color:"#fae889"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#f1f3ed"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 
@@ -164,20 +185,25 @@ let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
 const RUN_KEY = "trafficTwistRunV1";
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
+let bestStars = {}, assistSpent = 0, hintsTaken = 0, history = [];
 try {
  const saved = JSON.parse(localStorage.getItem("trafficTwistV2") || "{}");
  unlocked = Math.min(LEVELS.length - 1, Math.max(0, Number(saved.unlocked) || 0));
  coins = Math.max(0, Number(saved.coins) || 0);
- rewarded = Array.isArray(saved.rewarded) ? saved.rewarded : [];
+ rewarded = Array.isArray(saved.rewarded) ? saved.rewarded.filter(n=>Number.isInteger(n)&&n>=0&&n<LEVELS.length) : [];
+  if(saved.bestStars&&typeof saved.bestStars==="object"){
+   for(const [index,stars] of Object.entries(saved.bestStars))
+    if(/^\d+$/.test(index)&&Number(index)<LEVELS.length&&Number.isInteger(stars)&&stars>=1&&stars<=3)bestStars[index]=stars;
+  }
  for (const key of ["sort","shuffle","vip"]) if(Number.isInteger(saved.tools?.[key])) tools[key] = Math.max(0,saved.tools[key]);
 } catch(e) {}
 function saveMeta(){
- try {localStorage.setItem("trafficTwistV2",JSON.stringify({unlocked,coins,rewarded,tools}))} catch(e) {}
+ try {localStorage.setItem("trafficTwistV2",JSON.stringify({unlocked,coins,rewarded,tools,bestStars}))} catch(e) {}
 }
 function saveRun(){
  try {
   if(phase!=="play"){localStorage.removeItem(RUN_KEY);return}
-  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,bayLimit,slotUsed,moves,tools}));
+  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,bayLimit,slotUsed,moves,tools,assistSpent,hintsTaken}));
  } catch(e) {}
 }
 function resumeRun(){
@@ -195,6 +221,9 @@ function resumeRun(){
   if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
   bayLimit=d.bayLimit;slotUsed=d.slotUsed;moves=d.moves;tools={...d.tools};phase="play";vipPicking=false;moving=false;
+ assistSpent=Number.isInteger(d.assistSpent)&&d.assistSpent>=0?d.assistSpent:0;
+ hintsTaken=Number.isInteger(d.hintsTaken)&&d.hintsTaken>=0?d.hintsTaken:0;
+ history=[];
   saveMeta();render();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
  }catch(e){return false}
 }
@@ -216,6 +245,26 @@ function firstOpenBay(){
 }
 function say(message){$("message").textContent=message}
 function normalBays(){return parked.filter(b=>!b.vip)}
+function recordHistory(){
+ history.push({
+  remaining:remaining.map(b=>b.slice()),waiting:waiting.map(g=>({...g})),
+  parked:parked.map(b=>({...b})),bayLimit,slotUsed,moves,
+  tools:{...tools},assistSpent,hintsTaken
+ });
+ if(history.length>12)history.shift();
+}
+function undoMove(){
+ if(phase!=="play"||moving||!history.length)return;
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);
+ document.querySelectorAll(".flying-rider").forEach(el=>el.remove());
+ travelGhost?.remove();travelGhost=null;
+ const previous=history.pop();
+ remaining=previous.remaining;waiting=previous.waiting;parked=previous.parked;
+ bayLimit=previous.bayLimit;slotUsed=previous.slotUsed;moves=previous.moves;
+ tools=previous.tools;assistSpent=previous.assistSpent;hintsTaken=previous.hintsTaken;
+ vipPicking=false;
+ saveMeta();render();say("تم التراجع عن آخر حركة أو أداة.");scheduleBoarding();checkState();
+}
 function showModal(title,body,action,callback,secondary){
  $("modalTitle").textContent=title;$("modalText").textContent=body;
  $("modalAction").textContent=action;$("modalAction").onclick=callback;
@@ -227,12 +276,14 @@ function hideModal(){$("overlay").classList.add("hidden")}
 function render(){
  const level=LEVELS[stage], left=waiting.reduce((n,g)=>n+g.count,0), total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
+ $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
+ $("undo").disabled=phase!=="play"||moving||history.length===0;
  $("queueCount").textContent=`متبقٍ ${left} راكب`;
  $("coinCount").textContent=`🪙 ${coins}`;
  $("moveCount").textContent=`حركات ${moves}`;
  $("nextRoute").textContent=waiting[0]?`الدور: ${ROUTES[waiting[0].route].name}`:"اكتمل الطابور";
  $("progressFill").style.width=`${Math.round(100*(total-left)/total)}%`;
- $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}`);b.onclick=()=>start(i);$("stageNav").append(b)});
+ $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);if(i===stage)b.setAttribute("aria-current","step");b.onclick=()=>start(i);$("stageNav").append(b)});
  $("queue").innerHTML=waiting.slice(0,8).map((g,i)=>{
   const r=ROUTES[g.route];
   return `<div class="group ${i===0?"now":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
@@ -273,6 +324,7 @@ function start(index){
  stage=index;remaining=LEVELS[index].buses.map(b=>b.slice());
  waiting=LEVELS[index].queue.map(route=>({route,count:CAPACITY}));
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
+ history=[];assistSpent=0;hintsTaken=0;
  hideModal();say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
  render();scheduleBoarding();
 }
@@ -289,7 +341,7 @@ function dispatch(bus,button){
   setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
  }
  if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
- moving=true;
+ recordHistory();moving=true;
  const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
  const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
  const goal=destination?.getBoundingClientRect();
@@ -324,7 +376,7 @@ function dispatch(bus,button){
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
   parked.push({route:bus[5],need:CAPACITY,vip,slot:vip?-1:firstOpenBay()});
-  if(vip){tools.vip--;vipPicking=false;saveMeta()}
+  if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
   moves++;moving=false;
   say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
   render();scheduleBoarding();checkState();
@@ -367,10 +419,12 @@ function checkState(){
  clearTimeout(jamTimer);
  if(!waiting.length&&!remaining.length&&!parked.length){
   phase="won";unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
+  const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
+  bestStars[stage]=Math.max(bestStars[stage]||0,stars);
   const firstWin=!rewarded.includes(stage);
   if(firstWin){coins+=20;rewarded.push(stage)}
   saveMeta();render();
-  showModal("رحلة ناجحة!",firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
+  showModal("رحلة ناجحة! "+"⭐".repeat(stars),firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
   return;
  }
  const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
@@ -433,14 +487,14 @@ function winningPath(){
 }
 function addSlot(){
  if(phase!=="play"||slotUsed||moving)return;
- slotUsed=true;bayLimit++;say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
+ recordHistory();assistSpent++;slotUsed=true;bayLimit++;say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
  render();scheduleBoarding();checkState();
 }
 function sortQueue(){
  if(stage<1||tools.sort<1||phase!=="play"||moving)return;
  const index=waiting.findIndex((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
  if(index<0){say("لا توجد مجموعة ركاب في الخلف تطابق حافلة منتظرة.");return}
- const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;saveMeta();
+ recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();
  say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
 function shuffleBuses(){
@@ -448,7 +502,7 @@ function shuffleBuses(){
  const target=remaining.find(b=>b[5]===waiting[0]?.route&&!clearExit(b));
  const free=remaining.find(b=>b!==target&&clearExit(b));
  if(!target||!free){say("لا توجد حافلة محجوبة باللون المطلوب لتبديلها الآن.");return}
- [target[5],free[5]]=[free[5],target[5]];tools.shuffle--;saveMeta();
+ recordHistory();[target[5],free[5]]=[free[5],target[5]];tools.shuffle--;assistSpent++;saveMeta();
  say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
 $("hint").onclick=()=>{
@@ -456,13 +510,22 @@ $("hint").onclick=()=>{
  if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
  const path=winningPath();
  if(!path?.length){say("لا يظهر مسار فوز دون أداة من هذا الوضع. استخدم أداة مناسبة أو أعد المرحلة.");return}
+ hintsTaken++;saveRun();
  const bus=remaining.find(b=>b[0]===path[0]);
  const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
  button?.classList.add("suggested");setTimeout(()=>button?.classList.remove("suggested"),2300);
  say(`تلميح: جرّب حافلة ${ROUTES[bus[5]].name} ذات السهم ${ARROW[bus[4]]}. التلميح لا يستهلك أدوات.`);
 };
+$("undo").onclick=undoMove;
+document.addEventListener("keydown",event=>{
+ if(!$("overlay").classList.contains("hidden"))return;
+ if(event.target?.closest?.("input,textarea,select"))return;
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){
+  event.preventDefault();undoMove();
+ }else if(!event.ctrlKey&&!event.metaKey&&event.key.toLowerCase()==="h")$("hint").click();
+});
 $("restart").onclick=()=>start(stage);
-$("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
+$("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];bestStars={};tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
 $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. غادرت الحافلة عند اكتمال 16 راكبًا. الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
