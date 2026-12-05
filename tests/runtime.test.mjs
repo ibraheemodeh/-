@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 52 stages play through the actual game state machine without tools",()=>{
+test("all 72 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<52;stage++){
+ for(let stage=0;stage<72;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -342,4 +342,15 @@ test("accessible colored bus picker works with all 18 buses without altering sta
  assert.match(picker.innerHTML,/pick-swatch/);
  assert.match(picker.innerHTML,/مفتوح|محجوب/);
  assert.equal(picker.classList.contains("hidden"),true,"starting stage closes old picker");
+});
+
+test("largest 9x9 challenge starts and renders thirty buses without overlap",()=>{
+ const {game,document}=launch();
+ game.start(60);
+ assert.equal(game.state().remaining,30);
+ assert.equal(document.getElementById("board").children.length,30);
+ assert.match(document.getElementById("levelLabel").textContent,/61 \/ 72/);
+ assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
+ assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
+ assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
 });
