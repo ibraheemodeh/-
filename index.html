@@ -773,6 +773,16 @@ body[data-theme="night"] #viewModeToggle[aria-pressed="true"]{background:linear-
  .board-wrap.mode-3d .board{transition:none!important}
 }
 
+
+/* A narrow 320px viewport must not stack the scene controls vertically. */
+@media(max-width:355px){
+ .top{align-items:center;gap:4px}
+ .top .brand{font-size:clamp(18px,5.5vw,22px)}
+ .top-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:169px}
+ .top-actions .level{order:-1;flex:1 1 100%;max-width:169px;min-width:0;padding:4px 6px}
+ .top-actions .icon-toggle,.top-actions .sound-toggle,.top-actions .theme-toggle{flex:0 0 29px;width:29px;min-width:29px;height:29px;min-height:29px}
+}
+
 </style>
 </head>
 <body>
