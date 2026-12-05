@@ -628,6 +628,20 @@ body[data-theme="night"] .board-wrap{border-color:#668a9b;background:#536b7f}
 body[data-theme="night"] .hint{background:#285065;color:#d9f7fc;border-color:#6693a9}
 @media(prefers-reduced-motion:reduce){.tap-cue{animation:none!important}}
 
+
+/* Compact thumb-friendly game action bar, expandable settings. */
+.footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 0}
+.footer .action{min-width:0;width:100%;flex:none;min-height:43px;padding:7px 4px;font-size:12px;line-height:1.2;border-radius:12px}
+.footer #restart{background:linear-gradient(#ecf8ff,#b8dff1);color:#2c6b84;box-shadow:0 3px #77a8b6}
+.footer #extrasToggle{background:linear-gradient(#fff1a6,#ffd475);border-color:#fff9c7;color:#78532c;box-shadow:0 3px #b89850}
+.extras-menu{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;border-radius:13px;background:#ffffffcf;border:2px solid #ffffffef;box-shadow:0 4px #78a9b4}
+.extras-menu.hidden{display:none!important}
+.extras-menu .action{font-size:11px;min-height:39px}
+body[data-theme="night"] .extras-menu{background:#20465b;border-color:#608b9b;box-shadow:0 4px #12384b}
+body[data-theme="night"] .footer #restart{background:#28556c;color:#def7ff;border-color:#6093a5}
+body[data-theme="night"] .footer #extrasToggle{background:#77623c;color:#fff1bf;border-color:#bb9b5c}
+@media(max-width:520px){.footer .action{min-height:39px;font-size:10px}.extras-menu .action{min-height:36px;font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -636,7 +650,7 @@ body[data-theme="night"] .hint{background:#285065;color:#d9f7fc;border-color:#66
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -957,7 +971,7 @@ function start(index){
  waiting=LEVELS[index].queue.map(route=>({route,count:CAPACITY}));
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
  history=[];assistSpent=0;hintsTaken=0;
- hideModal();say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
+ hideModal();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
  render();scheduleBoarding();
 }
 function dispatch(bus,button){
@@ -1197,6 +1211,11 @@ $("stagePicker").onclick=()=>{
  const nav=$("stageNav"),open=!nav.classList.contains("is-open");
  nav.classList.toggle("is-open",open);
  $("stagePicker").setAttribute("aria-expanded",String(open));
+};
+$("extrasToggle").onclick=()=>{
+ const drawer=$("extrasMenu"),open=drawer.classList.contains("hidden");
+ drawer.classList.toggle("hidden",!open);
+ $("extrasToggle").setAttribute("aria-expanded",String(open));
 };
 $("undo").onclick=undoMove;
 document.addEventListener("keydown",event=>{
