@@ -84,3 +84,11 @@ test("adaptive grid supports both introductory 5x5 and crowded 7x7 boards",()=>{
  assert.match(js,/const level=LEVELS\[stage\],size=level.size\|\|5,cell=100\/size/);
  assert.match(js,/style.backgroundSize=cell/);
 });
+
+test("four-button action bar retains the full set of accessible controls",()=>{
+ for(const id of ["undo","hint","restart","extrasToggle","help","shop","newGame","extrasMenu"])
+  assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/id="extrasToggle"[^>]*aria-controls="extrasMenu"/);
+ assert.match(css,/\.footer\{display:grid;grid-template-columns:repeat\(4/);
+ assert.match(css,/\.extras-menu\.hidden\{display:none!important/);
+});
