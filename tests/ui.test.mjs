@@ -123,3 +123,18 @@ test("320px handset gets a compact header with horizontal controls",()=>{
  assert.match(css,/\.top-actions\{flex-direction:row;flex-wrap:wrap;justify-content:center/);
  assert.match(css,/\.top-actions \.level\{order:-1/);
 });
+
+test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fallback",()=>{
+ for(const id of ["world3d","cameraQuick","cameraTurn","viewQuick","sceneTitle"])
+  assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/id="world3d"[^>]*tabindex="0"/);
+ assert.match(js,/class TrafficWebGLWorld/);
+ assert.match(js,/getContext\("webgl"/);
+ assert.match(js,/canvas\.addEventListener\("pointerup"/);
+ assert.match(js,/canvas\.addEventListener\("keydown"/);
+ assert.match(js,/function syncWebGLMode\(enabled\)/);
+ assert.match(js,/function isWebGLWorld\(\)/);
+ assert.match(js,/if\(isWebGLWorld\(\)\)trafficWorld3D\.depart/);
+ assert.match(css,/\.board-wrap\.webgl-active \.board/);
+ assert.match(css,/\.scene-toolbar/);
+});
