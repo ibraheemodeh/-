@@ -77,3 +77,17 @@ test("all bus roof centers are individually clickable in 5x5 and crowded 7x7 sta
   }
  }
 });
+
+test("camera zoom changes real projection without changing bus geometry or rules",()=>{
+ const {scene}=world();
+ scene.setState([sample],9,{coral:"#fb5d65"},[]);
+ scene.camera();
+ const initial=Array.from(scene.mvp);
+ assert.equal(scene.cycleZoom(),1.12);
+ scene.camera();
+ assert.notDeepEqual(Array.from(scene.mvp),initial);
+ assert.equal(scene.cycleZoom(),1.24);
+ assert.equal(scene.cycleZoom(),1);
+ scene.camera();
+ assert.deepEqual(Array.from(scene.mvp),initial);
+});
