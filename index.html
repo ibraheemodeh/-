@@ -103,7 +103,23 @@ body{color:#17374c;background:
 .flying-rider{position:fixed;z-index:50;width:13px;height:19px;border-radius:7px 7px 3px 3px;pointer-events:none;box-shadow:0 2px 7px #21445d80,inset -3px -2px #0002}
 .flying-rider:before{content:"";position:absolute;left:1px;top:-8px;width:11px;height:11px;background:#f5cfa9;border-radius:50%}
 .bay.filled .remain{animation:count-pop .26s ease-out}
+.bay.receiving,.vipbay.receiving{animation:arrival-glow .5s ease-in-out infinite alternate}
+@keyframes arrival-glow{to{filter:brightness(1.16);box-shadow:0 0 0 4px #fff4a6,0 0 20px #ffe9a9}}
+.travel-bus{z-index:60!important;pointer-events:none!important;box-shadow:0 14px 25px #1d506c80,0 5px 0 #286678!important}
+@media(prefers-reduced-motion:reduce){.bay.receiving,.vipbay.receiving{animation:none!important}}
+
 @keyframes count-pop{50%{transform:scale(1.15)}}
+
+@media(max-width:380px) and (max-height:680px){
+ .shell{gap:3px}.tag{display:none}.top{margin:0}.brand{font-size:19px}.level{font-size:10px;padding:4px 6px}
+ .hud{gap:3px}.chip{padding:2px 5px;font-size:9px}.stages{gap:3px}.stages button{padding:2px 6px}
+ .queue-panel,.bays-panel{padding:5px 7px}.section h2{font-size:11px;margin-bottom:2px}.count{font-size:9px;padding:1px 5px}
+ .queue{min-height:38px;padding:0}.group{min-width:48px;padding:1px 2px;border-radius:8px}.group .icon{height:18px}
+ .rider{width:8px;height:10px;border-radius:4px}.rider:before{width:8px;height:8px;top:-6px;left:0}.rider:after{bottom:-3px;height:4px;box-shadow:4px 0 #3a6372}.route-glyph{width:12px;height:12px;font-size:9px;top:-5px}.group small{font-size:8px}
+ .bay{min-height:39px;padding:1px}.bay.empty{font-size:8px}.bay.empty:before{font-size:14px}.bay-bus{height:17px}.bay .remain{font-size:8px}.vipbay{padding:1px 4px;font-size:9px}
+ .arena-panel{padding:4px}.board-wrap{padding:3px}.board{width:min(100%,34dvh)}.bus .small{display:none}
+ .hint{font-size:9px}.footer .action{font-size:9px;padding:3px 2px}.tool{min-height:43px}
+}
 </style>
 </head>
 <body>
@@ -140,7 +156,7 @@ const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 const $ = id => document.getElementById(id);
 const CAPACITY = 16;
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
-let boardingTimer = null, jamTimer = null, travelTimer = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
+let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 try {
  const saved = JSON.parse(localStorage.getItem("trafficTwistV2") || "{}");
@@ -222,7 +238,7 @@ function render(){
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
 }
 function start(index){
- clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);moving=false;
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);travelGhost?.remove();travelGhost=null;moving=false;
  stage=index;remaining=LEVELS[index].buses.map(b=>b.slice());
  waiting=LEVELS[index].queue.map(route=>({route,count:CAPACITY}));
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
@@ -244,11 +260,36 @@ function dispatch(bus,button){
  if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
  moving=true;
  const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
- const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
- button.style.setProperty("--travel",travel+"px");
- button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
- say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تغادر الساحة إلى المحطة...");
+ const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
+ const goal=destination?.getBoundingClientRect();
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+ const fly=!!(goal&&button.animate&&!reduced);
+ let travelDuration=380;
+ if(fly){
+  const ghost=button.cloneNode(true);ghost.classList.add("travel-bus");ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
+  ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;z-index:60;pointer-events:none;transform-origin:center`;
+  document.body.append(ghost);travelGhost=ghost;button.style.visibility="hidden";destination.classList.add("receiving");
+  const dx=goal.left+goal.width/2-rect.left-rect.width/2,dy=goal.top+goal.height/2-rect.top-rect.height/2;
+  const edge={
+   right:[boardRect.right-rect.left+12,0],left:[boardRect.left-rect.right-12,0],
+   down:[0,boardRect.bottom-rect.top+12],up:[0,boardRect.top-rect.bottom-12]
+  }[bus[4]];
+  const midpoint=vip?[dx*.45,dy*.45-95]:edge;
+  const animation=ghost.animate([
+   {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
+   {transform:`translate(${midpoint[0]}px,${midpoint[1]}px) scale(.84)`,opacity:1,offset:.55},
+   {transform:`translate(${dx}px,${dy}px) scale(.55)`,opacity:.2,offset:1}
+  ],{duration:900,easing:"ease-in-out",fill:"forwards"});
+  animation.onfinish=()=>{ghost.remove();if(travelGhost===ghost)travelGhost=null};
+  travelDuration=900;
+ }else{
+  const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
+  button.style.setProperty("--travel",travel+"px");
+  button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
+ }
+ say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تتحرك إلى الموقف...");
  travelTimer=setTimeout(()=>{
+  travelGhost?.remove();travelGhost=null;destination?.classList.remove("receiving");
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
   parked.push({route:bus[5],need:CAPACITY,vip,slot:vip?-1:firstOpenBay()});
@@ -256,7 +297,7 @@ function dispatch(bus,button){
   moves++;moving=false;
   say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
   render();scheduleBoarding();checkState();
- },380);
+ },travelDuration);
 }
 function animateBoarding(group,bus){
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
