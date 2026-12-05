@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Traffic Twist — Bus Puzzle</title>
+<meta name="theme-color" content="#101c2e">
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#edf5ff;background:#0c1524}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% -15%,#254668 0,transparent 40%),#0c1524}
+main{max-width:1150px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:clamp(25px,4vw,37px);letter-spacing:.4px}small{color:#aabed0}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #7be4d4;outline-offset:3px}
+button:disabled{opacity:.38;cursor:not-allowed}.controls{display:flex;gap:8px;flex-wrap:wrap}.action{border:1px solid #45617f;background:#20354d;color:#eaf4ff;border-radius:11px;padding:9px 13px}
+.levels{display:flex;gap:8px;margin-bottom:18px}.level{border:1px solid #405775;border-radius:10px;padding:9px 16px;background:#1a2b42;color:#b7cce1;font-weight:700}.level.active{background:#72dac4;color:#0c2832}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}.stat{padding:12px;border:1px solid #354b65;border-radius:14px;background:#17283d;display:flex;justify-content:space-between;gap:6px}.stat b{font-size:21px}.stat span{color:#b1c3d5;font-size:13px}
+.board{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;align-items:stretch}.panel{background:linear-gradient(145deg,#1b2d43,#13243b);border:1px solid #31485e;border-radius:20px;padding:16px;min-width:0}
+h2{font-size:17px;margin:0 0 6px}.hint{font-size:12px;color:#adc1d6;line-height:1.7;margin:0 0 16px}.queue{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;min-height:200px}
+.person{width:31px;height:39px;position:relative;display:flex;align-items:center;flex-direction:column;gap:2px;padding-top:2px}
+.person:before{content:"";border-radius:50%;width:13px;height:13px;background:var(--c)}
+.person:after{content:"";width:22px;height:20px;border-radius:10px 10px 5px 5px;background:var(--c);box-shadow:inset 0 -3px #0002}
+.person.first{background:#ffffff20;border-radius:9px;outline:2px solid #7be4d4}.legend{font-size:12px;color:#afc2d5;line-height:1.8;margin-top:17px;border-top:1px solid #3b526a;padding-top:13px}
+.lanes,.bays{display:flex;flex-direction:column;gap:11px}.lane,.bay{border:1px dashed #617692;background:#122238;border-radius:13px;padding:12px;min-height:101px}.lanehead,.bayhead{font-size:12px;color:#bbccdd;display:flex;justify-content:space-between;margin-bottom:12px}
+.vehicles{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.busButton{background:transparent;border:0;color:#ccdfef;padding:3px;transition:transform .15s}.busButton:hover:not(:disabled){transform:translateY(-4px)}
+.bus{display:block;width:90px;height:47px;background:var(--c);border:3px solid #ffffff75;border-radius:13px 14px 8px 8px;position:relative;box-shadow:0 6px #101c29}
+.bus:before{content:"";position:absolute;top:6px;right:8px;left:8px;height:16px;border-radius:4px;background:repeating-linear-gradient(90deg,#245069 0 14px,#b7e8f3 14px 18px,#245069 18px 22px);border:1px solid #ffffff99}
+.bus:after{content:"";position:absolute;right:11px;bottom:-8px;width:13px;height:13px;border-radius:50%;background:#0a1421;box-shadow:-48px 0 #0a1421}
+.busButton em{display:block;font-size:11px;font-style:normal;margin-top:10px}.empty{color:#7890ab;font-size:12px;padding:17px 0}
+.bay.occupied{border-style:solid;border-color:var(--c)}.baybody{display:flex;justify-content:space-between;align-items:center;gap:7px}.bay .bus{width:76px;height:42px}.bay .bus:after{box-shadow:-36px 0 #0a1421}
+.seats{display:flex;gap:4px}.seat{width:18px;height:18px;border-radius:5px;background:#2b4058;border:1px solid #70849a}.seat.full{background:var(--c);border-color:#ffffff88}
+.message{margin-top:15px;background:#1a3245;border:1px solid #467389;border-radius:15px;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.message.win{background:#16433b;border-color:#46b798}.message.lost{background:#482c34;border-color:#b66e76}
+.message b{color:#8aebd9}.message p{font-size:13px;margin:5px 0 0;color:#cfdded}.primary{border:0;border-radius:11px;background:#78e4cd;color:#102d38;padding:10px 19px;font-weight:800}
+.guide{font-size:13px;color:#bed0e0;line-height:1.8;margin-top:16px}footer{color:#7a91a9;font-size:11px;text-align:center;margin-top:22px}
+@media(max-width:880px){.board{grid-template-columns:1fr 1fr}.queuePanel{grid-column:1/-1}.queue{min-height:70px}}
+@media(max-width:590px){main{padding:13px}.board{grid-template-columns:1fr}.queuePanel{grid-column:auto}.queue{min-height:60px}.stats{gap:5px}.stat{display:block;text-align:center;padding:9px 3px}.stat span{display:block;font-size:11px}.stat b{font-size:19px}.panel{padding:13px}.bus{width:81px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>🚌 Traffic Twist</h1><small>نموذج لعبة باصات أصلي — قابل للتجربة على الكمبيوتر والجوال</small></div><div class="controls"><button id="undo" class="action" type="button">↶ تراجع</button><button id="reset" class="action" type="button">↻ إعادة المرحلة</button></div></header>
+<nav id="levels" class="levels" aria-label="المراحل"></nav>
+<section class="stats"><div class="stat"><span>المرحلة</span><b id="stage">1</b></div><div class="stat"><span>الركاب المتبقّون</span><b id="left">0</b></div><div class="stat"><span>الباصات المنطلقة</span><b id="departed">0</b></div></section>
+<section class="board">
+<div class="panel queuePanel"><h2>🚶 طابور الركّاب</h2><p class="hint">يركب الركاب حسب ترتيبهم، ويجب أن يتطابق لون الراكب مع لون الباص.</p><div class="queue" id="queue" aria-live="polite"></div><div class="legend">الراكب المميز في بداية الطابور هو التالي للصعود. كل باص يتسع إلى 4 ركاب.</div></div>
+<div class="panel"><h2>🅿️ مسارات الباصات</h2><p class="hint">اضغط أول باص في أي مسار لإرساله إلى موقف الصعود.</p><div class="lanes" id="lanes"></div></div>
+<div class="panel"><h2>🚏 مواقف الصعود</h2><p class="hint">الباص الكامل ينطلق تلقائيًا. الباص غير المكتمل يظل في الموقف حتى يصل ركّابه.</p><div class="bays" id="bays"></div></div>
+</section>
+<section class="message" id="message" role="status" aria-live="polite"><div><b id="messageTitle">ابدأ اللعب</b><p id="messageBody">اختر باصًا يتطابق لونه مع أول راكب.</p></div><button id="next" class="primary" hidden type="button">المرحلة التالية ←</button></section>
+<div class="guide"><strong>طريقة اللعب:</strong> كل ضغطة تحرك الباص الأول في أحد المسارات إلى موقف فارغ، ثم يصعد إليه الركّاب المتتالون من نفس اللون. إذا امتلأت المواقف الثلاثة قبل الوصول إلى حل، استخدم التراجع أو إعادة المرحلة. هذه نسخة أولية لا تمثّل تصميم اللعبة النهائي.</div>
+<footer>Traffic Twist — independent original prototype • No external assets or dependencies</footer>
+</main>
+<script>
+"use strict";
+const COLORS={red:"#f16b77",blue:"#6bbaf4",green:"#78dba8",yellow:"#f6cb72",purple:"#ba9ef2"};
+const NAMES={red:"أحمر",blue:"أزرق",green:"أخضر",yellow:"أصفر",purple:"بنفسجي"};
+const CAPACITY=4;
+const LEVELS=[
+ {queue:["red","blue","green"],lanes:[["red","green"],["blue"]]},
+ {queue:["blue","yellow","red","green"],lanes:[["red","green"],["blue"],["yellow"]]},
+ {queue:["purple","green","red","blue","yellow"],lanes:[["red","yellow"],["green","blue"],["purple"]]}
+];
+function makeLevel(index){
+ const spec=LEVELS[index];
+ return {queue:spec.queue.flatMap(color=>Array(CAPACITY).fill(color)),lanes:spec.lanes.map(a=>[...a]),bays:[null,null,null],departed:0,status:"playing",message:"اختر الباص المناسب لأول ركّاب الطابور."};
+}
+let level=0,state=makeLevel(0),history=[],unlocked=0;
+try {unlocked=Math.max(0,Math.min(LEVELS.length-1,Number(localStorage.getItem("trafficTwistUnlocked")||0)));}catch(e){}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function el(id){return document.getElementById(id)}
+function busHTML(color){return '<span class="bus" style="--c:'+COLORS[color]+'" aria-hidden="true"></span>'}
+function updatePassengers(){
+ for(const bay of state.bays){
+  if(!bay)continue;
+  while(bay.filled<CAPACITY && state.queue[0]===bay.color){state.queue.shift();bay.filled++;}
+ }
+ for(let i=0;i<state.bays.length;i++){if(state.bays[i] && state.bays[i].filled===CAPACITY){state.bays[i]=null;state.departed++;}}
+}
+function outcome(){
+ if(!state.queue.length){state.status="won";state.message="رائع! نقلت كل الركّاب وأنهيت المرحلة.";unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,level+1));try{localStorage.setItem("trafficTwistUnlocked",String(unlocked))}catch(e){}return;}
+ const hasBay=state.bays.some(b=>b===null);
+ const canBoard=state.bays.some(b=>b && b.color===state.queue[0] && b.filled<CAPACITY);
+ const canSend=hasBay && state.lanes.some(l=>l.length && l[0]===state.queue[0]);
+ if(!canBoard && !canSend){state.status="lost";state.message="ما في مساحة للباص المطلوب. تراجع عن آخر حركة أو أعد المرحلة.";}
+}
+function move(laneIndex){
+ if(state.status!=="playing" || !state.lanes[laneIndex].length)return;
+ const bayIndex=state.bays.findIndex(b=>b===null);
+ if(bayIndex<0)return;
+ history.push(clone(state));
+ const color=state.lanes[laneIndex].shift();
+ state.bays[bayIndex]={color,filled:0};
+ updatePassengers();
+ outcome();
+ if(state.status==="playing")state.message="تم تحريك الباص "+NAMES[color]+". تابع ترتيب الطابور.";
+ render();
+}
+function paintLevelBar(){
+ el("levels").innerHTML="";
+ LEVELS.forEach((v,i)=>{const b=document.createElement("button");b.className="level"+(i===level?" active":"");b.textContent="مرحلة "+(i+1);b.disabled=i>unlocked;b.onclick=()=>{level=i;state=makeLevel(level);history=[];render()};el("levels").append(b);});
+}
+function render(){
+ paintLevelBar();
+ el("stage").textContent=level+1;el("left").textContent=state.queue.length;el("departed").textContent=state.departed;
+ el("undo").disabled=history.length===0;
+ el("queue").innerHTML=state.queue.length?state.queue.map((c,i)=>'<span class="person'+(i===0?' first':'')+'" style="--c:'+COLORS[c]+'" title="راكب '+NAMES[c]+'"></span>').join(""):'<p class="empty">كل الركّاب وصلوا! 🎉</p>';
+ el("lanes").innerHTML="";
+ state.lanes.forEach((lane,i)=>{const div=document.createElement("div");div.className="lane";div.innerHTML='<div class="lanehead"><span>المسار '+(i+1)+'</span><span>'+lane.length+' باص</span></div>';
+ const row=document.createElement("div");row.className="vehicles";
+ if(!lane.length)row.innerHTML='<span class="empty">المسار فارغ</span>';
+ lane.forEach((c,j)=>{const b=document.createElement("button");b.className="busButton";b.type="button";b.disabled=j!==0 || state.status!=="playing" || !state.bays.includes(null);b.setAttribute("aria-label","إرسال باص "+NAMES[c]+" من المسار "+(i+1));b.innerHTML=busHTML(c)+'<em>'+(j===0?'اضغط للتحريك':'بانتظار دوره')+'</em>';b.onclick=()=>move(i);row.append(b);});
+ div.append(row);el("lanes").append(div);});
+ el("bays").innerHTML="";
+ state.bays.forEach((bay,i)=>{const div=document.createElement("div");div.className="bay"+(bay?" occupied":"");if(bay)div.style.setProperty("--c",COLORS[bay.color]);div.innerHTML='<div class="bayhead"><span>الموقف '+(i+1)+'</span><span>'+(bay?bay.filled+"/"+CAPACITY+" ركّاب":"متاح")+'</span></div>'+(bay?'<div class="baybody">'+busHTML(bay.color)+'<div class="seats">'+Array.from({length:CAPACITY},(_,k)=>'<span class="seat'+(k<bay.filled?' full':'')+'" style="--c:'+COLORS[bay.color]+'"></span>').join("")+'</div></div>':'<div class="empty">بانتظار الباص</div>');el("bays").append(div);});
+ el("message").className="message"+(state.status==="won"?" win":state.status==="lost"?" lost":"");
+ el("messageTitle").textContent=state.status==="won"?"🎉 اكتملت المرحلة":state.status==="lost"?"⚠️ طريق مسدود":"اللعبة جاهزة";
+ el("messageBody").textContent=state.message;
+ el("next").hidden=state.status!=="won" || level===LEVELS.length-1;
+}
+el("undo").onclick=()=>{if(!history.length)return;state=history.pop();state.status="playing";state.message="تم التراجع عن آخر حركة.";render()};
+el("reset").onclick=()=>{state=makeLevel(level);history=[];render()};
+el("next").onclick=()=>{if(level>=LEVELS.length-1)return;level++;state=makeLevel(level);history=[];render()};
+render();
+</script>
+</body>
+</html>
