@@ -33,3 +33,17 @@ test("feedback and bus states are visual and accessible",()=>{
  assert.match(css,/\.bus\.is-blocked/);
  assert.match(css,/\.group\.next/);
 });
+
+test("reference-inspired screen stacks live terminal, parking strip, bus lot and circular boosters",()=>{
+ assert.match(html,/class="terminal-scene"/);
+ assert.match(html,/id="passengerArc"/);
+ assert.match(html,/id="boardingGate"/);
+ assert.match(html,/class="bay-strip"/);
+ assert.match(css,/\.arc-passenger/);
+ assert.match(css,/\.tool\{[^}]*border-radius:999px/);
+ assert.match(css,/max-width:690px;display:grid/);
+ assert.match(js,/function renderPassengerArc\(\)/);
+ assert.match(js,/renderPassengerArc\(\);/);
+ assert.match(js,/visible=waiting\.flatMap/);
+ assert.match(css,/@media\(max-width:520px\)/);
+});
