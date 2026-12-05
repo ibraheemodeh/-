@@ -117,3 +117,9 @@ test("simple 3D mode has perspective, extruded bus sides and accessible 2D fallb
  assert.match(js,/trafficTwistViewModeV1/);
  assert.match(js,/wrap\.classList\.toggle\("mode-3d",enabled\)/);
 });
+
+test("320px handset gets a compact header with horizontal controls",()=>{
+ assert.match(css,/@media\(max-width:355px\)/);
+ assert.match(css,/\.top-actions\{flex-direction:row;flex-wrap:wrap;justify-content:center/);
+ assert.match(css,/\.top-actions \.level\{order:-1/);
+});
