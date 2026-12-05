@@ -821,19 +821,34 @@ function showModal(title,body,action,callback,secondary){
 }
 function hideModal(){$("overlay").classList.add("hidden")}
 function renderPassengerArc(){
- // The U-shaped terminal is an original decorative visualization of real game state.
- // Each circle stands for one still-waiting rider; never introduce fictional passengers.
  const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,96);
+ const road="M 48 -12 C 30 245 570 245 552 -12";
  const crowd=visible.map((route,i)=>{
-  const lane=i%3,column=Math.floor(i/3);
-  const columns=Math.ceil(visible.length/3);
-  const t=(column+.5)/columns*Math.PI,radX=268-lane*23,radY=162-lane*20;
-  const x=300-radX*Math.cos(t),y=17+radY*Math.sin(t);
+  const lane=i%3,column=Math.floor(i/3),columns=Math.ceil(visible.length/3);
+  const t=(column+.5)/columns*Math.PI,radX=267-lane*21,radY=161-lane*16;
+  const x=300-radX*Math.cos(t),y=7+radY*Math.sin(t);
   const color=ROUTES[route].color;
-  return `<circle class="arc-passenger" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.4" fill="${color}"/><circle class="arc-glint" cx="${(x-2.1).toFixed(1)}" cy="${(y-2.5).toFixed(1)}" r="2.3"/>`;
+  return '<g class="arc-passenger arc-person" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
+   '<ellipse class="tree-shadow" cx="1.5" cy="9" rx="5.7" ry="2"/>'+
+   '<path class="person-shoes" d="M -3 5 L -3 9 L -1 9 L -1 6 Z M 1 5 L 1 9 L 3 9 L 3 6 Z"/>'+
+   '<path class="person-shirt" fill="'+color+'" d="M -3.5 -1 L 3.5 -1 Q 5.4 -1 5.4 1 L 4.2 7 L -4.2 7 L -5.4 1 Q -5.4 -1 -3.5 -1 Z"/>'+
+   '<circle class="person-face" r="3.3" cy="-4.2"/>'+
+   '<path class="person-hair" d="M -3.4 -5 Q -2 -9 1.2 -7.8 Q 4 -7 3.5 -4.5 L 2.5 -5.5 L -2 -5.1 Z"/>'+
+   '<circle class="person-shine" cx="-1.3" cy="-5.5" r=".7"/>'+
+   '</g>';
  }).join("");
- $("passengerArc").innerHTML=`<path class="arc-lane" d="M 32 18 C 36 212 564 212 568 18"/><path class="arc-lane" d="M 78 18 C 90 180 510 180 522 18"/><path class="arc-lane" d="M 120 18 C 136 152 464 152 480 18"/>${crowd}`;
- $("boardingGate").textContent=waiting[0]?`التالي: ${ROUTES[waiting[0].route].name}`:"اكتمل الصعود ✓";
+ $("passengerArc").innerHTML='<defs><linearGradient id="twistGrass" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#b4efa0"/><stop offset="1" stop-color="#59b77b"/></linearGradient></defs>'+
+  '<rect width="600" height="215" fill="url(#twistGrass)" opacity=".46"/>'+
+  '<path class="road-verge" d="'+road+'"/><path class="road-main" d="'+road+'"/><path class="road-inner" d="'+road+'"/>'+
+  '<path class="arc-lane road-markings" d="'+road+'"/>'+
+  '<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 79 -12 C 69 202 531 202 521 -12"/>'+
+  '<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 15 -12 C 8 274 592 274 585 -12"/>'+
+  '<ellipse class="terminal-plant" cx="303" cy="49" rx="99" ry="37"/>'+
+  '<circle class="tree-shadow" cx="278" cy="40" r="22"/>'+
+  '<circle class="tree-crown" cx="276" cy="33" r="20"/>'+
+  '<circle class="tree-crown" cx="328" cy="52" r="14"/>'+
+  '<circle class="tree-crown" cx="230" cy="76" r="11"/>'+crowd;
+ $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
 }
 function render(){
  const level=LEVELS[stage], left=waiting.reduce((n,g)=>n+g.count,0), total=level.queue.length*CAPACITY;
@@ -849,7 +864,7 @@ function render(){
  $("progressText").textContent=`الإنجاز ${percent}%`;
  $("progressTrack").setAttribute("aria-valuenow",String(percent));
  renderPassengerArc();
- $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);if(i===stage)b.setAttribute("aria-current","step");b.onclick=()=>start(i);$("stageNav").append(b)});
+ $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);if(i===stage)b.setAttribute("aria-current","step");b.onclick=()=>{start(i);$("stageNav").classList.remove("is-open");$("stagePicker").setAttribute("aria-expanded","false")};$("stageNav").append(b)});
  $("queue").innerHTML=waiting.slice(0,8).map((g,i)=>{
   const r=ROUTES[g.route];
   return `<div class="group ${i===0?"now":i===1?"next":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
@@ -872,7 +887,8 @@ function render(){
   button.style.cssText=`--bus:${info.color};top:calc(${r*20}% + 3px);left:calc(${c*20}% + 3px);width:calc(${axis==="h"?40:20}% - 6px);height:calc(${axis==="v"?40:20}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=`<span class="arrow">${ARROW[dir]}</span><span>${info.symbol}</span><span class="small">${info.name}</span>`;
+  button.innerHTML=`<span class="arrow">${ARROW[dir]}</span><span>${info.symbol}</span><span class="small">${info.name}</span>${stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':""}`;
+  if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
  $("sortCount").textContent=`${tools.sort}`;
@@ -1085,6 +1101,11 @@ $("hint").onclick=()=>{
  const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
  button?.classList.add("suggested");setTimeout(()=>button?.classList.remove("suggested"),2300);
  say(`تلميح: جرّب حافلة ${ROUTES[bus[5]].name} ذات السهم ${ARROW[bus[4]]}. التلميح لا يستهلك أدوات.`);
+};
+$("stagePicker").onclick=()=>{
+ const nav=$("stageNav"),open=!nav.classList.contains("is-open");
+ nav.classList.toggle("is-open",open);
+ $("stagePicker").setAttribute("aria-expanded",String(open));
 };
 $("undo").onclick=undoMove;
 document.addEventListener("keydown",event=>{
