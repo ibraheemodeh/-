@@ -393,3 +393,12 @@ test("booster purchases are preserved when undo reverts earlier moves",()=>{
  assert.equal(game.buyTool("shuffle"),true);
  assert.equal(game.state().coins,55);
 });
+
+test("busy 9x9 stages draw up to 160 animated riders in four U lanes",()=>{
+ const {game,document}=launch();
+ game.start(60);
+ const svg=document.getElementById("passengerArc").innerHTML;
+ assert.equal((svg.match(/class="arc-passenger arc-person"/g)||[]).length,160);
+ assert.equal((svg.match(/class="walker-bob"/g)||[]).length,160);
+ assert.ok(svg.includes("person-shirt"));
+});
