@@ -61,3 +61,19 @@ test("camera turns and a departing bus travels in its painted direction",()=>{
  scene.depart(sample,false);
  assert.equal(scene.moving.id,"a");
 });
+
+test("all bus roof centers are individually clickable in 5x5 and crowded 7x7 stages",()=>{
+ const levelStart=src.indexOf("const BASE_LEVELS = [");
+ const levelEnd=src.indexOf("const ROUTES=",levelStart);
+ const stages=vm.runInNewContext(src.slice(levelStart,levelEnd)+"\nLEVELS");
+ for(const index of [0,15,25,40,46,51]){
+  const {scene}=world(),stage=stages[index];
+  scene.setState(stage.buses,stage.size||5,{},[]);
+  scene.camera();
+  for(const bus of stage.buses){
+   const [x,,z]=scene.coordinates(bus);
+   const [clientX,clientY]=scene.projection(x,.81,z);
+   assert.equal(scene.pick({clientX,clientY})?.[0],bus[0],"wrong tap target for bus "+bus[0]+" in stage "+(index+1));
+  }
+ }
+});
