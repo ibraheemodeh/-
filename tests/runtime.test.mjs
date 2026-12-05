@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 24 stages play through the actual game state machine without tools",()=>{
+test("all 40 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<24;stage++){
+ for(let stage=0;stage<40;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
