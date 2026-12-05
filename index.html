@@ -954,6 +954,38 @@ function denseChallenge(index){
 }
 
 // Symmetric variations are fully equivalent to the original solvable layouts.
+const RUSH_NAMES=["دوار المدينة","مدار الحافلات","جسر الألوان","ازدحام القلعة","محطة المطار","تقاطع الميناء","مهرجان الركاب","أزمة الظهيرة","محطة الغروب","حلقة المرور","موقف النخيل","دائرة البحيرة","متاهة السفن","شارع السوق","الباص الذهبي","ميدان الأبطال","ليلة الألوان","مركز المدينة","طريق الألماس","سباق الختام"];
+function rushChallenge(index){
+ const size=9,count=22+(index%9),colors=["coral","sky","amber","leaf","rose","violet","mint","gold","pearl"];
+ let seed=(34710117+index*645173)>>>0;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const candidates=[];
+ for(const axis of ["h","v"])for(let r=0;r<size-(axis==="v"?1:0);r++)for(let c=0;c<size-(axis==="h"?1:0);c++)for(const dir of(axis==="h"?["left","right"]:["up","down"]))candidates.push([r,c,axis,dir]);
+ const cells=x=>x[2]==="h"?[[x[0],x[1]],[x[0],x[1]+1]]:[[x[0],x[1]],[x[0]+1,x[1]]];
+ const placeable=(b,occ)=>{
+  if(cells(b).some(v=>occ.has(v.join(","))))return false;
+  const [r,c,axis,dir]=b,step={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
+  let y=dir==="down"?r+2:dir==="up"?r-1:r;
+  let x=dir==="right"?c+2:dir==="left"?c-1:c;
+  while(y>=0&&y<size&&x>=0&&x<size){if(occ.has(y+","+x))return false;y+=step[0];x+=step[1]}
+  return true;
+ };
+ for(let attempt=0;attempt<150;attempt++){
+  const occ=new Set(),placed=[];
+  for(let k=0;k<count;k++){
+   const legal=candidates.filter(b=>placeable(b,occ));
+   if(!legal.length)break;
+   const selected=legal[Math.floor(rand()*legal.length)];
+   placed.push(selected);
+   for(const v of cells(selected))occ.add(v.join(","));
+  }
+  if(placed.length===count){
+   const buses=placed.map((b,j)=>["rush"+(j+1),...b,colors[Math.floor(rand()*colors.length)]]);
+   return {name:RUSH_NAMES[index],size,queue:buses.slice().reverse().map(b=>b[5]),buses,solution:buses.slice().reverse().map(b=>b[0]),difficulty:"hard"};
+  }
+ }
+ throw Error("Failed to construct traffic rush stage "+index);
+}
 const LEVELS = [
  ...BASE_LEVELS,
  ...["mirror","rotate"].flatMap(mode=>BASE_LEVELS.map(level=>({
@@ -966,7 +998,8 @@ const LEVELS = [
   })
  }))),
  ...Array.from({length:16},(_,i)=>generatedChallenge(i)),
- ...Array.from({length:12},(_,i)=>denseChallenge(i))
+ ...Array.from({length:12},(_,i)=>denseChallenge(i)),
+ ...Array.from({length:20},(_,i)=>rushChallenge(i))
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#fb5d65"},sky:{name:"سماء",symbol:"●",color:"#369eea"},amber:{name:"عسل",symbol:"▲",color:"#ffca38"},leaf:{name:"ورق",symbol:"✦",color:"#55cc6d"},rose:{name:"ورد",symbol:"♥",color:"#f65bb4"},violet:{name:"ليل",symbol:"⬟",color:"#ae69e7"},mint:{name:"نعناع",symbol:"✚",color:"#28cdd2"},gold:{name:"شمس",symbol:"☀",color:"#ffc947"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#eff7ff"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -1170,6 +1203,7 @@ $("busPickToggle").onclick=()=>{
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
+ $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
  $("undo").disabled=phase!=="play"||moving||history.length===0;
  $("queueCount").textContent=`متبقٍ ${left} راكب`;
@@ -1196,7 +1230,7 @@ function render(){
  }).join("");
  const vip=parked.find(b=>b.vip);
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
- $("boardCount").textContent=`${remaining.length} حافلة`;
+ $("boardCount").textContent=`${remaining.length} حافلة${level.difficulty==="hard"?" · تحدي مزدحم":""}`;
  $("board").innerHTML="";
  $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
  for(const b of remaining){
@@ -1627,7 +1661,7 @@ class TrafficWebGLWorld {
  }
  multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];out[c*4+r]=v}return out}
  camera(){
-  const n=this.size,eye=this.angle?[n*-.64,n*1.17,n*1.55]:[n*.39,n*1.45,n*1.61],up=[0,1,0];
+  const n=this.size,eye=this.angle?[n*-.43,n*1.10,n*1.37]:[n*.31,n*1.25,n*1.31],up=[0,1,0];
   const normalize=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)};
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
