@@ -185,3 +185,25 @@ test("sound is user opt-in, persistent and does not affect game state",()=>{
  assert.equal(button.attributes["aria-pressed"],"false");
  assert.deepEqual(game.state(),initial);
 });
+
+test("earned coins purchase a booster and save it without losing the live run",()=>{
+ const {game,flush,cache,document}=launch();
+ let steps=0;
+ while(game.state().phase==="play"&&steps++<15){
+  flush(100);
+  if(game.state().phase!=="play")break;
+  assert.ok(game.moveSuggested());
+  flush(100);
+ }
+ assert.equal(game.state().coins,20);
+ game.start(1);
+ document.getElementById("shop").onclick();
+ assert.equal(document.getElementById("shopPanel").classList.contains("hidden"),false);
+ document.getElementById("buySort").onclick();
+ assert.equal(game.state().coins,0);
+ const saved=JSON.parse(cache.get("trafficTwistV2"));
+ const run=JSON.parse(cache.get("trafficTwistRunV1"));
+ assert.equal(saved.tools.sort,3);
+ assert.equal(run.tools.sort,3);
+ assert.equal(document.getElementById("buySort").disabled,true,"Cannot purchase without coins");
+});
