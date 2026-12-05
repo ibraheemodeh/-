@@ -1722,7 +1722,7 @@ function syncWebGLMode(enabled){
  $("sceneTitle").textContent=active?"🟢 مجسّم WebGL 3D":"🟡 3D خفيف";
  if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
 }
-$(`cameraTurn`).onclick=()=>trafficWorld3D?.turnCamera();
+$("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();
 $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
