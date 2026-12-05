@@ -301,3 +301,25 @@ test("bus models include four physical side faces in both 5x5 and dense 7x7 puzz
   }
  }
 });
+
+test("3D canvas falls back safely and quick buttons preserve 52-stage gameplay",()=>{
+ const {game,document,cache}=launch();
+ const initial=game.state();
+ const camera=document.getElementById("cameraQuick");
+ const quick=document.getElementById("viewQuick");
+ const label=document.getElementById("sceneTitle");
+ assert.equal(camera.disabled,true,"No GPU means do not show a broken camera action");
+ assert.match(label.textContent,/3D خفيف/);
+ assert.equal(quick.attributes["aria-pressed"],"true");
+ quick.onclick();
+ assert.equal(document.body.attributes["data-view"],"flat");
+ assert.equal(cache.get("trafficTwistViewModeV1"),"flat");
+ assert.match(label.textContent,/2D/);
+ quick.onclick();
+ assert.equal(document.body.attributes["data-view"],"3d");
+ assert.equal(quick.attributes["aria-pressed"],"true");
+ assert.deepEqual(game.state(),initial);
+ game.start(46);
+ assert.equal(game.state().remaining,18);
+ assert.equal(document.getElementById("board").children.length,18);
+});
