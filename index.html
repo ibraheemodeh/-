@@ -104,6 +104,11 @@ body{color:#17374c;background:
 .flying-rider{position:fixed;z-index:50;width:13px;height:19px;border-radius:7px 7px 3px 3px;pointer-events:none;box-shadow:0 2px 7px #21445d80,inset -3px -2px #0002}
 .flying-rider:before{content:"";position:absolute;left:1px;top:-8px;width:11px;height:11px;background:#f5cfa9;border-radius:50%}
 .bay.filled .remain{animation:count-pop .26s ease-out}
+.sound-toggle{min-width:34px;white-space:nowrap;cursor:pointer}
+.confetti{position:fixed;top:-20px;z-index:11;width:9px;height:16px;border-radius:2px;pointer-events:none;animation:confetti-fall 1800ms ease-in forwards}
+@keyframes confetti-fall{to{transform:translate(var(--sway),110vh) rotate(850deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none!important}}
+
 .bay.receiving,.vipbay.receiving{animation:arrival-glow .5s ease-in-out infinite alternate}
 @keyframes arrival-glow{to{filter:brightness(1.16);box-shadow:0 0 0 4px #fff4a6,0 0 20px #ffe9a9}}
 .travel-bus{z-index:60!important;pointer-events:none!important;box-shadow:0 14px 25px #1d506c80,0 5px 0 #286678!important}
@@ -126,7 +131,7 @@ body{color:#17374c;background:
 <body>
 <main class="shell">
   <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div id="levelLabel" class="level"></div></header>
-  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
+  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><button type="button" id="soundToggle" class="chip sound-toggle" aria-label="تشغيل الصوت">🔇</button><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="طابور الركاب"><div class="section"><h2>الركاب القادمون</h2><span id="queueCount" class="count"></span></div><div id="queue" class="queue"></div><p class="queue-note">الرمز واللون يحددان الحافلة المطلوبة. يصعد الركاب من أول الطابور.</p></section>
   <section class="panel bays-panel" aria-label="المواقف"><div class="section"><h2>مواقف المحطة</h2><span id="bayCount" class="count"></span></div><div id="bays" class="bays"></div><div class="vipbay"><span>⭐ موقف VIP مستقل</span><span id="vipBay">متاح بالأداة</span></div></section>
   <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
@@ -162,6 +167,31 @@ const $ = id => document.getElementById(id);
 const CAPACITY = 16;
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
 const RUN_KEY = "trafficTwistRunV1";
+let soundOn=false,audioContext=null;
+try {soundOn=localStorage.getItem("trafficTwistSoundV1")==="1"}catch(e){}
+function playCue(kind){
+ if(!soundOn)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  audioContext??=new Audio();if(audioContext.state==="suspended")audioContext.resume();
+  const notes={move:[[330,0,.08],[460,.09,.09]],blocked:[[220,0,.12]],board:[[590,0,.07],[740,.07,.08]],win:[[440,0,.14],[554,.15,.14],[659,.3,.14],[880,.45,.26]],lose:[[310,0,.13],[230,.14,.2]]}[kind]||[];
+  for(const [pitch,offset,duration] of notes){
+   const oscillator=audioContext.createOscillator(),gain=audioContext.createGain(),at=audioContext.currentTime+offset;
+   oscillator.type="sine";oscillator.frequency.setValueAtTime(pitch,at);
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.045,at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+   oscillator.connect(gain).connect(audioContext.destination);oscillator.start(at);oscillator.stop(at+duration+.02);
+  }
+ }catch(e){}
+}
+function celebrate(){
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+ const colors=["#ff9384","#89d1ff","#ffd279","#a9e878","#c8a6f7"];
+ for(let i=0;i<24;i++){
+  const piece=document.createElement("i");piece.className="confetti";piece.style.left=(5+Math.random()*90)+"%";
+  piece.style.background=colors[i%colors.length];piece.style.setProperty("--sway",((Math.random()-.5)*180)+"px");
+  piece.style.animationDelay=(Math.random()*350)+"ms";document.body.append(piece);setTimeout(()=>piece.remove(),2300);
+ }
+}
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 try {
@@ -229,6 +259,8 @@ function render(){
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
  $("queueCount").textContent=`متبقٍ ${left} راكب`;
  $("coinCount").textContent=`🪙 ${coins}`;
+ $("soundToggle").textContent=soundOn?"🔊":"🔇";
+ $("soundToggle").setAttribute("aria-label",soundOn?"إيقاف الصوت":"تشغيل الصوت");
  $("moveCount").textContent=`حركات ${moves}`;
  $("nextRoute").textContent=waiting[0]?`الدور: ${ROUTES[waiting[0].route].name}`:"اكتمل الطابور";
  $("progressFill").style.width=`${Math.round(100*(total-left)/total)}%`;
@@ -284,7 +316,7 @@ function dispatch(bus,button){
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
   button.style.setProperty("--bump-x",bus[4]==="right"?"6px":bus[4]==="left"?"-6px":"0px");
   button.style.setProperty("--bump-y",bus[4]==="down"?"6px":bus[4]==="up"?"-6px":"0px");
-  button.classList.add("blocked");other?.classList.add("obstacle");
+  button.classList.add("blocked");other?.classList.add("obstacle");playCue("blocked");
   say(`الطريق محجوب بحافلة ${ROUTES[obstacle[5]].name}. حرّكها أولًا.`);
   setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
  }
@@ -318,7 +350,7 @@ function dispatch(bus,button){
   button.style.setProperty("--travel",travel+"px");
   button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
  }
- say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تتحرك إلى الموقف...");
+ say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تتحرك إلى الموقف...");playCue("move");
  travelTimer=setTimeout(()=>{
   travelGhost?.remove();travelGhost=null;destination?.classList.remove("receiving");
   if(phase!=="play")return;
@@ -356,7 +388,7 @@ function scheduleBoarding(){
    const amount=Math.min(2,group.count,bus.need);
    animateBoarding(group,bus);
    group.count-=amount;bus.need-=amount;boarding+=amount;
-   if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
+   if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`);playCue("board")}
   }
   waiting=waiting.filter(g=>g.count>0);
   render();checkState();scheduleBoarding();
@@ -370,6 +402,7 @@ function checkState(){
   const firstWin=!rewarded.includes(stage);
   if(firstWin){coins+=20;rewarded.push(stage)}
   saveMeta();render();
+  playCue("win");celebrate();
   showModal("رحلة ناجحة!",firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
   return;
  }
@@ -390,7 +423,7 @@ function checkState(){
    if(phase!=="play"||moving)return;
    const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
    if(canBoard)return;
-   phase="lost";render();
+   phase="lost";render();playCue("lose");
    showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
  }
@@ -451,6 +484,10 @@ function shuffleBuses(){
  [target[5],free[5]]=[free[5],target[5]];tools.shuffle--;saveMeta();
  say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
+$("soundToggle").onclick=()=>{
+ soundOn=!soundOn;try{localStorage.setItem("trafficTwistSoundV1",soundOn?"1":"0")}catch(e){}
+ render();if(soundOn)playCue("board");
+};
 $("hint").onclick=()=>{
  if(phase!=="play"||moving)return;
  if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
