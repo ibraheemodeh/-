@@ -61,7 +61,7 @@ function launch(){
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
  };
- const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,start,drawBus:renderBusRoof};';
+ const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof};';
  vm.runInNewContext(source+"\n"+exposed,context);
  const flush=(limit=100)=>{
   let count=0;
@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 52 stages play through the actual game state machine without tools",()=>{
+test("all 72 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<52;stage++){
+ for(let stage=0;stage<72;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -342,4 +342,72 @@ test("accessible colored bus picker works with all 18 buses without altering sta
  assert.match(picker.innerHTML,/pick-swatch/);
  assert.match(picker.innerHTML,/مفتوح|محجوب/);
  assert.equal(picker.classList.contains("hidden"),true,"starting stage closes old picker");
+});
+
+test("largest 9x9 challenge starts and renders thirty buses without overlap",()=>{
+ const {game,document}=launch();
+ game.start(60);
+ assert.equal(game.state().remaining,30);
+ assert.equal(document.getElementById("board").children.length,30);
+ assert.match(document.getElementById("levelLabel").textContent,/61 \/ 72/);
+ assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
+ assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
+ assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
+});
+
+test("seven visual bays keep three locked slots until unlocked",()=>{
+ const {game,document}=launch();
+ const markup=()=>document.getElementById("bays").innerHTML;
+ assert.equal((markup().match(/class="bay locked"/g)||[]).length,3);
+ assert.equal((markup().match(/class="bay empty"/g)||[]).length,4);
+ game.extraBay();
+ assert.equal(game.state().slots,5);
+ assert.equal((markup().match(/class="bay locked"/g)||[]).length,2);
+ game.start(0);
+ assert.equal(game.state().slots,4);
+});
+test("optional coin bays charge earned currency and survive undo",()=>{
+ const {game,document}=launch();
+ game.credit(120);
+ game.extraBay();
+ game.unlockBay();
+ document.getElementById("modalAction").onclick();
+ assert.equal(game.state().slots,6);
+ assert.equal(game.state().coins,85);
+ game.unlockBay();
+ document.getElementById("modalAction").onclick();
+ assert.equal(game.state().slots,7);
+ assert.equal(game.state().coins,35);
+ game.undo();
+ assert.equal(game.state().slots,7,"Paid slots must survive undo");
+ assert.equal(game.state().coins,35);
+});
+test("booster purchases are preserved when undo reverts earlier moves",()=>{
+ const {game,document}=launch();
+ game.credit(100);
+ game.extraBay();
+ assert.equal(game.buyTool("sort"),true);
+ assert.equal(game.state().coins,80);
+ game.undo();
+ assert.equal(game.state().coins,80);
+ assert.equal(game.buyTool("shuffle"),true);
+ assert.equal(game.state().coins,55);
+});
+
+test("busy 9x9 stages draw up to 160 animated riders in four U lanes",()=>{
+ const {game,document}=launch();
+ game.start(60);
+ const svg=document.getElementById("passengerArc").innerHTML;
+ assert.equal((svg.match(/class="arc-passenger arc-person"/g)||[]).length,160);
+ assert.equal((svg.match(/class="walker-bob"/g)||[]).length,160);
+ assert.ok(svg.includes("person-shirt"));
+});
+
+test("mystery buses hide their real colors only while still blocked",()=>{
+ const {game,document}=launch();
+ game.start(55);
+ const picker=document.getElementById("busPicker").innerHTML;
+ assert.match(picker,/\?\?\?/);
+ assert.match(document.getElementById("board").innerHTML||document.getElementById("busPicker").innerHTML,/\?\?\?/);
+ assert.ok(game.moveSuggested(),"Mystery stage must still have a safe legal solution");
 });

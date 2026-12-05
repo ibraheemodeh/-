@@ -83,8 +83,8 @@ function solve(level){
 }
 
 test("inline JavaScript parses cleanly",()=>assert.doesNotThrow(()=>new vm.Script(code)));
-test("exactly 52 stages, and each bus has a matching passenger group",()=>{
- assert.equal(levels.length,52);
+test("exactly 72 stages, and each bus has a matching passenger group",()=>{
+ assert.equal(levels.length,72);
  for(const [index,level] of levels.entries()){
   assert.equal(level.buses.length,level.queue.length,"Stage "+(index+1));
   const busRoutes=level.buses.map(bus=>bus[5]).sort();
@@ -104,7 +104,7 @@ test("exactly 52 stages, and each bus has a matching passenger group",()=>{
   }
  }
 });
-test("all 52 stages have a win path without paid tools",()=>{
+test("all 72 stages have a win path without paid tools",()=>{
  for(const [i,stage] of levels.entries())
   assert.equal(solve(stage),true,"Stage "+(i+1)+" should be solvable");
 });
@@ -133,7 +133,7 @@ test("sixteen new layouts are independently arranged, reproducible and not symme
 });
 
 test("twelve crowded 7x7 scenes are unique and have independently verified legal dispatch orders",()=>{
- const dense=levels.slice(40);
+ const dense=levels.slice(40,52);
  assert.equal(dense.length,12);
  assert.equal(new Set(dense.map(stage=>JSON.stringify(stage.buses))).size,12);
  for(const stage of dense){
@@ -141,5 +141,33 @@ test("twelve crowded 7x7 scenes are unique and have independently verified legal
   assert.ok(stage.buses.length>=12&&stage.buses.length<=18);
   assert.equal(stage.solution.length,stage.buses.length);
   assert.equal(solve(stage),true);
+ }
+});
+
+test("20 original 9x9 rush puzzles have 22–30 buses and verified legal exit plans",()=>{
+ const rush=levels.slice(52);
+ assert.equal(rush.length,20);
+ const geometries=new Set();
+ for(const [index,level] of rush.entries()){
+  assert.equal(level.size,9);
+  assert.equal(level.difficulty,"hard");
+  assert.ok(level.buses.length>=22&&level.buses.length<=30);
+  assert.equal(level.solution.length,level.buses.length);
+  assert.equal(solve(level),true,"rush stage "+(index+53));
+  geometries.add(level.buses.map(b=>b.slice(1,5).join(",")).join(";"));
+ }
+ assert.equal(geometries.size,20);
+ const duplicate=JSON.parse(JSON.stringify(vm.runInNewContext(code.slice(start,finish)+"\nLEVELS")));
+ assert.deepEqual(duplicate.slice(52),rush,"Rush stages must be repeatable after refresh");
+});
+
+test("mystery buses appear only in five later rush levels and use real bus ids",()=>{
+ const mystery=levels.map((l,i)=>({l,i})).filter(item=>item.l.mystery?.length);
+ assert.deepEqual(mystery.map(x=>x.i+1),[56,60,64,68,72]);
+ for(const {l} of mystery){
+  const ids=new Set(l.buses.map(b=>b[0]));
+  assert.ok(l.mystery.length>=3);
+  for(const id of l.mystery)assert.ok(ids.has(id));
+  assert.equal(solve(l),true);
  }
 });

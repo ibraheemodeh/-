@@ -832,6 +832,89 @@ body[data-theme="night"] .pick-bus small{color:#b8f1db}
 
 /* Keep the 3D vehicle visible through the full 860 ms departure tween. */
 
+
+/* Mobile arcade overhaul: passenger-loop -> parking bays -> large play area -> tools.
+   Original authored design, not a copy of the reference game's UI/art assets. */
+@media(max-width:600px){
+ body{padding:4px 4px max(10px,env(safe-area-inset-bottom))}
+ .shell{gap:3px;max-width:500px}
+ .top{border-radius:13px;padding:4px 8px;box-shadow:0 3px 0 #2384ae,0 7px 12px #3279a531;border-width:2px}
+ .brand{font-size:clamp(19px,5.1vw,25px);text-shadow:0 2px #207eb0}
+ .top-actions{gap:3px}
+ .level{border-radius:9px;max-width:124px;font-size:10px;padding:4px 5px;line-height:1.1}
+ .hud{gap:4px}
+ .chip{min-height:26px;padding:3px 2px;font-size:clamp(9px,2.5vw,11px);border-width:1px;box-shadow:0 2px #91b9ba}
+ .progress{height:5px;margin:0}
+ .queue-panel,.bays-panel,.arena-panel{padding:0;margin:0;border:0;background:none;box-shadow:none}
+ .queue-panel .section,.bays-panel .section,.arena-panel .section{display:none}
+ .terminal-scene{height:clamp(155px,39vw,173px);border-width:3px;border-radius:15px 15px 9px 9px;box-shadow:0 3px #63ada3,0 5px 7px #286e7550}
+ .queue-panel .queue,.queue-panel .queue-note{display:none}
+ .boarding-gate{height:25px;min-width:47%}
+ .bay-strip{padding:4px;gap:4px;border-width:2px;border-radius:11px;box-shadow:0 3px #627a89}
+ .bay,.vipbay{height:59px;min-height:59px;border-width:2px;border-radius:8px}
+ .vipbay{font-size:10px;padding:2px 4px;margin:0}
+ .bay.empty:before{font-size:19px}
+ .bay.empty small{font-size:8px}
+ .bay .remain{font-size:8px}
+ .bay-bus{height:21px}
+ .scene-toolbar{padding:2px 5px;margin:0 0 2px;gap:4px;border-radius:9px;border-width:1px;box-shadow:0 2px #a1d2ce}
+ .scene-shortcut{height:28px;min-height:28px;padding:3px 5px;font-size:10px;border-width:1px;border-radius:8px}
+ .board-wrap{padding:3px;border-width:3px;border-radius:15px}
+ .board{width:min(100%,365px);max-width:365px}
+ .hint{min-height:24px;max-height:34px;margin:3px 0 2px;padding:4px 8px;font-size:10px;line-height:1.2;border-radius:7px}
+ .footer{margin:3px 0 0;gap:4px}
+ .footer .action{min-height:32px;padding:4px 3px;border-radius:9px;font-size:10px}
+ .toolbar{margin:3px auto 0;gap:6px;width:min(100%,305px)}
+ .tool{width:64px;min-height:54px;padding:3px;border-width:2px;box-shadow:0 2px #46688c;font-size:10px}
+ .tool .emoji{font-size:25px;line-height:1;margin-bottom:0}
+ .tool strong{font-size:10px}
+ .guide{display:none}
+}
+@media(max-width:350px){
+ .terminal-scene{height:147px}
+ .board{width:min(100%,320px)}
+ .bay,.vipbay{height:51px;min-height:51px}
+ .top .brand{font-size:17px}
+ .scene-shortcut{font-size:9px}
+}
+.level.is-hard{background:linear-gradient(#ffb984,#fd676e);border-color:#ffe4ad;color:#7e2543;box-shadow:0 3px #9c455a}
+.bay-bus.bay-bus-3d{height:clamp(20px,4.8vw,30px);border:0;background:transparent;box-shadow:none;overflow:visible}
+.bay-bus.bay-bus-3d:before,.bay-bus.bay-bus-3d:after{display:none}
+.bay-bus.bay-bus-3d .vehicle-art{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 1px #1c3f52a6)}
+.bay-bus.bay-bus-3d .symbol{position:absolute;left:-2px;top:-2px;padding:1px 3px;border-radius:50%;background:#ffeb99;font-size:8px;box-shadow:0 1px #816649}
+body[data-theme="night"] .bay-bus.bay-bus-3d{background:transparent;box-shadow:none}
+
+
+/* Reference-inspired 4 free + 3 optional slot arrangement, with real coin unlocks. */
+.bays{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px;direction:ltr}
+.bay{min-width:0;padding:3px 1px}
+.bay .remain{font-size:clamp(7px,1.6vw,10px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bay-bus.bay-bus-3d{width:89%;height:clamp(16px,3.4vw,29px)}
+.bay.locked{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;border:2px dashed #d3e6f6;background:linear-gradient(#576d87,#677b95);box-shadow:inset 0 2px #2c465d62;cursor:pointer;color:#fff6c3}
+.bay.locked .lock-mark{font-size:clamp(15px,3.5vw,23px);line-height:1.1;filter:drop-shadow(0 1px #203e59)}
+.bay.locked small{font-size:clamp(7px,2vw,10px);line-height:1.1;white-space:nowrap}
+.bay.locked:hover{background:linear-gradient(#7189a4,#8ca2b8)}
+.bay.locked:disabled{cursor:not-allowed;opacity:.65}
+.bay.empty:before{font-size:clamp(16px,3vw,24px)}
+.bay.empty small{font-size:clamp(7px,1.8vw,10px)}
+body[data-theme="night"] .bay.locked{background:linear-gradient(#304d65,#3d5d75);border-color:#648ca6}
+@media(max-width:350px){.bays{gap:2px}.bay .remain{font-size:7px}.bay.locked{padding:2px 0}.bay.locked small{font-size:7px}}
+
+
+/* Person-like animated crowd on 4 parallel U lanes, keeping 160 real rider icons. */
+.walker-bob{animation:walkerStep .7s ease-in-out infinite alternate;animation-delay:var(--step,0s);transform-origin:0 2px}
+@keyframes walkerStep{0%{transform:translateY(0)}100%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.walker-bob{animation:none!important}}
+
+
+/* Optional game-camera zoom for crowded 9×9 buses; default still fits screen. */
+#zoomQuick:not(:disabled){background:linear-gradient(#eafaff,#cbf4f0);color:#2a677c}
+body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#416f80,#315967);color:#e5fbff}
+@media(max-width:420px){
+ .scene-toolbar{gap:3px;padding:2px}
+ .scene-shortcut{padding:3px 2px;min-width:0;max-width:none}
+}
+
 </style>
 </head>
 <body>
@@ -840,7 +923,7 @@ body[data-theme="night"] .pick-bus small{color:#b8f1db}
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -954,6 +1037,38 @@ function denseChallenge(index){
 }
 
 // Symmetric variations are fully equivalent to the original solvable layouts.
+const RUSH_NAMES=["دوار المدينة","مدار الحافلات","جسر الألوان","ازدحام القلعة","محطة المطار","تقاطع الميناء","مهرجان الركاب","أزمة الظهيرة","محطة الغروب","حلقة المرور","موقف النخيل","دائرة البحيرة","متاهة السفن","شارع السوق","الباص الذهبي","ميدان الأبطال","ليلة الألوان","مركز المدينة","طريق الألماس","سباق الختام"];
+function rushChallenge(index){
+ const size=9,count=22+(index%9),colors=["coral","sky","amber","leaf","rose","violet","mint","gold","pearl"];
+ let seed=(34710117+index*645173)>>>0;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const candidates=[];
+ for(const axis of ["h","v"])for(let r=0;r<size-(axis==="v"?1:0);r++)for(let c=0;c<size-(axis==="h"?1:0);c++)for(const dir of(axis==="h"?["left","right"]:["up","down"]))candidates.push([r,c,axis,dir]);
+ const cells=x=>x[2]==="h"?[[x[0],x[1]],[x[0],x[1]+1]]:[[x[0],x[1]],[x[0]+1,x[1]]];
+ const placeable=(b,occ)=>{
+  if(cells(b).some(v=>occ.has(v.join(","))))return false;
+  const [r,c,axis,dir]=b,step={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
+  let y=dir==="down"?r+2:dir==="up"?r-1:r;
+  let x=dir==="right"?c+2:dir==="left"?c-1:c;
+  while(y>=0&&y<size&&x>=0&&x<size){if(occ.has(y+","+x))return false;y+=step[0];x+=step[1]}
+  return true;
+ };
+ for(let attempt=0;attempt<150;attempt++){
+  const occ=new Set(),placed=[];
+  for(let k=0;k<count;k++){
+   const legal=candidates.filter(b=>placeable(b,occ));
+   if(!legal.length)break;
+   const selected=legal[Math.floor(rand()*legal.length)];
+   placed.push(selected);
+   for(const v of cells(selected))occ.add(v.join(","));
+  }
+  if(placed.length===count){
+   const buses=placed.map((b,j)=>["rush"+(j+1),...b,colors[Math.floor(rand()*colors.length)]]);
+   return {name:RUSH_NAMES[index],size,queue:buses.slice().reverse().map(b=>b[5]),buses,solution:buses.slice().reverse().map(b=>b[0]),difficulty:"hard",mystery:index%4===3?buses.filter((_,i)=>i%7===2).map(b=>b[0]):[]};
+  }
+ }
+ throw Error("Failed to construct traffic rush stage "+index);
+}
 const LEVELS = [
  ...BASE_LEVELS,
  ...["mirror","rotate"].flatMap(mode=>BASE_LEVELS.map(level=>({
@@ -966,7 +1081,8 @@ const LEVELS = [
   })
  }))),
  ...Array.from({length:16},(_,i)=>generatedChallenge(i)),
- ...Array.from({length:12},(_,i)=>denseChallenge(i))
+ ...Array.from({length:12},(_,i)=>denseChallenge(i)),
+ ...Array.from({length:20},(_,i)=>rushChallenge(i))
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#fb5d65"},sky:{name:"سماء",symbol:"●",color:"#369eea"},amber:{name:"عسل",symbol:"▲",color:"#ffca38"},leaf:{name:"ورق",symbol:"✦",color:"#55cc6d"},rose:{name:"ورد",symbol:"♥",color:"#f65bb4"},violet:{name:"ليل",symbol:"⬟",color:"#ae69e7"},mint:{name:"نعناع",symbol:"✚",color:"#28cdd2"},gold:{name:"شمس",symbol:"☀",color:"#ffc947"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#eff7ff"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -1007,7 +1123,7 @@ function resumeRun(){
   const source=LEVELS[d.stage],sourceIds=new Map(source.buses.map(b=>[b[0],b]));
   const legalRoutes=new Set(source.queue),seenIds=new Set(),seenSlots=new Set();
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
-  if(!Number.isInteger(d.bayLimit)||![4,5].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit===5))return false;
+  if(!Number.isInteger(d.bayLimit)||![4,5,6,7].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit>=5))return false;
   if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
   if(d.remaining.some(b=>!Array.isArray(b)||b.length!==6||!sourceIds.has(b[0])||seenIds.has(b[0])||b.slice(1,5).some((v,i)=>v!==sourceIds.get(b[0])[i+1])||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
   if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>CAPACITY))return false;
@@ -1072,21 +1188,21 @@ function showModal(title,body,action,callback,secondary){
 }
 function hideModal(){$("overlay").classList.add("hidden")}
 function renderPassengerArc(){
- const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,96);
+ const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,160);
  const road="M 48 -12 C 30 245 570 245 552 -12";
  const crowd=visible.map((route,i)=>{
-  const lane=i%3,column=Math.floor(i/3),columns=Math.ceil(visible.length/3);
-  const t=(column+.5)/columns*Math.PI,radX=267-lane*21,radY=161-lane*16;
+  const lane=i%4,column=Math.floor(i/4),columns=Math.ceil(visible.length/4);
+  const t=(column+.5)/columns*Math.PI,radX=267-lane*18,radY=161-lane*14;
   const x=300-radX*Math.cos(t),y=7+radY*Math.sin(t);
   const color=ROUTES[route].color;
-  return '<g class="arc-passenger arc-person" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
+  return '<g class="arc-passenger arc-person" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="walker-bob" style="--step:'+((i%7)*-.13)+'s">'+
    '<ellipse class="tree-shadow" cx="1.5" cy="9" rx="5.7" ry="2"/>'+
    '<path class="person-shoes" d="M -3 5 L -3 9 L -1 9 L -1 6 Z M 1 5 L 1 9 L 3 9 L 3 6 Z"/>'+
    '<path class="person-shirt" fill="'+color+'" d="M -3.5 -1 L 3.5 -1 Q 5.4 -1 5.4 1 L 4.2 7 L -4.2 7 L -5.4 1 Q -5.4 -1 -3.5 -1 Z"/>'+
    '<circle class="person-face" r="3.3" cy="-4.2"/>'+
    '<path class="person-hair" d="M -3.4 -5 Q -2 -9 1.2 -7.8 Q 4 -7 3.5 -4.5 L 2.5 -5.5 L -2 -5.1 Z"/>'+
    '<circle class="person-shine" cx="-1.3" cy="-5.5" r=".7"/>'+
-   '</g>';
+   '</g></g>';
  }).join("");
  $("passengerArc").innerHTML='<defs><linearGradient id="twistGrass" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#b4efa0"/><stop offset="1" stop-color="#59b77b"/></linearGradient></defs>'+
   '<rect width="600" height="215" fill="url(#twistGrass)" opacity=".46"/>'+
@@ -1101,8 +1217,8 @@ function renderPassengerArc(){
   '<circle class="tree-crown" cx="230" cy="76" r="11"/>'+crowd;
  $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
 }
-function renderBusRoof(bus){
- const axis=bus[3],dir=bus[4],route=bus[5],paint=ROUTES[route];
+function renderBusRoof(bus,covered=false){
+ const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#414b67"}:ROUTES[route];
  const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
  const view=axis==="v"?"0 0 64 120":"0 0 120 64";
  return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -1133,6 +1249,7 @@ function renderBusRoof(bus){
   <path d="M 52 26 H 71 V 20 L 86 31 L 71 42 V 36 H 52 Z" fill="#fff" stroke="#29526a" stroke-width="1.8" stroke-linejoin="round"/>
   <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
   <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
+  ${covered?'<text x="55" y="43" font-size="35" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':""}
  </g></svg>`;
 }
 
@@ -1145,9 +1262,9 @@ function closeBusPicker(){
 function renderBusPicker(){
  const list=$("busPicker");
  list.innerHTML=remaining.map(bus=>{
-  const info=ROUTES[bus[5]],free=clearExit(bus);
-  return '<button type="button" class="pick-bus'+(free?'':' blocked')+'" data-bus-id="'+bus[0]+'" style="--route:'+info.color+'" aria-label="حافلة '+info.name+' اتجاه '+bus[4]+(free?' مخرج مفتوح':' طريق محجوب')+'">'+
-   '<span class="pick-swatch">'+info.symbol+'</span><span class="pick-name">'+info.name+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
+  const info=ROUTES[bus[5]],free=clearExit(bus),covered=!free&&LEVELS[stage].mystery?.includes(bus[0]);
+  return '<button type="button" class="pick-bus'+(free?'':' blocked')+'" data-bus-id="'+bus[0]+'" style="--route:'+(covered?"#414b67":info.color)+'" aria-label="حافلة '+(covered?"غامضة":info.name)+' اتجاه '+bus[4]+(free?' مخرج مفتوح':' طريق محجوب')+'">'+
+   '<span class="pick-swatch">'+(covered?"?":info.symbol)+'</span><span class="pick-name">'+(covered?"???":info.name)+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
  }).join("");
  for(const target of (list.querySelectorAll?.("button[data-bus-id]")||[])){
   target.onclick=()=>{
@@ -1167,9 +1284,29 @@ $("busPickToggle").onclick=()=>{
  $("busPickToggle").setAttribute("aria-expanded",String(open));
 };
 
+
+let stageNavSignature="";
+function renderStageNav(){
+ const signature=stage+"|"+unlocked+"|"+Object.entries(bestStars).map(([i,v])=>i+":"+v).join(",");
+ if(stageNavSignature===signature)return;
+ stageNavSignature=signature;
+ $("stageNav").innerHTML="";
+ LEVELS.forEach((_,i)=>{
+  const b=document.createElement("button");
+  b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;
+  b.className=i===stage?"active":"";
+  b.disabled=i>unlocked;
+  b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);
+  if(i===stage)b.setAttribute("aria-current","step");
+  b.onclick=()=>{start(i);$("stageNav").classList.remove("is-open");$("stagePicker").setAttribute("aria-expanded","false")};
+  $("stageNav").append(b);
+ });
+}
+
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
+ $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
  $("undo").disabled=phase!=="play"||moving||history.length===0;
  $("queueCount").textContent=`متبقٍ ${left} راكب`;
@@ -1181,31 +1318,34 @@ function render(){
  $("progressText").textContent=`الإنجاز ${percent}%`;
  $("progressTrack").setAttribute("aria-valuenow",String(percent));
  renderPassengerArc();
- $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);if(i===stage)b.setAttribute("aria-current","step");b.onclick=()=>{start(i);$("stageNav").classList.remove("is-open");$("stagePicker").setAttribute("aria-expanded","false")};$("stageNav").append(b)});
+ renderStageNav();
  $("queue").innerHTML=waiting.slice(0,8).map((g,i)=>{
   const r=ROUTES[g.route];
   return `<div class="group ${i===0?"now":i===1?"next":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
  }).join("")||'<div class="group now">اكتمل الطابور ✓</div>';
  const normal=normalBays();
  $("bayCount").textContent=`${normal.length} من ${bayLimit} مشغولة`;
- $("bays").style.gridTemplateColumns=`repeat(${Math.min(bayLimit,4)},1fr)`;
- $("bays").innerHTML=Array.from({length:bayLimit},(_,i)=>{
+ $("bays").style.gridTemplateColumns="repeat(7,minmax(0,1fr))";
+ $("bays").innerHTML=Array.from({length:7},(_,i)=>{
+  if(i>=bayLimit)return `<button type="button" class="bay locked" data-unlock-slot="${i}" aria-label="فتح الموقف ${i+1} ${i===4?"مجانًا":"بالعملات"}" ${phase!=="play"?"disabled":""}><span class="lock-mark">${i===4?"➕":"🔒"}</span><small>${i===4?"مجاني":(i===5?"35":"50")+" 🪙"}</small></button>`;
   const b=normal.find(parkedBus=>parkedBus.slot===i);if(!b)return `<div class="bay empty" aria-label="الموقف ${i+1} متاح"><small>موقف ${i+1}</small> متاح</div>`;
   const route=ROUTES[b.route];
-  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
+  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus bay-bus-3d">${renderBusRoof(["park",0,0,"h","right",b.route])}<span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
  }).join("");
+ for(const locked of ($("bays").querySelectorAll?.("button[data-unlock-slot]")||[]))locked.onclick=unlockParkingBay;
  const vip=parked.find(b=>b.vip);
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
- $("boardCount").textContent=`${remaining.length} حافلة`;
+ $("boardCount").textContent=`${remaining.length} حافلة${level.difficulty==="hard"?" · تحدي مزدحم":""}`;
  $("board").innerHTML="";
  $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
  for(const b of remaining){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
-  button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked");button.dataset.busId=b[0];
+  const covered=!!(level.mystery?.includes(b[0])&&!clearExit(b));
+  button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked")+(covered?" mystery":"");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
-  button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
-  button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=renderBusRoof(b)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
+  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
+  button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
+  button.innerHTML=renderBusRoof(b,covered)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
@@ -1220,7 +1360,7 @@ function render(){
  $("slotTool").disabled=slotUsed||phase!=="play";
  $("shop").disabled=phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
- if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
+ if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[]);
  saveRun();
 }
 function start(index){
@@ -1456,6 +1596,24 @@ function winningPath(){
  }
  return null;
 }
+
+function unlockParkingBay(){
+ if(phase!=="play"||moving||bayLimit>=7)return;
+ if(bayLimit===4){addSlot();return}
+ const price=bayLimit===5?35:50,number=bayLimit+1;
+ showModal("موقف إضافي "+number,
+  "فتح هذا الموقف يكلف "+price+" عملة من الجوائز المكتسبة داخل اللعبة. لا يوجد دفع حقيقي.",
+  coins>=price?"فتح مقابل "+price+" 🪙":"رصيدي لا يكفي",
+  ()=>{
+   if(coins<price){hideModal();say("تحتاج "+price+" عملة لفتح الموقف "+number);return}
+   coins-=price;bayLimit++;slotUsed=true;assistSpent++;
+   // Keep permanent coin purchases after undo of unrelated moves.
+   for(const previous of history){previous.bayLimit=Math.max(previous.bayLimit,bayLimit);previous.slotUsed=true}
+   saveMeta();playSound("tool");hideModal();render();checkState();
+   say("تم فتح الموقف "+number+" بالعملات المكتسبة.");
+  },{label:"إلغاء",run:hideModal});
+}
+
 function addSlot(){
  if(phase!=="play"||slotUsed||moving)return;
  recordHistory();assistSpent++;slotUsed=true;bayLimit++;playSound("tool");say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
@@ -1526,7 +1684,10 @@ function purchaseTool(kind){
   return false;
  }
  coins-=SHOP_PRICES[kind];
- tools[kind]++;saveMeta();render();updateShop();playSound("tool");
+ tools[kind]++;
+ // A purchase is not undone or lost when the user reverts a previous move.
+ for(const previous of history)previous.tools[kind]=Math.min(99,(previous.tools[kind]||0)+1);
+ saveMeta();render();updateShop();playSound("tool");
  $("modalText").textContent="تم شراء أداة بنجاح. تُحفظ في هذا المتصفح. لا توجد مشتريات بأموال حقيقية.";
  return true;
 }
@@ -1583,7 +1744,7 @@ refreshSoundButton();
 /* WebGL 3D: rendered cuboids with camera, real depth and touch picking. */
 class TrafficWebGLWorld {
  constructor(canvas,choose){
-  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();
+  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.zoom=1;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();this.mystery=new Set();
   let gl=null;
   try{gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"low-power"})}catch(e){}
   // Share the exact 3D meshes/camera between GPU and CPU Canvas renderers.
@@ -1627,11 +1788,11 @@ class TrafficWebGLWorld {
  }
  multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];out[c*4+r]=v}return out}
  camera(){
-  const n=this.size,eye=this.angle?[n*-.64,n*1.17,n*1.55]:[n*.39,n*1.45,n*1.61],up=[0,1,0];
+  const n=this.size,eye=(this.angle?[n*-.43,n*1.10,n*1.37]:[n*.31,n*1.25,n*1.31]).map(v=>v/this.zoom),up=[0,1,0];
   const normalize=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)};
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-  const z=normalize([eye[0],eye[1]-.05,eye[2]]),x=normalize(cross(up,z)),y=cross(z,x);
+  const z=normalize([eye[0],eye[1]-.05,eye[2]-.9]),x=normalize(cross(up,z)),y=cross(z,x);
   const view=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
   const f=1/Math.tan(43*Math.PI/360),near=.1,far=n*9,nf=1/(near-far),aspect=(this.canvas.clientWidth||420)/(this.canvas.clientHeight||420);
   const projection=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);
@@ -1672,7 +1833,8 @@ class TrafficWebGLWorld {
  }
  vehicle(bus,ox,up,oz){
   const angle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2}[bus[4]];
-  const paint=this.palette[bus[5]]||"#57b8e7";
+  const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
+  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7";
   const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
   cube(0,.023,0,1.88,.035,.96,"#293b50");
   for(const axle of [-.55,.55])for(const side of [-.43,.43])cube(axle,.19,side,.28,.25,.18,"#1d2d3e");
@@ -1688,7 +1850,8 @@ class TrafficWebGLWorld {
    cube(.86,.45,side*.23,.09,.11,.13,"#ffef97");
    cube(-.86,.45,side*.23,.09,.11,.12,"#ed5a5d");
   }
-  this.arrow(angle,ox,oz,.823+up,this.blocked.has(bus[0])?"#ffc49a":"#fff4bb");
+  this.arrow(angle,ox,oz,.823+up,covered?"#ffeb75":this.blocked.has(bus[0])?"#ffc49a":"#fff4bb");
+  if(covered){cube(-.08,.862,0,.36,.055,.31,"#ffdc71");cube(.16,.883,-.045,.12,.055,.10,"#ffdc71")}
   if(this.blocked.has(bus[0]))cube(-.68,.84,-.07,.11,.03,.09,"#ff8b77");
   if(this.hover===bus[0])cube(0,.86,0,1.38,.025,.59,"#fff3a3");
  }
@@ -1747,13 +1910,14 @@ class TrafficWebGLWorld {
   }
   return null;
  }
- setState(buses,size,palette,blocked){
-  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);
+ setState(buses,size,palette,blocked,mystery=[]){
+  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);
   if(this.moving&&!this.buses.some(b=>b[0]===this.moving.id))this.moving=null;
   this.schedule();
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
+ cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
@@ -1819,7 +1983,7 @@ let trafficWorld3D=null;
 function isWebGLWorld(){return !!(trafficWorld3D&&trafficWorld3D.active&&viewMode==="3d")}
 function syncWebGLMode(enabled){
  const canvas=$("world3d"),wrap=$("boardWrap");
- if(!enabled){canvas.classList.add("hidden");wrap.classList.remove("webgl-active");$("cameraTurn").disabled=true;$("cameraQuick").disabled=true;$("sceneTitle").textContent="▦ عرض 2D";return}
+ if(!enabled){canvas.classList.add("hidden");wrap.classList.remove("webgl-active");$("cameraTurn").disabled=true;$("cameraQuick").disabled=true;$("zoomQuick").disabled=true;$("sceneTitle").textContent="▦ عرض 2D";return}
  if(!trafficWorld3D&&typeof canvas.getContext==="function"&&typeof requestAnimationFrame==="function"){
   try{trafficWorld3D=new TrafficWebGLWorld(canvas,bus=>{
    const el=[...$("board").querySelectorAll(".bus")].find(e=>e.dataset.busId===bus[0]);
@@ -1831,11 +1995,18 @@ function syncWebGLMode(enabled){
  wrap.classList.toggle("webgl-active",active);
  $("cameraTurn").disabled=!active;
  $("cameraQuick").disabled=!active;
+ $("zoomQuick").disabled=!active;
  $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
- if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
+ if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[]);
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();
+$("zoomQuick").onclick=()=>{
+ if(!trafficWorld3D)return;
+ const zoom=trafficWorld3D.cycleZoom();
+ $("zoomQuick").textContent="🔎 "+zoom.toFixed(2).replace(/\.00$/,"")+"×";
+ $("zoomQuick").setAttribute("aria-label","مستوى التكبير "+zoom.toFixed(2));
+};
 $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */

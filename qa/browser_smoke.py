@@ -21,26 +21,35 @@ with sync_playwright() as playwright:
         errors=[]
         page.on("pageerror",lambda error:errors.append(str(error)))
         page.set_content(HTML)
-        page.evaluate("start(46)")
+        page.evaluate("start(60)")
         page.wait_for_timeout(200)
         status=page.evaluate("""() => ({
             count:remaining.length,
             active:document.getElementById('boardWrap').classList.contains('webgl-active'),
             overflow:document.documentElement.scrollWidth>innerWidth
         })""")
-        assert status["count"]==18 and not status["overflow"],status
+        assert status["count"]==30 and not status["overflow"],status
         page.locator("#boardWrap").screenshot(path=str(OUTPUT/f"board_{width}.png"))
         page.locator("#busPickToggle").click()
-        assert page.locator("#busPicker .pick-bus").count()==18
+        assert page.locator("#busPicker .pick-bus").count()==30
         page.locator("#busPicker .pick-bus:not(.blocked)").first.click()
         page.wait_for_timeout(1050)
-        assert page.evaluate("remaining.length")==17
+        assert page.evaluate("remaining.length")==29
+        # Unlock the three extra parking bays with earned coins only.
+        page.evaluate("coins=150;saveMeta();render()")
+        page.locator("#slotTool").click()
+        assert page.evaluate("bayLimit")==5
+        for expected in [6,7]:
+            page.evaluate("unlockParkingBay()")
+            page.locator("#modalAction").click()
+            assert page.evaluate("bayLimit")==expected
+        assert page.evaluate("coins")==65
         page.locator("#viewQuick").click()
         assert page.evaluate("viewMode")=="flat"
         page.locator("#viewQuick").click()
         assert page.evaluate("viewMode")=="3d"
         assert not errors,errors
-        print(f"PASS: {width}px 3D/2D, 18-bus selection, no overflow or JS errors")
+        print(f"PASS: {width}px 3D/2D, 30-bus selection, no overflow or JS errors")
         page.close()
 
     page=browser.new_page(viewport={"width":390,"height":844})
