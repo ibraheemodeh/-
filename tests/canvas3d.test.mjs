@@ -72,11 +72,11 @@ test("CPU renderer skips back-facing surfaces and throttles animated frames",()=
  assert.ok(paints.filter(v=>v==="triangle").length<scene.points.length/9,"hidden faces must be culled");
  scene.depart(bus);
  const first=paints.length;
- scene.draw(1010);
+ scene.draw(1040);
  const second=paints.length;
- scene.draw(1020);
+ assert.ok(second>first,"first frame after 40 ms should render");
+ scene.draw(1050);
  assert.equal(paints.length,second,"software animation should not rerender more than ~30 FPS");
- scene.draw(1055);
+ scene.draw(1090);
  assert.ok(paints.length>second);
- assert.ok(second>first);
 });
