@@ -1055,7 +1055,7 @@ function rushChallenge(index){
   }
   if(placed.length===count){
    const buses=placed.map((b,j)=>["rush"+(j+1),...b,colors[Math.floor(rand()*colors.length)]]);
-   return {name:RUSH_NAMES[index],size,queue:buses.slice().reverse().map(b=>b[5]),buses,solution:buses.slice().reverse().map(b=>b[0]),difficulty:"hard"};
+   return {name:RUSH_NAMES[index],size,queue:buses.slice().reverse().map(b=>b[5]),buses,solution:buses.slice().reverse().map(b=>b[0]),difficulty:"hard",mystery:index%4===3?buses.filter((_,i)=>i%7===2).map(b=>b[0]):[]};
   }
  }
  throw Error("Failed to construct traffic rush stage "+index);
@@ -1208,8 +1208,8 @@ function renderPassengerArc(){
   '<circle class="tree-crown" cx="230" cy="76" r="11"/>'+crowd;
  $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
 }
-function renderBusRoof(bus){
- const axis=bus[3],dir=bus[4],route=bus[5],paint=ROUTES[route];
+function renderBusRoof(bus,covered=false){
+ const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#414b67"}:ROUTES[route];
  const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
  const view=axis==="v"?"0 0 64 120":"0 0 120 64";
  return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -1240,6 +1240,7 @@ function renderBusRoof(bus){
   <path d="M 52 26 H 71 V 20 L 86 31 L 71 42 V 36 H 52 Z" fill="#fff" stroke="#29526a" stroke-width="1.8" stroke-linejoin="round"/>
   <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
   <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
+  ${covered?'<text x="55" y="43" font-size="35" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':""}
  </g></svg>`;
 }
 
@@ -1252,9 +1253,9 @@ function closeBusPicker(){
 function renderBusPicker(){
  const list=$("busPicker");
  list.innerHTML=remaining.map(bus=>{
-  const info=ROUTES[bus[5]],free=clearExit(bus);
-  return '<button type="button" class="pick-bus'+(free?'':' blocked')+'" data-bus-id="'+bus[0]+'" style="--route:'+info.color+'" aria-label="حافلة '+info.name+' اتجاه '+bus[4]+(free?' مخرج مفتوح':' طريق محجوب')+'">'+
-   '<span class="pick-swatch">'+info.symbol+'</span><span class="pick-name">'+info.name+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
+  const info=ROUTES[bus[5]],free=clearExit(bus),covered=!free&&LEVELS[stage].mystery?.includes(bus[0]);
+  return '<button type="button" class="pick-bus'+(free?'':' blocked')+'" data-bus-id="'+bus[0]+'" style="--route:'+(covered?"#414b67":info.color)+'" aria-label="حافلة '+(covered?"غامضة":info.name)+' اتجاه '+bus[4]+(free?' مخرج مفتوح':' طريق محجوب')+'">'+
+   '<span class="pick-swatch">'+(covered?"?":info.symbol)+'</span><span class="pick-name">'+(covered?"???":info.name)+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
  }).join("");
  for(const target of (list.querySelectorAll?.("button[data-bus-id]")||[])){
   target.onclick=()=>{
@@ -1311,11 +1312,12 @@ function render(){
  $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
  for(const b of remaining){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
-  button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked");button.dataset.busId=b[0];
+  const covered=!!(level.mystery?.includes(b[0])&&!clearExit(b));
+  button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked")+(covered?" mystery":"");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
-  button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
-  button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=renderBusRoof(b)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
+  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
+  button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
+  button.innerHTML=renderBusRoof(b,covered)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
@@ -1330,7 +1332,7 @@ function render(){
  $("slotTool").disabled=slotUsed||phase!=="play";
  $("shop").disabled=phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
- if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
+ if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[]);
  saveRun();
 }
 function start(index){
@@ -1714,7 +1716,7 @@ refreshSoundButton();
 /* WebGL 3D: rendered cuboids with camera, real depth and touch picking. */
 class TrafficWebGLWorld {
  constructor(canvas,choose){
-  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();
+  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();this.mystery=new Set();
   let gl=null;
   try{gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"low-power"})}catch(e){}
   // Share the exact 3D meshes/camera between GPU and CPU Canvas renderers.
@@ -1803,7 +1805,8 @@ class TrafficWebGLWorld {
  }
  vehicle(bus,ox,up,oz){
   const angle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2}[bus[4]];
-  const paint=this.palette[bus[5]]||"#57b8e7";
+  const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
+  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7";
   const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
   cube(0,.023,0,1.88,.035,.96,"#293b50");
   for(const axle of [-.55,.55])for(const side of [-.43,.43])cube(axle,.19,side,.28,.25,.18,"#1d2d3e");
@@ -1819,7 +1822,8 @@ class TrafficWebGLWorld {
    cube(.86,.45,side*.23,.09,.11,.13,"#ffef97");
    cube(-.86,.45,side*.23,.09,.11,.12,"#ed5a5d");
   }
-  this.arrow(angle,ox,oz,.823+up,this.blocked.has(bus[0])?"#ffc49a":"#fff4bb");
+  this.arrow(angle,ox,oz,.823+up,covered?"#ffeb75":this.blocked.has(bus[0])?"#ffc49a":"#fff4bb");
+  if(covered){cube(-.08,.862,0,.36,.055,.31,"#ffdc71");cube(.16,.883,-.045,.12,.055,.10,"#ffdc71")}
   if(this.blocked.has(bus[0]))cube(-.68,.84,-.07,.11,.03,.09,"#ff8b77");
   if(this.hover===bus[0])cube(0,.86,0,1.38,.025,.59,"#fff3a3");
  }
@@ -1878,8 +1882,8 @@ class TrafficWebGLWorld {
   }
   return null;
  }
- setState(buses,size,palette,blocked){
-  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);
+ setState(buses,size,palette,blocked,mystery=[]){
+  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);
   if(this.moving&&!this.buses.some(b=>b[0]===this.moving.id))this.moving=null;
   this.schedule();
  }
@@ -1963,7 +1967,7 @@ function syncWebGLMode(enabled){
  $("cameraTurn").disabled=!active;
  $("cameraQuick").disabled=!active;
  $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
- if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]));
+ if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[]);
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();
