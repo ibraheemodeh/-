@@ -76,7 +76,8 @@ body{color:#17374c;background:
 .bus .arrow{background:#ffffffea;color:#174859;border:2px solid #fff;box-shadow:0 2px 0 #306875;font-size:20px;line-height:1}.bus .small{background:#ffffffed;color:#205569;font-weight:1000;border-radius:7px;padding:2px 5px}
 .bus.depart-right{transform:translateX(var(--travel,320px)) scale(.8);opacity:0}.bus.depart-left{transform:translateX(calc(-1 * var(--travel,320px))) scale(.8);opacity:0}.bus.depart-up{transform:translateY(calc(-1 * var(--travel,320px))) scale(.8);opacity:0}.bus.depart-down{transform:translateY(var(--travel,320px)) scale(.8);opacity:0}.bus.vip-lift{transform:translateY(-160%) scale(.5) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 16px #ffe383)}
 @keyframes park-in{from{transform:translateY(-15px) scale(.75);opacity:.4}to{transform:translateY(0) scale(1);opacity:1}}
-.bus.blocked{animation:bump-axis .3s 2}.bus.obstacle{animation:obstacle-glow .35s 2;z-index:4}
+.bus.blocked{animation:bump-axis .3s 2}.bus.obstacle{animation:obstacle-glow .35s 2;z-index:4}.bus.suggested{animation:hint-glow .55s ease-in-out 4;z-index:5}
+@keyframes hint-glow{50%{outline:5px solid #fff69b;filter:brightness(1.2) drop-shadow(0 0 18px #ffe85b)}}
 @keyframes bump-axis{50%{transform:translate(var(--bump-x,5px),var(--bump-y,0px))}}
 @keyframes obstacle-glow{50%{filter:brightness(1.3) drop-shadow(0 0 12px #ffcf44);outline:4px solid #ffe686}}
 .board-wrap:after{content:"";display:block;width:45%;height:7px;border-radius:0 0 12px 12px;margin:3px auto -9px;background:repeating-linear-gradient(90deg,#fff5ab 0 16px,#62bdad 16px 26px);opacity:.8}
@@ -128,7 +129,7 @@ body{color:#17374c;background:
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="nextRoute">الدور: مرجان</div></div><div class="progress"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="طابور الركاب"><div class="section"><h2>الركاب القادمون</h2><span id="queueCount" class="count"></span></div><div id="queue" class="queue"></div><p class="queue-note">الرمز واللون يحددان الحافلة المطلوبة. يصعد الركاب من أول الطابور.</p></section>
   <section class="panel bays-panel" aria-label="المواقف"><div class="section"><h2>مواقف المحطة</h2><span id="bayCount" class="count"></span></div><div id="bays" class="bays"></div><div class="vipbay"><span>⭐ موقف VIP مستقل</span><span id="vipBay">متاح بالأداة</span></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">نسخة أصلية قيد التطوير، مستلهمة من قواعد رصدناها في أول أربع مراحل من اللعبة المرجعية. الأدوات مجانية للتجربة، بلا إعلانات أو مشتريات.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -394,6 +395,42 @@ function checkState(){
   },1000);
  }
 }
+function winningPath(){
+ const busById=new Map(remaining.map(b=>[b[0],b]));
+ const drain=s=>{
+  let changed;
+  do{
+   changed=false;
+   for(const route of s.wait.slice(0,2)){
+    const i=s.park.findIndex(b=>b.route===route);
+    if(i>=0){s.park.splice(i,1);s.wait.splice(s.wait.indexOf(route),1);changed=true}
+   }
+  }while(changed);
+  return s;
+ };
+ const initial=drain({ids:remaining.map(b=>b[0]),park:parked.map(b=>({route:b.route,vip:b.vip})),wait:waiting.map(g=>g.route),path:[]});
+ const queue=[initial],seen=new Set();
+ for(let p=0;p<queue.length&&p<20000;p++){
+  const state=queue[p],key=state.ids.join(",")+"|"+state.park.map(b=>b.route+(b.vip?"v":"n")).sort().join(",")+"|"+state.wait.join(",");
+  if(seen.has(key))continue;
+  seen.add(key);
+  if(!state.ids.length&&!state.wait.length&&!state.park.length)return state.path;
+  if(state.park.filter(b=>!b.vip).length>=bayLimit)continue;
+  const buses=state.ids.map(id=>busById.get(id));
+  const occupied=new Map(buses.flatMap(b=>cells(b).map(([r,c])=>[r+","+c,b[0]])));
+  for(const bus of buses){
+   const [,r,c,axis,dir]=bus;
+   let y=dir==="down"?r+(axis==="v"?2:1):dir==="up"?r-1:r;
+   let x=dir==="right"?c+(axis==="h"?2:1):dir==="left"?c-1:c;
+   const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
+   let free=true;
+   while(y>=0&&y<5&&x>=0&&x<5){const other=occupied.get(y+","+x);if(other&&other!==bus[0]){free=false;break}y+=dy;x+=dx}
+   if(!free)continue;
+   queue.push(drain({ids:state.ids.filter(id=>id!==bus[0]),park:[...state.park,{route:bus[5],vip:false}],wait:state.wait.slice(),path:[...state.path,bus[0]]}));
+  }
+ }
+ return null;
+}
 function addSlot(){
  if(phase!=="play"||slotUsed||moving)return;
  slotUsed=true;bayLimit++;say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
@@ -414,6 +451,16 @@ function shuffleBuses(){
  [target[5],free[5]]=[free[5],target[5]];tools.shuffle--;saveMeta();
  say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
+$("hint").onclick=()=>{
+ if(phase!=="play"||moving)return;
+ if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
+ const path=winningPath();
+ if(!path?.length){say("لا يظهر مسار فوز دون أداة من هذا الوضع. استخدم أداة مناسبة أو أعد المرحلة.");return}
+ const bus=remaining.find(b=>b[0]===path[0]);
+ const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
+ button?.classList.add("suggested");setTimeout(()=>button?.classList.remove("suggested"),2300);
+ say(`تلميح: جرّب حافلة ${ROUTES[bus[5]].name} ذات السهم ${ARROW[bus[4]]}. التلميح لا يستهلك أدوات.`);
+};
 $("restart").onclick=()=>start(stage);
 $("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
 $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. غادرت الحافلة عند اكتمال 16 راكبًا. الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
