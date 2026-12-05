@@ -1,6 +1,12 @@
 # Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 40 مرحلة)
 
-[العب النسخة الحالية](https://htmlpreview.github.io/?https://github.com/ibraheemodeh/-/blob/main/index.html) أو نزّل `index.html` وافتحه في المتصفح؛ الملف مستقل ولا يحتاج خادمًا أو اتصالًا بالإنترنت. يتضمن GitHub Actions كذلك ملفًا مضغوطًا باسم `Traffic-Twist-Offline` للتنزيل من تشغيل ناجح. المشروع مستقل ويستخدم رسومات وخرائط أصلية.
+[رابط التشغيل المتوقع بعد تفعيل GitHub Pages](https://ibraheemodeh.github.io/-/) — هذا الرابط يتطلب إعداد GitHub Pages لأول مرة وقد لا يفتح قبل تفعيله. أو نزّل `index.html` وافتحه في المتصفح؛ الملف مستقل ولا يحتاج خادمًا أو اتصالًا بالإنترنت. يتضمن GitHub Actions كذلك ملفًا مضغوطًا باسم `Traffic-Twist-Offline` للتنزيل من تشغيل ناجح. المشروع مستقل ويستخدم رسومات وخرائط أصلية.
+
+## تشغيل اللعبة والنشر
+
+- **طريقة مضمونة للاختبار دون استضافة:** افتح [GitHub Actions](https://github.com/ibraheemodeh/-/actions/workflows/traffic-twist-ci.yml)، واختر تشغيلًا ناجحًا على `main` ثم قسم `Artifacts` ثم حمّل `Traffic-Twist-Offline`. فك الملف وافتح `index.html` محليًا على الكمبيوتر.
+- **الرابط الدائم:** افتح [Settings → Pages](https://github.com/ibraheemodeh/-/settings/pages)، واجعل `Source = GitHub Actions`، واحفظ الإعداد. ملف `.github/workflows/traffic-twist-pages.yml` ينشر التطبيق بعد كل دمج إلى `main`. إعداد Pages يتطلب صلاحيات مالك المستودع وقد لا يمكن فعله من الموصل الحالي.
+- لا تعتمد على `htmlpreview.github.io` الذي فشل سابقًا؛ تنزيل HTML مستقل أو تشغيل GitHub Pages بعد إعداده هما طريقتا الاختبار الموثوقتان.
 
 ## واجهة Transit World المستلهمة من أسلوب ألعاب حافلات GOODROID
 
