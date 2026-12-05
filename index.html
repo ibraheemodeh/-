@@ -1275,6 +1275,25 @@ $("busPickToggle").onclick=()=>{
  $("busPickToggle").setAttribute("aria-expanded",String(open));
 };
 
+
+let stageNavSignature="";
+function renderStageNav(){
+ const signature=stage+"|"+unlocked+"|"+Object.entries(bestStars).map(([i,v])=>i+":"+v).join(",");
+ if(stageNavSignature===signature)return;
+ stageNavSignature=signature;
+ $("stageNav").innerHTML="";
+ LEVELS.forEach((_,i)=>{
+  const b=document.createElement("button");
+  b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;
+  b.className=i===stage?"active":"";
+  b.disabled=i>unlocked;
+  b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);
+  if(i===stage)b.setAttribute("aria-current","step");
+  b.onclick=()=>{start(i);$("stageNav").classList.remove("is-open");$("stagePicker").setAttribute("aria-expanded","false")};
+  $("stageNav").append(b);
+ });
+}
+
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
@@ -1290,7 +1309,7 @@ function render(){
  $("progressText").textContent=`الإنجاز ${percent}%`;
  $("progressTrack").setAttribute("aria-valuenow",String(percent));
  renderPassengerArc();
- $("stageNav").innerHTML="";LEVELS.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`${i+1}${bestStars[i]?"★":""}`;b.className=i===stage?"active":"";b.disabled=i>unlocked;b.setAttribute("aria-label",`المرحلة ${i+1}${bestStars[i]?"، أفضل نتيجة "+bestStars[i]+" نجوم":""}`);if(i===stage)b.setAttribute("aria-current","step");b.onclick=()=>{start(i);$("stageNav").classList.remove("is-open");$("stagePicker").setAttribute("aria-expanded","false")};$("stageNav").append(b)});
+ renderStageNav();
  $("queue").innerHTML=waiting.slice(0,8).map((g,i)=>{
   const r=ROUTES[g.route];
   return `<div class="group ${i===0?"now":i===1?"next":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
