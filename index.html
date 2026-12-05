@@ -472,6 +472,15 @@ body[data-theme="night"] .modal.won{background:linear-gradient(145deg,#416868,#2
 @media(max-width:355px){.sound-toggle{width:31px;height:31px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){.modal.won:before,.modal.won:after{animation:none!important}}
 
+
+.shop-panel{display:grid;gap:8px;margin:12px 0;padding:10px;border:2px solid #d0e8e8;border-radius:14px;background:#ffffffa5}
+.shop-balance{font-size:14px;font-weight:900;color:#2e6579;padding:5px 0}
+.shop-option{min-height:44px;border:2px solid #fff;background:linear-gradient(#e2fafa,#b5dfe9);box-shadow:0 3px #76b5c0;border-radius:11px;color:#285b73;font-weight:1000}
+.shop-option:disabled{opacity:.45;filter:grayscale(.5)}
+body[data-theme="night"] .shop-panel{background:#183c50;border-color:#467b88}
+body[data-theme="night"] .shop-balance{color:#d6f6ff}
+body[data-theme="night"] .shop-option{background:#2b5871;border-color:#6191a1;color:#e2faff;box-shadow:0 3px #183b4e}
+
 </style>
 </head>
 <body>
@@ -480,10 +489,10 @@ body[data-theme="night"] .modal.won{background:linear-gradient(145deg,#416868,#2
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="مسار ركاب ملوّن بشكل منحني تتحدث ألوانه مع تقدم اللعب"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="restart" class="action">إعادة المرحلة</button><button id="help" class="action primary">طريقة اللعب</button><button id="hint" class="action">تلميح</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action">بدء من الصفر</button></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">نسخة أصلية قيد التطوير، مستلهمة من قواعد رصدناها في أول أربع مراحل من اللعبة المرجعية. الأدوات مجانية للتجربة، بلا إعلانات أو مشتريات.</p>
 </main>
-<div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
+<div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
 <script>
 const BASE_LEVELS = [
   {name:"أول رحلة", queue:["coral","sky","amber"], buses:[
@@ -602,7 +611,7 @@ function resumeRun(){
   const legalRoutes=new Set(source.queue),seenIds=new Set(),seenSlots=new Set();
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
   if(!Number.isInteger(d.bayLimit)||![4,5].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit===5))return false;
-  if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>2))return false;
+  if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
   if(d.remaining.some(b=>!Array.isArray(b)||b.length!==6||!sourceIds.has(b[0])||seenIds.has(b[0])||b.slice(1,5).some((v,i)=>v!==sourceIds.get(b[0])[i+1])||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
   if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>CAPACITY))return false;
   if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>CAPACITY||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
@@ -659,6 +668,7 @@ function showModal(title,body,action,callback,secondary){
  $("modalSecondary").classList.toggle("hidden",!secondary);
  if(secondary){$("modalSecondary").textContent=secondary.label;$("modalSecondary").onclick=secondary.run}
  $("overlay").classList.remove("hidden");
+ $("shopPanel").classList.add("hidden");
  $("overlay").querySelector?.(".modal")?.classList.toggle("won",phase==="won");
  $("modalAction").focus?.();
 }
@@ -726,6 +736,7 @@ function render(){
  $("shuffleTool").disabled=stage<2||tools.shuffle===0||phase!=="play";
  $("vipTool").disabled=stage<3||tools.vip===0||phase!=="play"||!!vip;
  $("slotTool").disabled=slotUsed||phase!=="play";
+ $("shop").disabled=phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
  saveRun();
 }
@@ -942,6 +953,34 @@ $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفت�
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
+
+/* Earned-coin store only; no ads, payments or external APIs. */
+const SHOP_PRICES={sort:20,shuffle:25,vip:30};
+function updateShop(){
+ $("shopBalance").textContent="رصيدك: "+coins+" 🪙 · شراء بأرصدة اللعب فقط";
+ for(const [kind,id] of [["sort","buySort"],["shuffle","buyShuffle"],["vip","buyVip"]])
+  $(id).disabled=coins<SHOP_PRICES[kind]||tools[kind]>=99;
+}
+function purchaseTool(kind){
+ if(phase!=="play"||!Object.prototype.hasOwnProperty.call(SHOP_PRICES,kind))return false;
+ if(tools[kind]>=99||coins<SHOP_PRICES[kind]){
+  $("modalText").textContent="الرصيد لا يكفي، أو وصلت إلى الحد الأعلى من الأداة.";
+  return false;
+ }
+ coins-=SHOP_PRICES[kind];
+ tools[kind]++;saveMeta();render();updateShop();playSound("tool");
+ $("modalText").textContent="تم شراء أداة بنجاح. تُحفظ في هذا المتصفح. لا توجد مشتريات بأموال حقيقية.";
+ return true;
+}
+$("shop").onclick=()=>{
+ if(phase!=="play")return;
+ showModal("🪙 متجر الأدوات","استبدل العملات المكتسبة بالفوز بأدوات إضافية. لا دفع مالي ولا إعلانات.","إغلاق المتجر",hideModal);
+ $("shopPanel").classList.remove("hidden");updateShop();
+};
+$("buySort").onclick=()=>purchaseTool("sort");
+$("buyShuffle").onclick=()=>purchaseTool("shuffle");
+$("buyVip").onclick=()=>purchaseTool("vip");
+
 
 /* Browser-synthesized original tones; silent until user enables them. */
 const SOUND_KEY="trafficTwistSoundV1";
