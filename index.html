@@ -906,6 +906,15 @@ body[data-theme="night"] .bay.locked{background:linear-gradient(#304d65,#3d5d75)
 @keyframes walkerStep{0%{transform:translateY(0)}100%{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.walker-bob{animation:none!important}}
 
+
+/* Optional game-camera zoom for crowded 9×9 buses; default still fits screen. */
+#zoomQuick:not(:disabled){background:linear-gradient(#eafaff,#cbf4f0);color:#2a677c}
+body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#416f80,#315967);color:#e5fbff}
+@media(max-width:420px){
+ .scene-toolbar{gap:3px;padding:2px}
+ .scene-shortcut{padding:3px 2px;min-width:0;max-width:none}
+}
+
 </style>
 </head>
 <body>
@@ -914,7 +923,7 @@ body[data-theme="night"] .bay.locked{background:linear-gradient(#304d65,#3d5d75)
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -1735,7 +1744,7 @@ refreshSoundButton();
 /* WebGL 3D: rendered cuboids with camera, real depth and touch picking. */
 class TrafficWebGLWorld {
  constructor(canvas,choose){
-  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();this.mystery=new Set();
+  this.canvas=canvas;this.choose=choose;this.buses=[];this.size=5;this.active=true;this.angle=0;this.zoom=1;this.hover=null;this.moving=null;this.scheduled=false;this.palette={};this.blocked=new Set();this.mystery=new Set();
   let gl=null;
   try{gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"low-power"})}catch(e){}
   // Share the exact 3D meshes/camera between GPU and CPU Canvas renderers.
@@ -1779,7 +1788,7 @@ class TrafficWebGLWorld {
  }
  multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];out[c*4+r]=v}return out}
  camera(){
-  const n=this.size,eye=this.angle?[n*-.43,n*1.10,n*1.37]:[n*.31,n*1.25,n*1.31],up=[0,1,0];
+  const n=this.size,eye=(this.angle?[n*-.43,n*1.10,n*1.37]:[n*.31,n*1.25,n*1.31]).map(v=>v/this.zoom),up=[0,1,0];
   const normalize=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)};
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -1908,6 +1917,7 @@ class TrafficWebGLWorld {
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
+ cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
@@ -1973,7 +1983,7 @@ let trafficWorld3D=null;
 function isWebGLWorld(){return !!(trafficWorld3D&&trafficWorld3D.active&&viewMode==="3d")}
 function syncWebGLMode(enabled){
  const canvas=$("world3d"),wrap=$("boardWrap");
- if(!enabled){canvas.classList.add("hidden");wrap.classList.remove("webgl-active");$("cameraTurn").disabled=true;$("cameraQuick").disabled=true;$("sceneTitle").textContent="▦ عرض 2D";return}
+ if(!enabled){canvas.classList.add("hidden");wrap.classList.remove("webgl-active");$("cameraTurn").disabled=true;$("cameraQuick").disabled=true;$("zoomQuick").disabled=true;$("sceneTitle").textContent="▦ عرض 2D";return}
  if(!trafficWorld3D&&typeof canvas.getContext==="function"&&typeof requestAnimationFrame==="function"){
   try{trafficWorld3D=new TrafficWebGLWorld(canvas,bus=>{
    const el=[...$("board").querySelectorAll(".bus")].find(e=>e.dataset.busId===bus[0]);
@@ -1985,11 +1995,18 @@ function syncWebGLMode(enabled){
  wrap.classList.toggle("webgl-active",active);
  $("cameraTurn").disabled=!active;
  $("cameraQuick").disabled=!active;
+ $("zoomQuick").disabled=!active;
  $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
  if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[]);
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();
+$("zoomQuick").onclick=()=>{
+ if(!trafficWorld3D)return;
+ const zoom=trafficWorld3D.cycleZoom();
+ $("zoomQuick").textContent="🔎 "+zoom.toFixed(2).replace(/\.00$/,"")+"×";
+ $("zoomQuick").setAttribute("aria-label","مستوى التكبير "+zoom.toFixed(2));
+};
 $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */
