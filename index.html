@@ -455,11 +455,28 @@ body[data-theme="night"] .tool:nth-child(4){background:radial-gradient(circle at
 body[data-theme="night"] .tool strong{background:#ffdf65;color:#684a1e}
 @media(prefers-reduced-motion:reduce){.arc-passenger{transition:none;animation:none}.group{transition:none}}
 
+
+/* Optional original synthesizer sounds and animated victory moment */
+.sound-toggle{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border-radius:13px;border:2px solid #fff;background:linear-gradient(#fff,#dbf4ff);color:#2d6782;box-shadow:0 3px #549baa;font:900 21px system-ui}
+.sound-toggle[aria-pressed="true"]{background:linear-gradient(#fff5bb,#ffde7a);box-shadow:0 3px #bb9047}
+.sound-toggle:active{transform:translateY(2px)}
+.modal.won{overflow:hidden;position:relative;background:linear-gradient(150deg,#fff9c4,#d9ffe3 60%,#c7eeff)}
+.modal.won:before,.modal.won:after{content:"";position:absolute;inset:-10px;pointer-events:none;background:radial-gradient(circle at 8% 12%,#f97275 0 6px,transparent 7px),radial-gradient(circle at 83% 14%,#f3e362 0 6px,transparent 7px),radial-gradient(circle at 32% 20%,#64c4ff 0 5px,transparent 6px),radial-gradient(circle at 86% 68%,#da93fb 0 5px,transparent 6px),radial-gradient(circle at 12% 80%,#ffad6b 0 6px,transparent 7px);animation:party-shower 2s ease-in-out infinite alternate;opacity:.82}
+.modal.won:after{transform:scaleX(-1);animation-delay:.4s}
+.modal.won>*{position:relative;z-index:1}
+@keyframes party-shower{from{translate:0 -8px;rotate:-6deg;opacity:.95}to{translate:0 18px;rotate:6deg;opacity:.4}}
+body[data-theme="night"] .sound-toggle{border-color:#7baabc;background:#29556c;color:#ecffff;box-shadow:0 3px #123b4d}
+body[data-theme="night"] .sound-toggle[aria-pressed="true"]{background:#715c33;color:#fff4bc}
+body[data-theme="night"] .modal.won{background:linear-gradient(145deg,#416868,#275b63 60%,#284961)}
+@media(max-width:520px){.sound-toggle{width:35px;height:35px;font-size:18px;border-radius:11px}.top-actions{gap:5px}}
+@media(max-width:355px){.sound-toggle{width:31px;height:31px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.modal.won:before,.modal.won:after{animation:none!important}}
+
 </style>
 </head>
 <body>
 <main class="shell">
-  <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div class="top-actions"><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div></header>
+  <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div class="top-actions"><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div></header>
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="مسار ركاب ملوّن بشكل منحني تتحدث ألوانه مع تقدم اللعب"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
@@ -642,6 +659,7 @@ function showModal(title,body,action,callback,secondary){
  $("modalSecondary").classList.toggle("hidden",!secondary);
  if(secondary){$("modalSecondary").textContent=secondary.label;$("modalSecondary").onclick=secondary.run}
  $("overlay").classList.remove("hidden");
+ $("overlay").querySelector?.(".modal")?.classList.toggle("won",phase==="won");
  $("modalAction").focus?.();
 }
 function hideModal(){$("overlay").classList.add("hidden")}
@@ -725,6 +743,7 @@ function dispatch(bus,button){
  const vip=vipPicking;
  if(vip&&parked.some(b=>b.vip)){say("موقف VIP مشغول.");return}
  if(!vip&&!clearExit(bus)){
+  playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
   button.style.setProperty("--bump-x",bus[4]==="right"?"6px":bus[4]==="left"?"-6px":"0px");
   button.style.setProperty("--bump-y",bus[4]==="down"?"6px":bus[4]==="up"?"-6px":"0px");
@@ -733,7 +752,7 @@ function dispatch(bus,button){
   setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
  }
  if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
- recordHistory();moving=true;
+ recordHistory();moving=true;playSound(vip?"vip":"move");
  const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
  const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
  const goal=destination?.getBoundingClientRect();
@@ -769,7 +788,7 @@ function dispatch(bus,button){
   remaining=remaining.filter(b=>b!==bus);
   parked.push({route:bus[5],need:CAPACITY,vip,slot:vip?-1:firstOpenBay()});
   if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
-  moves++;moving=false;
+  moves++;moving=false;playSound("park");
   say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
   render();scheduleBoarding();checkState();
  },travelDuration);
@@ -803,6 +822,7 @@ function scheduleBoarding(){
    if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
   }
   waiting=waiting.filter(g=>g.count>0);
+  if(boarding){boardingSoundCount++;if(boardingSoundCount%3===1)playSound("board")}
   render();checkState();scheduleBoarding();
  },180);
 }
@@ -815,7 +835,7 @@ function checkState(){
   bestStars[stage]=Math.max(bestStars[stage]||0,stars);
   const firstWin=!rewarded.includes(stage);
   if(firstWin){coins+=20;rewarded.push(stage)}
-  saveMeta();render();
+  saveMeta();render();playSound("win");
   showModal("رحلة ناجحة! "+"⭐".repeat(stars),firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
   return;
  }
@@ -836,7 +856,7 @@ function checkState(){
    if(phase!=="play"||moving)return;
    const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
    if(canBoard)return;
-   phase="lost";render();
+   phase="lost";render();playSound("lost");
    showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
  }
@@ -879,7 +899,7 @@ function winningPath(){
 }
 function addSlot(){
  if(phase!=="play"||slotUsed||moving)return;
- recordHistory();assistSpent++;slotUsed=true;bayLimit++;say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
+ recordHistory();assistSpent++;slotUsed=true;bayLimit++;playSound("tool");say("أُضيف موقف خامس لهذه المرحلة فقط. الحافلات الموجودة بقيت مكانها.");
  render();scheduleBoarding();checkState();
 }
 function sortQueue(){
@@ -887,7 +907,7 @@ function sortQueue(){
  const index=waiting.findIndex((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
  if(index<0){say("لا توجد مجموعة ركاب في الخلف تطابق حافلة منتظرة.");return}
  recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();
- say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
+ playSound("tool");say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
 function shuffleBuses(){
  if(stage<2||tools.shuffle<1||phase!=="play"||moving)return;
@@ -895,14 +915,14 @@ function shuffleBuses(){
  const free=remaining.find(b=>b!==target&&clearExit(b));
  if(!target||!free){say("لا توجد حافلة محجوبة باللون المطلوب لتبديلها الآن.");return}
  recordHistory();[target[5],free[5]]=[free[5],target[5]];tools.shuffle--;assistSpent++;saveMeta();
- say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
+ playSound("tool");say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
 $("hint").onclick=()=>{
  if(phase!=="play"||moving)return;
  if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
  const path=winningPath();
  if(!path?.length){say("لا يظهر مسار فوز دون أداة من هذا الوضع. استخدم أداة مناسبة أو أعد المرحلة.");return}
- hintsTaken++;saveRun();
+ hintsTaken++;playSound("hint");saveRun();
  const bus=remaining.find(b=>b[0]===path[0]);
  const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
  button?.classList.add("suggested");setTimeout(()=>button?.classList.remove("suggested"),2300);
@@ -922,6 +942,47 @@ $("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفت�
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
+
+/* Browser-synthesized original tones; silent until user enables them. */
+const SOUND_KEY="trafficTwistSoundV1";
+let soundEnabled=false,audioContext=null,boardingSoundCount=0;
+try{soundEnabled=localStorage.getItem(SOUND_KEY)==="on"}catch(e){}
+function playSound(kind){
+ if(!soundEnabled)return;
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!audioContext)audioContext=new Ctx();
+  if(audioContext.state==="suspended")Promise.resolve(audioContext.resume()).catch(()=>{});
+  const notes={move:[[400,0],[500,.07]],park:[[560,0],[665,.09]],board:[[780,0]],
+   blocked:[[190,0],[145,.08]],vip:[[490,0],[750,.11],[980,.2]],
+   tool:[[480,0],[710,.1]],hint:[[680,0],[880,.1]],lost:[[310,0],[235,.17],[180,.33]],
+   win:[[523,0],[659,.13],[784,.26],[1047,.42]]};
+  for(const [frequency,offset] of (notes[kind]||notes.tool)){
+   const time=audioContext.currentTime+offset,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.type=kind==="blocked"?"triangle":"sine";
+   osc.frequency.setValueAtTime(frequency,time);
+   gain.gain.setValueAtTime(.0001,time);
+   gain.gain.exponentialRampToValueAtTime(kind==="win"?.07:.04,time+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,time+.14);
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.start(time);osc.stop(time+.15);
+  }
+ }catch(e){}
+}
+function refreshSoundButton(){
+ $("soundToggle").textContent=soundEnabled?"🔊":"🔇";
+ $("soundToggle").setAttribute("aria-pressed",String(soundEnabled));
+ $("soundToggle").setAttribute("aria-label",soundEnabled?"إيقاف المؤثرات الصوتية":"تشغيل المؤثرات الصوتية");
+ $("soundToggle").title=soundEnabled?"المؤثرات تعمل":"المؤثرات مغلقة";
+}
+$("soundToggle").onclick=()=>{
+ soundEnabled=!soundEnabled;
+ try{localStorage.setItem(SOUND_KEY,soundEnabled?"on":"off")}catch(e){}
+ refreshSoundButton();playSound("tool");
+};
+refreshSoundButton();
+
 let visualTheme="day";
 try{visualTheme=localStorage.getItem("trafficTwistThemeV1")==="night"?"night":"day"}catch(e){}
 function applyVisualTheme(mode){
