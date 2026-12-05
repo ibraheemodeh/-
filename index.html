@@ -448,6 +448,10 @@ body[data-theme="night"] .queue-panel,body[data-theme="night"] .bays-panel,body[
 body[data-theme="night"] .group{background:#304f66}
 body[data-theme="night"] .group.now{background:#715e38}
 body[data-theme="night"] .tool{border-color:#c5e9f9}
+body[data-theme="night"] .tool:nth-child(1){background:radial-gradient(circle at 35% 17%,#88d5fa,#2b80b7 60%,#17486b)}
+body[data-theme="night"] .tool:nth-child(2){background:radial-gradient(circle at 35% 17%,#c8a2f3,#764fb0 60%,#4a2d7e)}
+body[data-theme="night"] .tool:nth-child(3){background:radial-gradient(circle at 35% 17%,#ffe5a0,#d79537 60%,#965722)}
+body[data-theme="night"] .tool:nth-child(4){background:radial-gradient(circle at 35% 17%,#a8e8b3,#3a9c6d 60%,#1c704c)}
 body[data-theme="night"] .tool strong{background:#ffdf65;color:#684a1e}
 @media(prefers-reduced-motion:reduce){.arc-passenger{transition:none;animation:none}.group{transition:none}}
 
@@ -602,7 +606,8 @@ function renderPassengerArc(){
  const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,96);
  const crowd=visible.map((route,i)=>{
   const lane=i%3,column=Math.floor(i/3);
-  const t=(column+.5)/32*Math.PI,radX=268-lane*23,radY=162-lane*20;
+  const columns=Math.ceil(visible.length/3);
+  const t=(column+.5)/columns*Math.PI,radX=268-lane*23,radY=162-lane*20;
   const x=300-radX*Math.cos(t),y=17+radY*Math.sin(t);
   const color=ROUTES[route].color;
   return `<circle class="arc-passenger" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.4" fill="${color}"/><circle class="arc-glint" cx="${(x-2.1).toFixed(1)}" cy="${(y-2.5).toFixed(1)}" r="2.3"/>`;
