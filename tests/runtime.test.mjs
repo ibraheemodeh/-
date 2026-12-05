@@ -269,3 +269,35 @@ test("original SVG vehicle roofs orient correctly and retain all four bus direct
  assert.ok(children.every(bus=>bus.className.includes("illustrated")));
  assert.ok(children.every(bus=>bus.innerHTML.includes('class="vehicle-art"')));
 });
+
+test("simple 3D mode is enabled by default and switches to flat view without touching gameplay",()=>{
+ const {game,document,cache}=launch();
+ const initial=game.state();
+ const button=document.getElementById("viewModeToggle");
+ const wrap=document.getElementById("boardWrap");
+ assert.equal(button.attributes["aria-pressed"],"true");
+ assert.equal(wrap.classList.contains("mode-3d"),true);
+ assert.equal(document.body.attributes["data-view"],"3d");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistViewModeV1"),"flat");
+ assert.equal(button.attributes["aria-pressed"],"false");
+ assert.equal(wrap.classList.contains("mode-3d"),false);
+ assert.equal(document.body.attributes["data-view"],"flat");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistViewModeV1"),"3d");
+ assert.equal(wrap.classList.contains("mode-3d"),true);
+ assert.deepEqual(game.state(),initial);
+});
+test("bus models include four physical side faces in both 5x5 and dense 7x7 puzzles",()=>{
+ const {game,document}=launch();
+ for(const index of [0,46]){
+  game.start(index);
+  const children=document.getElementById("board").children;
+  assert.equal(children.length,index===0?3:18);
+  for(const bus of children){
+   assert.ok(bus.innerHTML.includes("vehicle-art"));
+   for(const side of ["depth-north","depth-south","depth-west","depth-east"])
+    assert.ok(bus.innerHTML.includes(side),side+" on stage "+index);
+  }
+ }
+});

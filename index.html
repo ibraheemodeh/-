@@ -664,6 +664,125 @@ body[data-theme="night"] .footer #extrasToggle{background:#77623c;color:#fff1bf;
 .flying-rider{transform-origin:center bottom;will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.flying-rider{display:none!important}}
 
+
+/* Simple genuine CSS 3D: a perspective world with extruded vehicle sides.
+   Zero dependencies: it works from index.html offline and preserves DOM hit areas. */
+.board-wrap.mode-3d{
+ perspective:980px;
+ perspective-origin:50% 34%;
+ background:linear-gradient(165deg,#95d4ae 0%,#b9dcb0 17%,#667f99 18%,#6585a5 88%,#65b9a0 89%,#a1df99 100%);
+ border:4px solid #eefff0;
+ box-shadow:0 5px 0 #477c7b,0 13px 19px #204e6c78;
+ overflow:visible;
+ isolation:isolate;
+}
+.board-wrap.mode-3d:before{
+ content:"";position:absolute;inset:12px;
+ border:3px solid #e1f5dd9a;border-radius:16px;
+ box-shadow:inset 0 0 0 6px #557b9254;
+ pointer-events:none;
+}
+.board-wrap.mode-3d .board{
+ transform:rotateX(25deg) rotateZ(-3deg) scale(.91);
+ transform-style:preserve-3d;
+ overflow:visible;
+ border-radius:15px;
+ box-shadow:inset 0 0 0 6px #506b83,0 12px 0 #46627a,0 25px 26px #14374f8c;
+ transition:transform .38s cubic-bezier(.2,.78,.28,1);
+}
+.board-wrap.mode-3d .board:before{
+ transform:translateZ(1px);
+ backface-visibility:hidden;
+}
+.board-wrap.mode-3d .board:after{
+ transform:translateZ(1px);
+ backface-visibility:hidden;
+}
+.board-wrap.mode-3d .bus.illustrated{
+ transform-style:preserve-3d;
+ isolation:auto;
+ filter:none;
+ overflow:visible;
+ backface-visibility:visible;
+}
+.board-wrap.mode-3d .bus.illustrated .vehicle-art{
+ transform:translateZ(13px);
+ transform-origin:center;
+ filter:drop-shadow(0 1px 1px #17374f7d);
+ backface-visibility:hidden;
+}
+.board-wrap.mode-3d .bus.illustrated.is-blocked .vehicle-art{filter:brightness(.8)}
+.board-wrap.mode-3d .bus.illustrated:hover{filter:none;transform:translateZ(2px)}
+.bus.illustrated .vehicle-depth{display:none;pointer-events:none}
+.board-wrap.mode-3d .bus.illustrated .vehicle-depth{
+ position:absolute;
+ z-index:-1;
+ display:block;
+ background:linear-gradient(180deg,#fff9 0%,var(--bus) 18%,#38516a 100%);
+ border:1px solid #d9fcffb8;
+ box-shadow:inset 0 -3px 0 #243b4f5c;
+ backface-visibility:visible;
+}
+.board-wrap.mode-3d .bus.illustrated .depth-north{
+ top:4%;left:6%;right:6%;height:13px;
+ transform-origin:center top;
+ transform:rotateX(90deg);
+ border-radius:3px 3px 0 0;
+}
+.board-wrap.mode-3d .bus.illustrated .depth-south{
+ bottom:5%;left:6%;right:6%;height:13px;
+ transform-origin:center bottom;
+ transform:rotateX(-90deg);
+ background:repeating-linear-gradient(90deg,#e7f8ff 0 9%,var(--bus) 9% 24%,#24435c 24% 29%);
+ border-radius:0 0 3px 3px;
+}
+.board-wrap.mode-3d .bus.illustrated .depth-west{
+ top:10%;bottom:10%;left:5%;width:13px;
+ transform-origin:left center;
+ transform:rotateY(-90deg);
+ border-radius:2px;
+}
+.board-wrap.mode-3d .bus.illustrated .depth-east{
+ top:10%;bottom:10%;right:5%;width:13px;
+ transform-origin:right center;
+ transform:rotateY(90deg);
+ background:repeating-linear-gradient(180deg,#b9f0ff 0 12%,var(--bus) 12% 31%,#31516d 31% 36%);
+ border-radius:2px;
+}
+.board-wrap.mode-3d .bus.illustrated.suggested .vehicle-art{
+ filter:drop-shadow(0 0 8px #fff3aa) drop-shadow(0 0 10px #ffe369);
+}
+.board-wrap.mode-3d .bus.illustrated:focus-visible{outline:3px solid #ffed92;outline-offset:4px}
+#viewModeToggle[aria-pressed="true"]{
+ background:linear-gradient(#e4d4ff,#bca7ff);
+ color:#5b338f;
+ border-color:#f5e8ff;
+ box-shadow:0 3px #8775b2;
+}
+.extras-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-theme="night"] .board-wrap.mode-3d{background:linear-gradient(165deg,#354e67,#3c5e70 18%,#364e6b 89%,#305e59);border-color:#7796a1;box-shadow:0 5px #203b4f,0 12px 20px #071e3299}
+body[data-theme="night"] #viewModeToggle[aria-pressed="true"]{background:linear-gradient(#705c9c,#543d80);border-color:#9180b4;color:#fff}
+@media(max-width:520px){
+ .board-wrap.mode-3d{perspective:730px;padding:5px}
+ .board-wrap.mode-3d .board{transform:rotateX(20deg) rotateZ(-2deg) scale(.92)}
+ .board-wrap.mode-3d .bus.illustrated .vehicle-art{transform:translateZ(9px)}
+ .board-wrap.mode-3d .bus.illustrated .depth-north,.board-wrap.mode-3d .bus.illustrated .depth-south{height:9px}
+ .board-wrap.mode-3d .bus.illustrated .depth-west,.board-wrap.mode-3d .bus.illustrated .depth-east{width:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .board-wrap.mode-3d .board{transition:none!important}
+}
+
+
+/* A narrow 320px viewport must not stack the scene controls vertically. */
+@media(max-width:355px){
+ .top{align-items:center;gap:4px}
+ .top .brand{font-size:clamp(18px,5.5vw,22px)}
+ .top-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:169px}
+ .top-actions .level{order:-1;flex:1 1 100%;max-width:169px;min-width:0;padding:4px 6px}
+ .top-actions .icon-toggle,.top-actions .sound-toggle,.top-actions .theme-toggle{flex:0 0 29px;width:29px;min-width:29px;height:29px;min-height:29px}
+}
+
 </style>
 </head>
 <body>
@@ -672,7 +791,7 @@ body[data-theme="night"] .footer #extrasToggle{background:#77623c;color:#fff1bf;
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="board-wrap"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div id="boardWrap" class="board-wrap mode-3d"><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -1005,7 +1124,7 @@ function render(){
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=renderBusRoof(b)+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
+  button.innerHTML=renderBusRoof(b)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
@@ -1374,6 +1493,26 @@ $("soundToggle").onclick=()=>{
  refreshSoundButton();playSound("tool");
 };
 refreshSoundButton();
+
+/* Simple 3D mode, independent from progress, stars, and gameplay logic. */
+const VIEW_KEY="trafficTwistViewModeV1";
+let viewMode="3d";
+try{viewMode=localStorage.getItem(VIEW_KEY)==="flat"?"flat":"3d"}catch(e){}
+function applyViewMode(mode){
+ viewMode=mode==="flat"?"flat":"3d";
+ const enabled=viewMode==="3d";
+ const wrap=$("boardWrap");
+ wrap.classList.toggle("mode-3d",enabled);
+ $("viewModeToggle").setAttribute("aria-pressed",String(enabled));
+ $("viewModeToggle").setAttribute("aria-label",enabled?"التحويل إلى منظور ثنائي الأبعاد":"تشغيل المنظور الثلاثي الأبعاد");
+ $("viewModeToggle").textContent=enabled?"🧊 3D شغّال":"▦ 2D شغّال";
+ document.body?.setAttribute?.("data-view",viewMode);
+}
+$("viewModeToggle").onclick=()=>{
+ applyViewMode(viewMode==="3d"?"flat":"3d");
+ try{localStorage.setItem(VIEW_KEY,viewMode)}catch(e){}
+};
+applyViewMode(viewMode);
 
 let visualTheme="day";
 try{visualTheme=localStorage.getItem("trafficTwistThemeV1")==="night"?"night":"day"}catch(e){}
