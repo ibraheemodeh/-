@@ -1031,7 +1031,11 @@ function dispatch(bus,button){
 }
 function animateBoarding(group,bus){
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
- const source=[...document.querySelectorAll("#queue .group")][waiting.indexOf(group)];
+ // Visual boarding starts at the actual person on the curved road, not a status card.
+ const position=waiting.indexOf(group);
+ const riderOffset=waiting.slice(0,position).reduce((total,g)=>total+g.count,0);
+ const sprites=[...($("passengerArc").querySelectorAll?.(".arc-passenger")||[])];
+ const source=sprites[riderOffset]||[...document.querySelectorAll("#queue .group")][position];
  const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][bus.slot];
  if(!source||!target)return;
  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
