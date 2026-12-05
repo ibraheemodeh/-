@@ -659,6 +659,11 @@ body[data-theme="night"] .footer #extrasToggle{background:#77623c;color:#fff1bf;
 .travel-bus.illustrated .vehicle-art{filter:drop-shadow(0 8px 6px #19304c88)}
 @media(prefers-reduced-motion:reduce){.bus.illustrated{transition:none!important}}
 
+
+.flying-rider:after{content:"";position:absolute;bottom:-5px;left:2px;width:4px;height:7px;background:#293f56;border-radius:2px;box-shadow:6px 0 #293f56}
+.flying-rider{transform-origin:center bottom;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.flying-rider{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1055,14 +1060,17 @@ function dispatch(bus,button){
    right:[boardRect.right-rect.left+12,0],left:[boardRect.left-rect.right-12,0],
    down:[0,boardRect.bottom-rect.top+12],up:[0,boardRect.top-rect.bottom-12]
   }[bus[4]];
-  const midpoint=vip?[dx*.45,dy*.45-95]:edge;
+  // Exit in the arrow direction, turn toward the station, then enter the bay.
+  const exitPoint=vip?[dx*.28,dy*.28-42]:edge;
+  const turnPoint=vip?[dx*.65,dy*.58-52]:[edge[0]+(dx-edge[0])*.45,edge[1]+(dy-edge[1])*.45];
   const animation=ghost.animate([
    {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
-   {transform:`translate(${midpoint[0]}px,${midpoint[1]}px) scale(.84)`,opacity:1,offset:.55},
-   {transform:`translate(${dx}px,${dy}px) scale(.55)`,opacity:.2,offset:1}
-  ],{duration:900,easing:"ease-in-out",fill:"forwards"});
+   {transform:`translate(${exitPoint[0]}px,${exitPoint[1]}px) scale(.95)`,opacity:1,offset:.33},
+   {transform:`translate(${turnPoint[0]}px,${turnPoint[1]}px) scale(.77)`,opacity:1,offset:.68},
+   {transform:`translate(${dx}px,${dy}px) scale(.51)`,opacity:.12,offset:1}
+  ],{duration:860,easing:"cubic-bezier(.2,.7,.22,1)",fill:"forwards"});
   animation.onfinish=()=>{ghost.remove();if(travelGhost===ghost)travelGhost=null};
-  travelDuration=900;
+  travelDuration=860;
  }else{
   const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
   button.style.setProperty("--travel",travel+"px");
@@ -1080,21 +1088,33 @@ function dispatch(bus,button){
   render();scheduleBoarding();checkState();
  },travelDuration);
 }
-function animateBoarding(group,bus){
+function animateBoarding(group,bus,amount=1){
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
- // Visual boarding starts at the actual person on the curved road, not a status card.
  const position=waiting.indexOf(group);
  const riderOffset=waiting.slice(0,position).reduce((total,g)=>total+g.count,0);
  const sprites=[...($("passengerArc").querySelectorAll?.(".arc-passenger")||[])];
- const source=sprites[riderOffset]||[...document.querySelectorAll("#queue .group")][position];
  const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][bus.slot];
- if(!source||!target)return;
- const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
- const rider=document.createElement("span");rider.className="flying-rider";rider.style.background=ROUTES[group.route].color;
- rider.style.left=(a.left+a.width/2)+"px";rider.style.top=(a.top+a.height/2)+"px";document.body.append(rider);
- if(!rider.animate){rider.remove();return}
- const animation=rider.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.55)`,opacity:.2}],{duration:510,easing:"cubic-bezier(.2,.7,.2,1)"});
- animation.onfinish=()=>rider.remove();animation.oncancel=()=>rider.remove();
+ if(!target)return;
+ const bayRect=target.getBoundingClientRect();
+ for(let index=0;index<Math.min(amount,4);index++){
+  const source=sprites[riderOffset+index]||[...document.querySelectorAll("#queue .group")][position];
+  if(!source)continue;
+  const p=source.getBoundingClientRect(),startX=p.left+p.width/2,startY=p.top+p.height/2;
+  const dx=bayRect.left+bayRect.width/2-startX,dy=bayRect.top+bayRect.height/2-startY;
+  const rider=document.createElement("span");
+  rider.className="flying-rider";rider.style.background=ROUTES[group.route].color;
+  rider.style.left=startX+"px";rider.style.top=startY+"px";
+  rider.setAttribute("aria-hidden","true");
+  document.body.append(rider);
+  if(!rider.animate){rider.remove();continue}
+  const animation=rider.animate([
+   {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
+   {transform:`translate(${dx*.32}px,${dy*.60-17}px) rotate(-8deg) scale(.93)`,opacity:1,offset:.53},
+   {transform:`translate(${dx}px,${dy}px) scale(.48)`,opacity:0,offset:1}
+  ],{duration:500+index*65,easing:"cubic-bezier(.27,.7,.2,1)",fill:"forwards"});
+  animation.onfinish=()=>rider.remove();
+  animation.oncancel=()=>rider.remove();
+ }
 }
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
@@ -1108,7 +1128,7 @@ function scheduleBoarding(){
    const bus=parked.find(b=>b.route===group.route&&b.need>0);
    if(!bus)continue;
    const amount=Math.min(2,group.count,bus.need);
-   animateBoarding(group,bus);
+   animateBoarding(group,bus,amount);
    group.count-=amount;bus.need-=amount;boarding+=amount;
    if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
   }
