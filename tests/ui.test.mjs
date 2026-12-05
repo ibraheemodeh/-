@@ -156,3 +156,18 @@ test("3D departure and gameplay completion share duration, honoring reduced-moti
  assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart\(bus,vip\)/);
  assert.match(js,/const fly=!!\(goal\&\&button\.animate\&\&!reduced\&\&!active3D\)/);
 });
+
+test("reference-inspired parking row has four free slots and three real unlockable slots",()=>{
+ assert.match(js,/function unlockParkingBay\(\)/);
+ assert.match(js,/Array\.from\(\{length:7\}/);
+ assert.match(js,/\[4,5,6,7\]\.includes\(d\.bayLimit\)/);
+ assert.match(js,/for\(const previous of history\)previous\.tools\[kind\]/);
+ assert.match(css,/\.bay\.locked\{/);
+ assert.match(css,/\.bays\{grid-template-columns:repeat\(7/);
+});
+test("mobile arcade layout keeps crowd, bays and 3D board in a compact flow",()=>{
+ assert.match(css,/Mobile arcade overhaul/);
+ assert.match(css,/@media\(max-width:600px\)/);
+ assert.match(css,/\.queue-panel \.queue,\.queue-panel \.queue-note\{display:none\}/);
+ assert.match(js,/renderBusRoof\(\["park",0,0,"h","right",b\.route\]\)/);
+});
