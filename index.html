@@ -1779,6 +1779,11 @@ class TrafficWebGLWorld {
     depth+=w;
    }
    if(projected.length===3){
+    // Cull back-facing triangles before sorting. This halves the expensive
+    // Canvas2D fill operations on dense 18-bus mobile boards.
+    const a=projected[0],b=projected[1],c=projected[2];
+    const winding=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if(winding<=.001)continue;
     tri.push({points:projected,depth:depth/3,
       fill:"rgb("+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*255)))).join(",")+")"});
    }
@@ -1797,6 +1802,8 @@ class TrafficWebGLWorld {
   if(!this.active)return;
   const g=this.gl,c=this.canvas,r=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(c.clientWidth*r)),h=Math.max(1,Math.floor(c.clientHeight*r));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  if(this.software&&this.moving&&this.lastSoftwareTime&&now-this.lastSoftwareTime<34)return;
+  this.lastSoftwareTime=now;
   this.camera();this.mesh(now);
   if(this.software){this.drawSoftware();return}
   g.viewport(0,0,w,h);g.clearColor(.66,.85,.9,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
