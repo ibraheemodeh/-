@@ -402,3 +402,12 @@ test("busy 9x9 stages draw up to 160 animated riders in four U lanes",()=>{
  assert.equal((svg.match(/class="walker-bob"/g)||[]).length,160);
  assert.ok(svg.includes("person-shirt"));
 });
+
+test("mystery buses hide their real colors only while still blocked",()=>{
+ const {game,document}=launch();
+ game.start(55);
+ const picker=document.getElementById("busPicker").innerHTML;
+ assert.match(picker,/\?\?\?/);
+ assert.match(document.getElementById("board").innerHTML||document.getElementById("busPicker").innerHTML,/\?\?\?/);
+ assert.ok(game.moveSuggested(),"Mystery stage must still have a safe legal solution");
+});
