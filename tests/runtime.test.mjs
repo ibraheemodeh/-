@@ -110,3 +110,18 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(game.state().best,3);
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
+
+test("all 24 stages play through the actual game state machine without tools",()=>{
+ const {game,flush}=launch();
+ for(let stage=0;stage<24;stage++){
+  game.start(stage);
+  let count=0;
+  while(game.state().phase==="play"&&count++<40){
+   flush(120);
+   if(game.state().phase!=="play")break;
+   assert.ok(game.moveSuggested(),"No next move in stage "+(stage+1));
+   flush(120);
+  }
+  assert.equal(game.state().phase,"won","Stage "+(stage+1)+" did not complete");
+ }
+});
