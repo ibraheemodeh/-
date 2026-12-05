@@ -47,3 +47,11 @@ test("reference-inspired screen stacks live terminal, parking strip, bus lot and
  assert.match(js,/visible=waiting\.flatMap/);
  assert.match(css,/@media\(max-width:520px\)/);
 });
+
+test("audio button and victory effect have an accessible, reduced-motion-safe implementation",()=>{
+ assert.match(html,/id="soundToggle"[^>]*aria-pressed="false"/);
+ assert.match(js,/trafficTwistSoundV1/);
+ assert.match(js,/function playSound\(kind\)/);
+ assert.match(css,/\.modal\.won/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
