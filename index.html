@@ -94,6 +94,11 @@ body{color:#17374c;background:
 @media(max-width:380px){.board{width:min(100%,39dvh)}.bay{min-height:49px}.queue{min-height:49px}.group .icon{height:24px}}
 @media(prefers-reduced-motion:reduce){.bus{transition:none!important}.bay.filled{animation:none!important}}
 
+
+.flying-rider{position:fixed;z-index:50;width:13px;height:19px;border-radius:7px 7px 3px 3px;pointer-events:none;box-shadow:0 2px 7px #21445d80,inset -3px -2px #0002}
+.flying-rider:before{content:"";position:absolute;left:1px;top:-8px;width:11px;height:11px;background:#f5cfa9;border-radius:50%}
+.bay.filled .remain{animation:count-pop .26s ease-out}
+@keyframes count-pop{50%{transform:scale(1.15)}}
 </style>
 </head>
 <body>
@@ -235,6 +240,18 @@ function dispatch(bus,button){
   render();scheduleBoarding();checkState();
  },380);
 }
+function animateBoarding(group,bus){
+ if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+ const source=[...document.querySelectorAll("#queue .group")][waiting.indexOf(group)];
+ const target=bus.vip?$("vipBay"):[...document.querySelectorAll("#bays .bay")][normalBays().indexOf(bus)];
+ if(!source||!target)return;
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const rider=document.createElement("span");rider.className="flying-rider";rider.style.background=ROUTES[group.route].color;
+ rider.style.left=(a.left+a.width/2)+"px";rider.style.top=(a.top+a.height/2)+"px";document.body.append(rider);
+ if(!rider.animate){rider.remove();return}
+ const animation=rider.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.55)`,opacity:.2}],{duration:510,easing:"cubic-bezier(.2,.7,.2,1)"});
+ animation.onfinish=()=>rider.remove();animation.oncancel=()=>rider.remove();
+}
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
  if(phase!=="play"||!waiting.length)return;
@@ -247,6 +264,7 @@ function scheduleBoarding(){
    const bus=parked.find(b=>b.route===group.route&&b.need>0);
    if(!bus)continue;
    const amount=Math.min(2,group.count,bus.need);
+   animateBoarding(group,bus);
    group.count-=amount;bus.need-=amount;boarding+=amount;
    if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
   }
