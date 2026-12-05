@@ -57,8 +57,8 @@ body{color:#17374c;background:
 .rider:after{content:"";position:absolute;bottom:-5px;left:2px;width:4px;height:6px;background:#3a6372;box-shadow:7px 0 #3a6372}
 .route-glyph{display:inline-grid;place-items:center;position:absolute;right:0;top:-9px;width:17px;height:17px;border-radius:50%;background:#fff;color:#315f71;font:900 12px system-ui;box-shadow:0 1px 2px #24526766}
 .group small{color:#31596a;font-weight:900}.queue-note{color:#5d8791}
-.bays{gap:7px}.bay{background:linear-gradient(150deg,#7caaa9,#638d91);border:2px dashed #f8ebaf;color:#e9fff8;box-shadow:inset 0 3px #416b7970;min-height:83px}.bay.empty{color:#ecf8f1}.bay.empty:before{color:#fff4a7}.bay.filled{background:linear-gradient(#7caaa9,#4e737f);border-color:#fff6ae!important;animation:park-in .32s ease-out}
-.bay-bus{position:relative;width:72%;height:27px;border:2px solid #fff9e2;border-radius:8px;background:var(--bus);box-shadow:0 4px 0 #34536b,inset 0 -4px #0002}
+.bays{gap:7px}.bay{background:linear-gradient(150deg,#7caaa9,#638d91);border:2px dashed #f8ebaf;color:#e9fff8;box-shadow:inset 0 3px #416b7970;min-height:83px}.bay.empty{color:#ecf8f1}.bay.empty:before{color:#fff4a7}.bay.filled{background:linear-gradient(#7caaa9,#4e737f);border-color:#fff6ae!important}
+.bay.fresh{animation:park-in .32s ease-out}.bay-bus{position:relative;width:72%;height:27px;border:2px solid #fff9e2;border-radius:8px;background:var(--bus);box-shadow:0 4px 0 #34536b,inset 0 -4px #0002}
 .bay-bus:before{content:"";position:absolute;left:6px;right:6px;top:4px;height:9px;border-radius:3px;background:repeating-linear-gradient(90deg,#27708a 0 12px,#d0f6fd 12px 15px)}.bay-bus:after{content:"";position:absolute;bottom:-7px;left:8px;width:8px;height:8px;border-radius:50%;background:#1d3444;box-shadow:24px 0 #1d3444}
 .bay .remain{background:#ffffffdb;color:#244960;border-radius:7px;padding:2px 5px}.bay .symbol{font-size:14px;color:#23485c!important}
 .vipbay{background:linear-gradient(100deg,#ffe7a8,#ffce70);border:2px solid #fff6c1;color:#7c542b;box-shadow:0 3px #c99c54;font-weight:1000;margin-top:8px}
@@ -87,7 +87,7 @@ body{color:#17374c;background:
  .panel{padding:7px 9px;border-radius:15px;box-shadow:0 3px 0 #6baeb7,0 6px 12px #24778835}.section h2{font-size:13px;margin:0 0 4px}.count{font-size:10px;padding:2px 7px}
  .queue{min-height:56px;padding:2px 1px 4px}.group{min-width:60px;padding:3px}.group .icon{height:29px}.rider{width:11px;height:14px}.rider:before{width:9px;height:9px;top:-7px;left:1px}.rider:after{bottom:-4px;height:5px;box-shadow:5px 0 #3a6372}.group small{font-size:9px}.queue-note{display:none}
  .bay{min-height:56px;border-radius:10px}.bay.empty{font-size:9px;gap:0}.bay.empty:before{font-size:18px}.bay-bus{height:21px}.bay .remain{font-size:9px;padding:1px 3px}.vipbay{margin-top:4px;padding:3px 6px;font-size:10px;border-width:1px}
- .arena-panel{padding:6px}.board-wrap{padding:4px;border-width:2px}.board{width:min(100%,41dvh);max-width:none;margin:auto}.bus{border-radius:10px;border-width:2px}.bus:before{height:10px}.bus:after{bottom:-5px;width:9px;height:7px;box-shadow:34px 0 #1b3d4c}.bus.vertical:before{width:10px}.bus.vertical:after{width:7px;height:9px;box-shadow:0 34px #1b3d4c}.bus .arrow{font-size:13px;padding:0 3px;border-width:1px}.bus .small{font-size:8px}
+ .arena-panel{padding:6px}.board-wrap{padding:4px;border-width:2px}.board{width:min(100%,38dvh);max-width:none;margin:auto}.bus{border-radius:10px;border-width:2px}.bus:before{height:10px}.bus:after{bottom:-5px;width:9px;height:7px;box-shadow:34px 0 #1b3d4c}.bus.vertical:before{width:10px}.bus.vertical:after{width:7px;height:9px;box-shadow:0 34px #1b3d4c}.bus .arrow{font-size:13px;padding:0 3px;border-width:1px}.bus .small{font-size:8px}
  .hint{min-height:0;margin:4px 0;font-size:10px;line-height:1.2}.footer{margin-top:3px;gap:4px}.footer .action{font-size:10px;padding:5px 3px;border-width:1px}
  .toolbar{gap:5px}.tool{min-height:50px;padding:3px 1px;font-size:10px;border-radius:10px}.tool .emoji{font-size:17px;margin:0}.guide{font-size:9px;line-height:1.2}
 }
@@ -186,7 +186,7 @@ function render(){
  $("bays").innerHTML=Array.from({length:bayLimit},(_,i)=>{
   const b=normal[i];if(!b)return '<div class="bay empty">موقف متاح</div>';
   const route=ROUTES[b.route];
-  return `<div class="bay filled" style="--bus:${route.color}" aria-label="حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
+  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus"><span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
  }).join("");
  const vip=parked.find(b=>b.vip);
  $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
