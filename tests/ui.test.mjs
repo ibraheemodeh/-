@@ -77,3 +77,10 @@ test("game-first arcade layout keeps stage selection opt-in, real toy buses and 
  assert.match(js,/class="person-shirt"/);
  assert.match(js,/class="arc-passenger arc-person"/);
 });
+
+test("adaptive grid supports both introductory 5x5 and crowded 7x7 boards",()=>{
+ assert.match(js,/function denseChallenge\(index\)/);
+ assert.match(js,/denseWinningPath/);
+ assert.match(js,/const level=LEVELS\[stage\],size=level.size\|\|5,cell=100\/size/);
+ assert.match(js,/style.backgroundSize=cell/);
+});
