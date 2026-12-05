@@ -94,7 +94,7 @@ test("four-button action bar retains the full set of accessible controls",()=>{
 });
 
 test("SVG bus models, proper exiting motion and actual person count have regression guards",()=>{
- assert.match(js,/function renderBusRoof\(bus\)/);
+ assert.match(js,/function renderBusRoof\(bus,covered=false\)/);
  assert.match(js,/viewBox="\$\{view\}"/);
  assert.match(js,/button\.innerHTML=renderBusRoof\(b\)/);
  assert.match(css,/\.bus\.illustrated:before,\.bus\.illustrated:after\{display:none!important\}/);
@@ -170,4 +170,12 @@ test("mobile arcade layout keeps crowd, bays and 3D board in a compact flow",()=
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(css,/\.queue-panel \.queue,\.queue-panel \.queue-note\{display:none\}/);
  assert.match(js,/renderBusRoof\(\["park",0,0,"h","right",b\.route\]\)/);
+});
+
+test("mystery-bus feature masks obstructed buses across CSS, SVG and 3D",()=>{
+ assert.match(js,/mystery:index%4===3/);
+ assert.match(js,/const covered=this\.mystery\.has\(bus\[0\]\)/);
+ assert.match(js,/this\.mystery=new Set\(mystery\)/);
+ assert.match(js,/renderBusRoof\(b,covered\)/);
+ assert.match(js,/covered\?"\?":info\.symbol/);
 });
