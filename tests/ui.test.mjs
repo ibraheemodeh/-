@@ -134,7 +134,7 @@ test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fall
  assert.match(js,/canvas\.addEventListener\("keydown"/);
  assert.match(js,/function syncWebGLMode\(enabled\)/);
  assert.match(js,/function isWebGLWorld\(\)/);
- assert.match(js,/if\(isWebGLWorld\(\)\)trafficWorld3D\.depart/);
+ assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart/);
  assert.match(css,/\.board-wrap\.webgl-active \.board/);
  assert.match(css,/\.scene-toolbar/);
 });
@@ -149,4 +149,10 @@ test("colorful 3D vehicle bodies and large tappable bus picker are always availa
  assert.match(css,/\.bus-picker\{display:grid/);
  assert.match(css,/\.pick-bus\{display:grid/);
  assert.match(css,/max-width:420px/);
+});
+
+test("3D departure and gameplay completion share duration, honoring reduced-motion",()=>{
+ assert.match(js,/let travelDuration=active3D\&\&!reduced\?860:380/);
+ assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart\(bus,vip\)/);
+ assert.match(js,/const fly=!!\(goal\&\&button\.animate\&\&!reduced\&\&!active3D\)/);
 });
