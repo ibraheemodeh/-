@@ -64,3 +64,19 @@ test("CPU fallback paints 18 buses at the crowded 7x7 stage",()=>{
  assert.equal(scene.buses.length,18);
  assert.ok(paints.length>1200,"All 18 3D vehicles and scenery must be rendered");
 });
+
+test("CPU renderer skips back-facing surfaces and throttles animated frames",()=>{
+ const {scene,paints}=cpuWorld();
+ scene.setState([bus],5,{coral:"#fb5d65"},[]);
+ scene.draw(1000);
+ assert.ok(paints.filter(v=>v==="triangle").length<scene.points.length/9,"hidden faces must be culled");
+ scene.depart(bus);
+ const first=paints.length;
+ scene.draw(1010);
+ const second=paints.length;
+ scene.draw(1020);
+ assert.equal(paints.length,second,"software animation should not rerender more than ~30 FPS");
+ scene.draw(1055);
+ assert.ok(paints.length>second);
+ assert.ok(second>first);
+});
