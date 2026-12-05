@@ -207,3 +207,21 @@ test("earned coins purchase a booster and save it without losing the live run",(
  assert.equal(run.tools.sort,3);
  assert.equal(document.getElementById("buySort").disabled,true,"Cannot purchase without coins");
 });
+
+test("arcade road shows person-shaped walkers based on real queue and stage picker toggles",()=>{
+ const {game,document}=launch();
+ const road=document.getElementById("passengerArc").innerHTML;
+ assert.match(road,/class="road-main"/);
+ assert.match(road,/class="arc-lane road-markings"/);
+ assert.equal((road.match(/class="person-face"/g)||[]).length,48);
+ assert.equal((road.match(/class="arc-passenger arc-person"/g)||[]).length,48);
+ const toggle=document.getElementById("stagePicker");
+ assert.equal(toggle.attributes["aria-expanded"],undefined);
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"true");
+ assert.equal(document.getElementById("stageNav").classList.contains("is-open"),true);
+ toggle.onclick();
+ assert.equal(toggle.attributes["aria-expanded"],"false");
+ game.start(1);
+ assert.equal((document.getElementById("passengerArc").innerHTML.match(/class="person-face"/g)||[]).length,96);
+});
