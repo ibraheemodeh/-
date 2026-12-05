@@ -55,3 +55,12 @@ test("audio button and victory effect have an accessible, reduced-motion-safe im
  assert.match(css,/\.modal\.won/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
+test("earned-coin shop is labeled and does not advertise paid purchases",()=>{
+ for(const id of ["shop","shopPanel","shopBalance","buySort","buyShuffle","buyVip"])
+  assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(js,/function purchaseTool\(kind\)/);
+ assert.match(js,/const SHOP_PRICES=\{sort:20,shuffle:25,vip:30\}/);
+ assert.match(js,/d\.tools\[k\]>99/);
+ assert.match(css,/\.shop-option:disabled/);
+});
