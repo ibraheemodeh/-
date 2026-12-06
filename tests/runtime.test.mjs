@@ -281,22 +281,22 @@ test("original SVG vehicle roofs orient correctly and retain all four bus direct
  assert.ok(children.every(bus=>bus.innerHTML.includes('class="vehicle-art"')));
 });
 
-test("simple 3D mode is enabled by default and switches to flat view without touching gameplay",()=>{
+test("battery-safe default starts flat and switches to real 3D without changing progress",()=>{
  const {game,document,cache}=launch();
  const initial=game.state();
  const button=document.getElementById("viewModeToggle");
  const wrap=document.getElementById("boardWrap");
- assert.equal(button.attributes["aria-pressed"],"true");
- assert.equal(wrap.classList.contains("mode-3d"),true);
- assert.equal(document.body.attributes["data-view"],"3d");
- button.onclick();
- assert.equal(cache.get("trafficTwistViewModeV1"),"flat");
  assert.equal(button.attributes["aria-pressed"],"false");
  assert.equal(wrap.classList.contains("mode-3d"),false);
  assert.equal(document.body.attributes["data-view"],"flat");
  button.onclick();
  assert.equal(cache.get("trafficTwistViewModeV1"),"3d");
+ assert.equal(button.attributes["aria-pressed"],"true");
  assert.equal(wrap.classList.contains("mode-3d"),true);
+ assert.equal(document.body.attributes["data-view"],"3d");
+ button.onclick();
+ assert.equal(cache.get("trafficTwistViewModeV1"),"flat");
+ assert.equal(wrap.classList.contains("mode-3d"),false);
  assert.deepEqual(game.state(),initial);
 });
 test("bus models include four physical side faces in both 5x5 and dense 7x7 puzzles",()=>{
@@ -320,15 +320,16 @@ test("3D canvas falls back safely and quick buttons preserve 52-stage gameplay",
  const quick=document.getElementById("viewQuick");
  const label=document.getElementById("sceneTitle");
  assert.equal(camera.disabled,true,"No GPU means do not show a broken camera action");
+ assert.match(label.textContent,/2D/);
+ assert.equal(quick.attributes["aria-pressed"],"false");
+ quick.onclick();
+ assert.equal(document.body.attributes["data-view"],"3d");
+ assert.equal(cache.get("trafficTwistViewModeV1"),"3d");
  assert.match(label.textContent,/3D خفيف/);
  assert.equal(quick.attributes["aria-pressed"],"true");
  quick.onclick();
  assert.equal(document.body.attributes["data-view"],"flat");
- assert.equal(cache.get("trafficTwistViewModeV1"),"flat");
- assert.match(label.textContent,/2D/);
- quick.onclick();
- assert.equal(document.body.attributes["data-view"],"3d");
- assert.equal(quick.attributes["aria-pressed"],"true");
+ assert.equal(quick.attributes["aria-pressed"],"false");
  assert.deepEqual(game.state(),initial);
  game.start(46);
  assert.equal(game.state().remaining,18);

@@ -2235,8 +2235,18 @@ body[data-layout="arcade"][data-design="fever"] .extras-menu{z-index:30}
 }
 @media(prefers-reduced-motion:reduce){body[data-layout="arcade"][data-design="fever"] .fever-rider,body[data-layout="arcade"][data-design="fever"] .tool{animation:none!important;transition:none!important}}
 
+/* Older desktop grid areas are removed so the reference portrait stack
+   never creates invisible extra columns on tablets or wide screens. */
+body[data-layout="arcade"][data-design="fever"] .hud,
+body[data-layout="arcade"][data-design="fever"] .progress,
+body[data-layout="arcade"][data-design="fever"] .stages{
+ grid-area:auto!important;
+}
+body[data-layout="arcade"][data-design="fever"] .guide{
+ grid-area:auto!important;display:none!important;
+}
 
-/* Emergency warning badges remain visible in the portrait reference layout. */
+/* Critical: emergency timer and tunnel warning must stay visible in portrait mode. */
 body[data-layout="arcade"][data-design="fever"] .hud{
  position:absolute!important;z-index:14!important;left:50%!important;right:auto!important;
  top:clamp(42px,7.2dvh,57px)!important;transform:translateX(-50%);
@@ -2257,16 +2267,23 @@ body[data-layout="arcade"][data-design="fever"] .hud #tunnelBadge:not(.hidden){
 body[data-layout="arcade"][data-design="fever"] .hud #timerBadge.urgent{background:#ff8d9c!important;color:#fff!important}
 
 
-/* Remove old named desktop grid areas from the portrait reference layout. */
-body[data-layout="arcade"][data-design="fever"] .hud,
-body[data-layout="arcade"][data-design="fever"] .progress,
-body[data-layout="arcade"][data-design="fever"] .stages{grid-area:auto!important}
-body[data-layout="arcade"][data-design="fever"] .guide{grid-area:auto!important;display:none!important}
+
+/* v4 lightweight 3D reference: perspective road depth + raised toy vehicles. */
+body[data-layout="arcade"][data-design="fever"] .board-wrap.street-ready{background:linear-gradient(145deg,#7e92aa 0%,#556d86 55%,#a0b3c6 100%)!important;border:3px solid #e6edf4!important;box-shadow:0 6px 0 #8195a5,0 11px 13px #30476538,inset 0 0 0 3px #4d637b!important}
+body[data-layout="arcade"][data-design="fever"] .street-ring{background:repeating-linear-gradient(0deg,transparent 0 13px,#eff6eec2 13px 16px,transparent 16px 41px),linear-gradient(125deg,#455a75,#687f98)!important;box-shadow:inset 0 0 0 4px #d7ddcf,inset 0 0 0 8px #5b7289,0 3px 2px #344b628a!important}
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board{border:2px solid #c4d3dd!important;box-shadow:0 2px 0 #a5b2ba,0 5px 0 #506782,inset 0 1px 5px #f7fbff4a!important}
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 2px 1px #30496383) drop-shadow(0 1px 1px #fff4)!important;overflow:visible!important}
+body[data-layout="arcade"][data-design="fever"] .bay.clearing{background:linear-gradient(#8296a9,#5d7089)!important;border:2px dashed #f0d885!important;color:#fff6ac!important}
+body[data-layout="arcade"][data-design="fever"] #fever3d{position:absolute!important;right:60px;top:6px;font-size:11px;font-weight:1000;letter-spacing:-.4px;width:42px;min-width:42px;height:42px;border-radius:50%;z-index:21;position:relative;margin-inline:3px;color:#ecfdff;border:3px solid #f5ffff;background:linear-gradient(#74e6ff,#1674c7 58%,#164687);box-shadow:0 3px #19466c,inset 0 2px #ffffff96;text-shadow:0 1px #173953}
+body[data-layout="arcade"][data-design="fever"] #fever3d[aria-pressed="true"]{background:linear-gradient(#90f5ae,#228659 64%,#106e43);box-shadow:0 3px #1e7542,inset 0 2px #e9fff7}
+body:not([data-design="fever"]) #fever3d{display:none!important}
+@media(max-width:355px){body[data-layout="arcade"][data-design="fever"] #fever3d{width:35px;min-width:35px;height:35px;font-size:10px;right:51px;top:9px}}
+@media(prefers-reduced-motion:reduce){body[data-design="fever"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 1px 1px #40587680)!important}}
 </style>
 </head>
 <body data-layout="arcade" data-design="fever">
 <main class="shell">
-  <header class="top"><button type="button" id="feverRestart" class="fever-control" aria-label="إعادة المرحلة" title="إعادة المرحلة">⟳</button><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">CITY TERMINAL <b>·</b> إصدار الواجهة الجديدة</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div><div class="coin-dock"><div class="chip" id="coinCount">🪙 0</div><button type="button" id="coinPlus" aria-label="متجر العملات والأدوات">+</button></div><button id="compactSettings" type="button" aria-label="إعدادات اللعبة" aria-expanded="false" aria-controls="compactDrawer">⚙️</button><button type="button" id="feverPause" class="fever-control" aria-label="إيقاف مؤقت أو فتح الإعدادات" title="الإعدادات">Ⅱ</button></header>
+  <header class="top"><button type="button" id="feverRestart" class="fever-control" aria-label="إعادة المرحلة" title="إعادة المرحلة">⟳</button><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">CITY TERMINAL <b>·</b> إصدار الواجهة الجديدة</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div><div class="coin-dock"><div class="chip" id="coinCount">🪙 0</div><button type="button" id="coinPlus" aria-label="متجر العملات والأدوات">+</button></div><button id="compactSettings" type="button" aria-label="إعدادات اللعبة" aria-expanded="false" aria-controls="compactDrawer">⚙️</button><button type="button" id="fever3d" aria-label="تبديل عرض الطريق ثلاثي الأبعاد" aria-pressed="false" title="منظور 3D">3D</button><button type="button" id="feverPause" class="fever-control" aria-label="إيقاف مؤقت أو فتح الإعدادات" title="الإعدادات">Ⅱ</button></header>
    <div class="hud"><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="none" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div><div id="parkingRoad" class="parking-road" aria-label="شارع خروج الحافلات"><span class="road-exit-label">مخرج الحافلات <b>➜</b></span></div></section>
@@ -2578,7 +2595,9 @@ function usefulSortIndex(){
  return waiting.findIndex((g,i)=>i>=2&&g.route!==waiting[0].route&&parked.some(b=>b.route===g.route&&b.need>0));
 }
 function firstOpenBay(){
- const used=new Set(normalBays().map(b=>b.slot));
+ // A full bus still physically occupies the exit lane until it has departed.
+ // Treat this as a temporary parking reservation to prevent overlapping buses.
+ const used=new Set([...normalBays().map(b=>b.slot),...departingSlots]);
  for(let i=0;i<bayLimit;i++)if(!used.has(i))return i;
  return -1;
 }
@@ -2893,11 +2912,13 @@ function render(){
   return `<div class="group ${i===0?"now":i===1?"next":""}" style="--route:${r.color}" aria-label="${r.name}: ${g.count} ركاب"><span class="icon"><i class="rider"></i><i class="rider"></i><i class="rider"></i><b class="route-glyph">${r.symbol}</b></span><small>${r.name} · ${g.count}</small></div>`;
  }).join("")||'<div class="group now">اكتمل الطابور ✓</div>';
  const normal=normalBays();
- $("bayCount").textContent=`${normal.length} من ${bayLimit} مشغولة`;
+ $("bayCount").textContent=`${normal.length+departingSlots.size} من ${bayLimit} مشغولة`;
  $("bays").style.gridTemplateColumns="repeat(7,minmax(0,1fr))";
  $("bays").innerHTML=Array.from({length:7},(_,i)=>{
   if(i>=bayLimit)return `<button type="button" class="bay locked" data-unlock-slot="${i}" aria-label="فتح الموقف ${i+1} ${i===4?"مجانًا":"بالعملات"}" ${phase!=="play"?"disabled":""}><span class="lock-mark">${i===4?"➕":"🔒"}</span><small>${i===4?"مجاني":(i===5?"35":"50")+" 🪙"}</small></button>`;
-  const b=normal.find(parkedBus=>parkedBus.slot===i);if(!b)return `<div class="bay empty ${i===firstOpenBay()?"awaiting":""}" aria-label="الموقف ${i+1} متاح"><span class="slot-number" aria-hidden="true">${i+1}</span></div>`;
+  const b=normal.find(parkedBus=>parkedBus.slot===i);
+  if(!b&&departingSlots.has(i))return `<div class="bay clearing" aria-label="الموقف ${i+1}: الحافلة تغادر، انتظر"><span class="slot-number" aria-hidden="true">⇢</span></div>`;
+  if(!b)return `<div class="bay empty ${i===firstOpenBay()?"awaiting":""}" aria-label="الموقف ${i+1} متاح"><span class="slot-number" aria-hidden="true">${i+1}</span></div>`;
   const route=ROUTES[b.route];
   return `<div class="bay filled ${b.need===(b.capacity||CAPACITY)?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus bay-bus-3d">${renderBusRoof(["park",0,0,"h","right",b.route,b.capacity||CAPACITY])}<span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${b.capacity||CAPACITY}</span></div>`;
  }).join("");
@@ -3168,7 +3189,9 @@ function animateBoarding(group,bus,amount=1){
 /* The bus physically leaves the bay once its passenger counter reaches zero.
    This is visual state only; puzzle inventory and costs are unchanged. */
 const departingEffects=new Set();
+const departingSlots=new Set();
 function clearDepartingEffects(){
+ departingSlots.clear();
  for(const e of [...departingEffects]){
   e.animation?.cancel();e.node?.remove();departingEffects.delete(e);
  }
@@ -3207,16 +3230,19 @@ function launchFilledBus(bus){
   const frames=streetKeyframes(path,origin,"right",w).map((frame,index,all)=>({
    ...frame,opacity:index===all.length-1?0:1
   }));
- const effect={node:sprite,animation:null};departingEffects.add(effect);
+ const effect={node:sprite,animation:null,slot:bus.vip?-1:bus.slot};
+ departingEffects.add(effect);
+ if(!bus.vip)departingSlots.add(bus.slot);
  try{
   const anim=sprite.animate(frames,{duration,delay:110,easing:"ease-in-out",fill:"forwards"});
   effect.animation=anim;
   const done=()=>{
    sprite.remove();departingEffects.delete(effect);
-   if(phase==="play")checkState();
+   if(effect.slot>=0)departingSlots.delete(effect.slot);
+   if(phase==="play"){render();scheduleBoarding();checkState()}
   };
-  anim.onfinish=done;anim.oncancel=()=>{sprite.remove();departingEffects.delete(effect)};
- }catch(e){departingEffects.delete(effect);sprite.remove()}
+  anim.onfinish=done;anim.oncancel=()=>{sprite.remove();departingEffects.delete(effect);if(effect.slot>=0)departingSlots.delete(effect.slot)};
+ }catch(e){departingEffects.delete(effect);if(effect.slot>=0)departingSlots.delete(effect.slot);sprite.remove()}
 }
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
@@ -3248,8 +3274,8 @@ function scheduleBoarding(){
 function checkState(){
  if(phase!=="play"||manualPause)return;
  clearTimeout(jamTimer);
- if(moving)return;
- if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length&&!departingEffects.size){
+ if(moving||departingEffects.size)return;
+ if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length){
   phase="won";stopEmergencyClock();unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
   const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
   bestStars[stage]=Math.max(bestStars[stage]||0,stars);
@@ -3260,7 +3286,7 @@ function checkState(){
   return;
  }
  const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
- const full=normalBays().length>=bayLimit;
+ const full=normalBays().length+departingSlots.size>=bayLimit;
  const canDispatch=!full&&remaining.some(clearExit);
  const canSort=tools.sort>0&&usefulSortIndex()>=0;
  const swapPair=!full&&stage>=2?findSafeShufflePair():null;
@@ -3654,6 +3680,11 @@ class TrafficWebGLWorld {
   cube(-.48,.879,0,.24,.018,.24,seats===6?"#6be9ac":seats===24?"#ffcc6a":"#ffffff");
   if(seats===24)cube(.03,.881,0,.28,.018,.30,"#ffefad");
   cube(-.12,.867,0,.85,.014,.36,covered?"#64708c":"#e6f8fb");
+  // Slightly raised front roof fairing and real front/back depth.
+  curve(.57,.69,0,.44,.20,.70,.08,paint);
+  cube(.96,.42,0,.045,.16,.48,"#28465f");
+  cube(.982,.34,0,.047,.06,.33,"#c6d6e5");
+  cube(-.978,.37,0,.046,.08,.37,"#aebfc9");
   curve(.67,.72,0,.34,.09,.58,.065,"#acdcec");
   cube(.80,.73,0,.10,.028,.48,"#276780");
   // Local +X is the actual front, even for rotated/up/down vehicles.
@@ -3667,8 +3698,15 @@ class TrafficWebGLWorld {
    cube(-.24,.79,side*.276,.21,.025,.17,"#247999");
    cube(.02,.79,side*.276,.20,.025,.17,"#247999");
    cube(.25,.79,side*.276,.16,.025,.17,"#357e9d");
-   cube(-.13,.49,side*.41,1.20,.20,.025,"#2b6181");
-   cube(-.16,.51,side*.43,1.07,.12,.012,"#b5eaf6");
+   // Independently framed windows: no longer a single blue side rectangle.
+   for(let i=0;i<4;i++){
+    const px=-.62+i*.285;
+    cube(px,.55,side*.431,.235,.195,.023,"#18496b");
+    cube(px-.012,.58,side*.447,.182,.115,.015,i%2?"#8edff3":"#b4f0fb");
+    cube(px-.055,.635,side*.458,.05,.014,.016,"#efffff");
+   }
+   cube(-.13,.375,side*.425,1.22,.045,.037,"#eff6ef");
+   cube(-.13,.315,side*.412,1.25,.055,.029,"#284259");
    cube(.36,.48,side*.45,.028,.25,.017,"#294759");
    cube(.965,.46,side*.21,.035,.145,.15,"#fff4ba"); // front headlamps
    cube(-.966,.45,side*.22,.036,.17,.14,"#f4415a"); // rear brake lamps
@@ -3689,12 +3727,60 @@ class TrafficWebGLWorld {
    cube(.61,.960,0,.12,.026,.57,"#a6fff1");
   }
  }
+ roadDetails(n){
+  const lane=n/2+.68;
+  // Four genuine meshed traffic lanes, the striped outer perimeter, pedestrian
+  // crossings, and small low-poly roadside posts. Kept within the camera view.
+  for(let t=-n/2+.35;t<n/2-.20;t+=.64){
+   this.box(t,-.111,-lane,.33,.009,.038,"#eff4e6");
+   this.box(t,-.111,lane,.33,.009,.038,"#eff4e6");
+   this.box(-lane,-.111,t,.038,.009,.33,"#eff4e6");
+   this.box(lane,-.111,t,.038,.009,.33,"#eff4e6");
+  }
+  for(const direction of [0,Math.PI,Math.PI/2,-Math.PI/2]){
+   const [x,z]=direction===0?[n*.22,-lane]:direction===Math.PI?[-n*.22,lane]:direction>0?[lane,n*.18]:[-lane,-n*.18];
+   this.arrow(direction,x,z,-.105,"#f8f3d4",.37);
+  }
+  for(let i=0;i<5;i++){
+   const p=n/2-.6+i*.15;
+   this.box(p,-.104,-lane,.07,.009,.57,"#faf7df");
+   this.box(-p,-.104,lane,.07,.009,.57,"#faf7df");
+  }
+  // Alternating curb reflectors: static, single tiny cuboid each.
+  for(let i=0;i<Math.min(8,n);i++){
+   const x=-n/2+.35+i*.73;
+   this.box(x,-.011,-n/2-.17,.26,.019,.055,i%2?"#f4d977":"#f9faf0");
+   this.box(x,-.011,n/2+.17,.26,.019,.055,i%2?"#f4d977":"#f9faf0");
+  }
+ }
  mesh(now){
   this.points=[];this.tones=[];this.paintTime=now;
   const n=this.size;
-  this.box(0,-.24,0,n+1.2,.25,n+1.2,"#7bc189");
-  this.box(0,-.11,0,n+.12,.17,n+.12,"#586e85");
-  this.box(0,-.025,0,n-.1,.04,n-.1,"#657a8c");
+  // Actual 3D street: raised puzzle island, four asphalt lanes, stone curb,
+  // directional arrows and dashed road markings. No 3D textures, no textures
+  // to upload and no continually animated billboard shaders.
+  // Split the surrounding street into four distinct strips. This is crucial
+  // for the Canvas3D painter fallback: a giant transparent-looking top triangle
+  // can otherwise sort above the board and visually hide playable vehicles.
+  const outer=n/2+.71,asphaltW=.80;
+  // Landscape as narrow strips so CPU back-to-front sorting never draws
+  // a giant ground triangle over the buses or the driveable asphalt.
+  const border=n/2+1.16;
+  this.box(0,-.26,-border,n+2.56,.14,.30,"#78b087");
+  this.box(0,-.26,border,n+2.56,.14,.30,"#78b087");
+  this.box(-border,-.26,0,.30,.14,n+2.56,"#78b087");
+  this.box(border,-.26,0,.30,.14,n+2.56,"#78b087");
+  this.box(0,-.150,-outer,n+1.62,.06,asphaltW,"#455971");
+  this.box(0,-.150,outer,n+1.62,.06,asphaltW,"#455971");
+  this.box(-outer,-.150,0,asphaltW,.06,n+1.62,"#455971");
+  this.box(outer,-.150,0,asphaltW,.06,n+1.62,"#455971");
+  const curb=n/2+.17;
+  this.box(0,-.078,-curb,n+.34,.10,.13,"#e2e6e1");
+  this.box(0,-.078,curb,n+.34,.10,.13,"#e2e6e1");
+  this.box(-curb,-.078,0,.13,.10,n+.34,"#e2e6e1");
+  this.box(curb,-.078,0,.13,.10,n+.34,"#e2e6e1");
+  this.box(0,-.017,0,n-.1,.038,n-.1,"#8093ab"); // puzzle surface
+  this.roadDetails(n);
   for(let i=0;i<n;i++){
    const x=i+.5-n/2;
    for(let j=0;j<n;j++){
@@ -3885,7 +3971,14 @@ $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */
 const VIEW_KEY="trafficTwistViewModeV1";
-let viewMode=window.matchMedia?.("(max-width:660px)")?.matches?"flat":"3d";
+// The reference screen is 3D by default when the device has enough memory;
+// prefer the light SVG depth view on low-end devices and for reduced motion.
+const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||
+ (typeof navigator!=="undefined"&&Number(navigator.deviceMemory)>0&&Number(navigator.deviceMemory)<=3);
+// On small phones, start with lightweight raised SVG vehicles/roads instead of
+// spinning up the CPU mesh renderer; the visible 3D button enables it on demand.
+// Wide screens and capable devices open the true 3D mesh by default.
+let viewMode=lowPower||window.matchMedia?.("(max-width:660px)")?.matches?"flat":"3d";
 try{const stored=localStorage.getItem(VIEW_KEY);if(stored==="flat"||stored==="3d")viewMode=stored}catch(e){}
 function applyViewMode(mode){
  viewMode=mode==="flat"?"flat":"3d";
@@ -3900,6 +3993,7 @@ function applyViewMode(mode){
  $("viewQuick").setAttribute("aria-pressed",String(enabled));
  $("viewQuick").setAttribute("aria-label",enabled?"الرجوع إلى عرض ثنائي الأبعاد":"التحويل إلى عرض ثلاثي الأبعاد");
  document.body?.setAttribute?.("data-view",viewMode);
+ $("fever3d")?.setAttribute?.("aria-pressed",String(enabled&&!!trafficWorld3D?.active));
 }
 $("viewModeToggle").onclick=()=>{
  applyViewMode(viewMode==="3d"?"flat":"3d");
@@ -3990,6 +4084,7 @@ if(!resumeRun())start(unlocked);
  el("feverShop").addEventListener("click",()=>el("shop").click());
  el("feverRestart").addEventListener("click",()=>el("restart").click());
  el("feverPause").addEventListener("click",()=>pauseFeverGame());
+ el("fever3d").addEventListener("click",()=>el("viewModeToggle").click());
  use("compactHint","hint");use("compactExtraBay","slotTool");
  const DESIGN_KEY="trafficTwistDesignV3";
  const applyDesign=mode=>{document.body.dataset.design=mode==="city"?"city":"fever";renderPassengerArc();};
