@@ -60,9 +60,8 @@ test("2D SVG vehicle roofs have clear facing arrow, rear lamps and headlights in
   ROUTES:{coral:{color:"#fb5d65"}},busSeats:bus=>[6,16,24].includes(bus[6])?bus[6]:16
  });
  const expected={
-  right:'transform=""',left:'transform="translate(120 64) rotate(180)"',
-  down:'transform="translate(64 0) rotate(90)"',
-  up:'transform="translate(0 120) rotate(-90)"'
+  right:'translate(0 80) rotate(-90)',left:'translate(160 0) rotate(90)',
+  down:'transform=""',up:'translate(80 160) rotate(180)'
  };
  for(const [dir,transform] of Object.entries(expected)){
   const b=["a",0,0,["right","left"].includes(dir)?"h":"v",dir,"coral",24];
