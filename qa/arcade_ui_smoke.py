@@ -73,6 +73,8 @@ with sync_playwright() as browser_api:
             assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
             # Real pause freezes a 210-second emergency clock (stage 77).
             page.evaluate("start(76)")
+            assert page.locator("#timerBadge").is_visible(), "Timed stages need a visible countdown"
+            assert page.evaluate("timeLeftMs")>0
             page.locator("#feverPause").click()
             assert page.evaluate("manualPause")
             before=page.evaluate("timeLeftMs")
