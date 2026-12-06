@@ -1632,6 +1632,18 @@ function blockerFor(bus){
  while(y>=0&&y<size&&x>=0&&x<size){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
  return null;
 }
+/* Distance to the FIRST vehicle in the same exit lane, in grid cells.
+   Animate across empty cells before contact, then return without moving state. */
+function collisionApproach(bus,obstacle){
+ if(!obstacle)return .2;
+ const [,r,c,axis,dir]=bus,occupied=cells(obstacle);
+ let gap=0;
+ if(dir==="right")gap=Math.min(...occupied.map(v=>v[1]))-(c+(axis==="h"?2:1));
+ if(dir==="left")gap=(c-1)-Math.max(...occupied.map(v=>v[1]));
+ if(dir==="down")gap=Math.min(...occupied.map(v=>v[0]))-(r+(axis==="v"?2:1));
+ if(dir==="up")gap=(r-1)-Math.max(...occupied.map(v=>v[0]));
+ return Math.max(.2,Math.min(LEVELS[stage].size||5,Math.max(0,gap)+.20));
+}
 function clearExit(bus){return !blockerFor(bus)}
 function firstOpenBay(){
  const used=new Set(normalBays().map(b=>b.slot));
@@ -1985,15 +1997,18 @@ function dispatch(bus,button){
  if(!vip&&!clearExit(bus)){
   playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
-  const push=Math.max(5,Math.min(13,$("board").getBoundingClientRect().width/(LEVELS[stage].size||5)*.18));
+  const approach=collisionApproach(bus,obstacle);
+  const push=$("board").getBoundingClientRect().width/(LEVELS[stage].size||5)*approach;
+  const hitMs=Math.round(Math.max(500,Math.min(920,500+approach*140)));
   const dx=bus[4]==="right"?push:bus[4]==="left"?-push:0;
   const dy=bus[4]==="down"?push:bus[4]==="up"?-push:0;
   button.style.setProperty("--bump-x",dx+"px");button.style.setProperty("--bump-y",dy+"px");
   button.classList.remove("blocked");void button.offsetWidth;button.classList.add("blocked");
+  button.style.animationDuration=hitMs+"ms";
   other?.classList.add("obstacle");
-  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0]);
+  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0],approach,hitMs);
   say(`💥 اصطدم الباص بحافلة ${ROUTES[obstacle[5]].name} وعاد إلى مكانه. حرّك الحافلة المعيقة أولاً.`);
-  setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},520);
+  setTimeout(()=>{button.classList.remove("blocked");button.style.animationDuration="";other?.classList.remove("obstacle")},hitMs+25);
   return;
  }
  const slot=vip?-1:firstOpenBay();
@@ -2577,7 +2592,7 @@ class TrafficWebGLWorld {
    let [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
    const hit=this.blockBump?.id===bus[0]?(now-this.blockBump.start)/this.blockBump.duration:2;
    if(hit>=0&&hit<=1){
-    const delta=Math.sin(Math.PI*hit)*.22;
+    const delta=Math.sin(Math.PI*hit)*this.blockBump.steps;
     const dir=bus[4];
     x+=dir==="right"?delta:dir==="left"?-delta:0;
     z+=dir==="down"?delta:dir==="up"?-delta:0;
@@ -2618,7 +2633,7 @@ class TrafficWebGLWorld {
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
- pulseBlock(id,obstacle=null){const now=performance.now();this.blockFlash={id,obstacle,until:now+500};this.blockBump={id,start:now,duration:500};this.schedule()}
+ pulseBlock(id,obstacle=null,steps=.22,duration=500){const now=performance.now();this.blockFlash={id,obstacle,until:now+duration};this.blockBump={id,start:now,duration,steps};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
