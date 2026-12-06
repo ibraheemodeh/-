@@ -2849,9 +2849,9 @@ function renderFeverCrowd(){
   const total=waiting.reduce((n,g)=>n+g.count,0);
   const riders=[];
   for(const group of waiting){
-    const count=Math.min(Math.max(0,group.count),Math.max(0,216-riders.length));
+    const count=Math.min(Math.max(0,group.count),Math.max(0,210-riders.length));
     for(let i=0;i<count;i++)riders.push(group.route);
-    if(riders.length>=216)break;
+    if(riders.length>=210)break;
   }
   const lanes=9,columns=Math.max(1,Math.ceil(riders.length/lanes));
   function position(t){
