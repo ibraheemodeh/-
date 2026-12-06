@@ -67,6 +67,7 @@ function launch(initialCache=new Map()){
  usefulSort:usefulSortIndex,
  remember:recordHistory,
  boardNext:scheduleBoarding,
+ frontReady:()=>frontBoardingBus()?.route||null,
  safeSwap:()=>findSafeShufflePair()?.map(b=>b[0])||null,
  attempt:id=>{const bus=remaining.find(b=>b[0]===id);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},
  check:checkState,
@@ -617,11 +618,12 @@ test("a jam remains recoverable if earned coins can buy a usable VIP tool",()=>{
  assert.equal(game.state().phase,"lost","A truly unrecoverable blocked board eventually loses");
 });
 
-test("sorting a group already visible in the first two queue positions does not burn a booster",()=>{
+test("sort booster is preserved while first color can already board",()=>{
  const {game,document}=launch();
  game.seed({stage:2,remaining:[["c",4,3,"h","right","amber"]],
   waiting:[{route:"coral",count:16},{route:"sky",count:16}],
-  parked:[{route:"sky",need:16,capacity:16,vip:false,slot:0}],
+  parked:[{route:"coral",need:16,capacity:16,vip:false,slot:0},
+          {route:"sky",need:16,capacity:16,vip:false,slot:1}],
   tools:{sort:1}});
  assert.equal(game.usefulSort(),-1);
  const before=JSON.stringify(game.inspect().waiting);
@@ -646,7 +648,7 @@ test("sorting a third matching group actually opens boarding and records one und
  assert.equal(game.inspect().tools.sort,1);
  assert.equal(game.inspect().waiting[0].route,"coral");
 });
-test("same-color groups respect FIFO while different routes still board simultaneously",()=>{
+test("front-of-queue groups board in FIFO order, even when second color has a bus",()=>{
  const {game,flush}=launch();
  game.seed({stage:2,remaining:[["a",0,0,"h","right","sky"]],
   waiting:[{route:"coral",count:6},{route:"coral",count:16}],
@@ -654,13 +656,13 @@ test("same-color groups respect FIFO while different routes still board simultan
           {route:"coral",need:6,capacity:6,vip:false,slot:1}]});
  game.boardNext();flush(1);
  assert.deepEqual([...game.inspect().waiting.map(g=>g.count)],[2,16],"The second same-color group must wait for the first");
- // Both routes are distinct; with two parked buses each can receive up to four.
+ // Different colors must NOT bypass the earlier group in the U-shaped queue.
  game.seed({stage:2,remaining:[["a",0,0,"h","right","amber"]],
   waiting:[{route:"coral",count:16},{route:"sky",count:16}],
   parked:[{route:"coral",need:16,capacity:16,vip:false,slot:0},
           {route:"sky",need:16,capacity:16,vip:false,slot:1}]});
  game.boardNext();flush(1);
- assert.deepEqual([...game.inspect().waiting.map(g=>g.count)],[12,12]);
+ assert.deepEqual([...game.inspect().waiting.map(g=>g.count)],[12,16]);
 });
 test("a genuinely stuck board stays playable while Undo can reverse the last decision",()=>{
  const {game,flush,document}=launch();
@@ -677,4 +679,41 @@ test("a genuinely stuck board stays playable while Undo can reverse the last dec
  game.check();
  flush(1);
  assert.equal(game.state().phase,"lost","An unrecoverable first decision may still end after the normal jam timer");
+});
+
+test("a parked bus for the second color must wait until the front riders have boarded",()=>{
+ const {game,flush,document}=launch();
+ game.seed({stage:2,remaining:[["c",0,0,"h","right","amber"]],
+  waiting:[{route:"coral",count:8},{route:"sky",count:16}],
+  parked:[{route:"sky",need:16,capacity:16,vip:false,slot:0}],tools:{sort:1}});
+ assert.equal(game.frontReady(),null);
+ assert.equal(game.usefulSort(),1,"Bringing the second group forward now has a real effect");
+ game.boardNext();flush(2);
+ assert.deepEqual(game.inspect().waiting.map(g=>g.count),[8,16],"No passenger jumps ahead of coral");
+ game.sort();
+ assert.equal(game.inspect().tools.sort,0);
+ assert.equal(game.state().history,1);
+ assert.equal(game.frontReady(),"sky");
+ flush(1);
+ assert.deepEqual(game.inspect().waiting.map(g=>g.count),[12,8],"Only sorted front group boards");
+ assert.match(document.getElementById("boardingGate").textContent,/12/);
+});
+test("a stale jam countdown cannot force a loss after buying becomes possible",()=>{
+ const {game,flush}=launch();
+ game.seed({stage:3,remaining:[["a",2,0,"h","right","coral"],["b",2,2,"h","left","sky"]],
+  waiting:[{route:"coral",count:16}],tools:{sort:0,shuffle:0,vip:0},coins:0});
+ game.check(); // Arms a possible loss countdown.
+ game.credit(30); // The player now has enough earned coins for VIP.
+ flush(1);
+ assert.equal(game.state().phase,"play","Re-evaluate rescue after the timer was armed");
+});
+test("the first 80 levels still load with live first-color queue and unchanged counts",()=>{
+ const {game,document}=launch();
+ for(let i=0;i<80;i++){
+  game.start(i);
+  assert.equal(game.state().stage,i);
+  assert.match(document.getElementById("boardingGate").textContent,/الدور:/);
+  assert.equal(game.state().parked,0);
+  assert.equal(game.state().moves,0);
+ }
 });

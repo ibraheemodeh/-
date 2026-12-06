@@ -2587,12 +2587,16 @@ function findSafeShufflePair(){
  }
  return null;
 }
-/* Queue sorting is meaningful only for a passenger group that is OUTSIDE
-   the two-group boarding window. Those first two groups are already eligible.
-   Picking an identical color to the first group is a no-op for route priority. */
+/* Fever queue: only the first waiting color may enter a parked bus.
+   A parked match for row two cannot bypass the first group. */
+function frontBoardingBus(){
+ const group=waiting[0];
+ return group?parked.find(bus=>bus.route===group.route&&bus.need>0)||null:null;
+}
+/* Sorting helps only when the first group cannot already board. */
 function usefulSortIndex(){
- if(stage<1||waiting.length<3)return -1;
- return waiting.findIndex((g,i)=>i>=2&&g.route!==waiting[0].route&&parked.some(b=>b.route===g.route&&b.need>0));
+ if(stage<1||waiting.length<2||frontBoardingBus())return -1;
+ return waiting.findIndex((g,i)=>i>=1&&g.route!==waiting[0].route&&parked.some(b=>b.route===g.route&&b.need>0));
 }
 function firstOpenBay(){
  // A full bus still physically occupies the exit lane until it has departed.
@@ -2758,7 +2762,7 @@ function renderPassengerArc(){
   '<ellipse cx="423" cy="110" rx="29" ry="12" fill="#6eb56f" opacity=".8"/>'+
   '<circle cx="178" cy="99" r="11" fill="#72be75"/>'+
   '<circle cx="423" cy="99" r="11" fill="#72be75"/>'+crowd;
- $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
+ $("boardingGate").textContent=waiting[0]?"الدور: "+ROUTES[waiting[0].route].name+" · "+waiting[0].count+" راكب":"اكتمل الصعود ✓";
  $("queuePeek").innerHTML=waiting.slice(0,3).map((g,i)=>{
   const route=ROUTES[g.route];
   return `<span class="queue-peek-group ${i===0?"is-next":""}" style="--route:${route.color}" title="${route.name}: ${g.count} ركاب"><b class="queue-peek-dot"></b>${g.count}</span>`;
@@ -3246,28 +3250,23 @@ function launchFilledBus(bus){
 }
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
- if(manualPause)return;
- if(phase!=="play"||!waiting.length)return;
- const eligible=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
- if(!eligible)return;
+ if(manualPause||phase!=="play"||!frontBoardingBus())return;
  boardingTimer=setTimeout(()=>{
-  if(phase!=="play")return;
-  let boarding=0;
-  const boardingRoutes=new Set();
-  for(const group of waiting.slice(0,2)){
-   // Different colors can board in parallel; passengers of the same route
-   // must finish their earlier group before the later group starts boarding.
-   if(boardingRoutes.has(group.route))continue;
-   boardingRoutes.add(group.route);
-   const bus=parked.find(b=>b.route===group.route&&b.need>0);
-   if(!bus)continue;
-   const amount=Math.min(4,group.count,bus.need);
-   animateBoarding(group,bus,amount);
-   group.count-=amount;bus.need-=amount;boarding+=amount;
-   if(bus.need===0){launchFilledBus(bus);parked.splice(parked.indexOf(bus),1);say(`🚌 اكتمل ركاب حافلة ${ROUTES[bus.route].name}، تسير الآن على شارع الخروج.`)}
+  if(phase!=="play"||manualPause)return;
+  const group=waiting[0],bus=frontBoardingBus();
+  if(!group||!bus)return;
+  const amount=Math.min(4,group.count,bus.need);
+  if(amount<=0)return;
+  animateBoarding(group,bus,amount);
+  group.count-=amount;bus.need-=amount;
+  if(group.count===0)waiting.shift();
+  if(bus.need===0){
+   launchFilledBus(bus);
+   parked.splice(parked.indexOf(bus),1);
+   say(`🚌 اكتمل ركاب حافلة ${ROUTES[bus.route].name}، تسير الآن على شارع الخروج.`);
   }
-  waiting=waiting.filter(g=>g.count>0);
-  if(boarding){boardingSoundCount++;if(boardingSoundCount%3===1)playSound("board")}
+  boardingSoundCount++;
+  if(boardingSoundCount%3===1)playSound("board");
   render();checkState();scheduleBoarding();
  },150);
 }
@@ -3285,7 +3284,7 @@ function checkState(){
   showModal("رحلة ناجحة! "+"⭐".repeat(stars),firstWin?"أفرغت الساحة وأوصلت جميع الركاب. حصلت على 20 عملة لأول فوز في هذه المرحلة.":"أعدت إنجاز المرحلة. مكافأة العملات تُمنح مرة واحدة لكل مرحلة.",stage<LEVELS.length-1?"المرحلة التالية":"أعد أول مرحلة",()=>start(stage<LEVELS.length-1?stage+1:0),{label:"أعد هذه المرحلة",run:()=>start(stage)});
   return;
  }
- const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
+ const boarding=!!frontBoardingBus();
  const full=normalBays().length+departingSlots.size>=bayLimit;
  const canDispatch=!full&&remaining.some(clearExit);
  const canSort=tools.sort>0&&usefulSortIndex()>=0;
@@ -3313,8 +3312,10 @@ function checkState(){
   say("لا توجد حركة أو أداة تتيح التقدم. أعد المرحلة.");
   jamTimer=setTimeout(()=>{
    if(phase!=="play"||moving)return;
-   const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
-   if(canBoard)return;
+   const canBoard=!!frontBoardingBus();
+   if(canBoard||manualPause||departingEffects.size||history.length||firstOpenBay()>=0&&remaining.some(clearExit))return;
+   if(tools.sort>0&&usefulSortIndex()>=0||tools.shuffle>0&&firstOpenBay()>=0&&findSafeShufflePair()||stage>=3&&tools.vip>0&&remaining.length&&!parked.some(b=>b.vip))return;
+   if(coins>=SHOP_PRICES.vip&&stage>=3&&remaining.length&&!parked.some(b=>b.vip)||coins>=SHOP_PRICES.sort&&usefulSortIndex()>=0||coins>=SHOP_PRICES.shuffle&&findSafeShufflePair())return;
    phase="lost";stopEmergencyClock();render();playSound("lost");
    showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
@@ -3328,19 +3329,16 @@ function denseWinningPath(){
  let line=waiting.map(g=>({...g}));
  const plan=known.filter(id=>board.some(b=>b[0]===id));
  const unload=()=>{
-  let repeat;
-  do{
-   repeat=false;
-   for(const group of line.slice(0,2)){
-    const bus=staged.find(b=>b.route===group.route&&b.need>0);
-    if(!bus)continue;
-    const amount=Math.min(group.count,bus.need);
-    if(amount<1)continue;
-    group.count-=amount;bus.need-=amount;repeat=true;
-    if(bus.need===0)staged.splice(staged.indexOf(bus),1);
-   }
-   line=line.filter(g=>g.count>0);
-  }while(repeat);
+  // The AI solver must obey the exact same one-group queue as live gameplay.
+  while(line.length){
+   const group=line[0],bus=staged.find(b=>b.route===group.route&&b.need>0);
+   if(!bus)break;
+   const amount=Math.min(group.count,bus.need);
+   if(amount<=0)break;
+   group.count-=amount;bus.need-=amount;
+   if(bus.need===0)staged.splice(staged.indexOf(bus),1);
+   if(group.count===0)line.shift();
+  }
  };
  unload();
  for(const id of plan){
@@ -3366,14 +3364,12 @@ function winningPath(){
  const busById=new Map(remaining.map(b=>[b[0],b]));
  const size=LEVELS[stage].size||5;
  const drain=s=>{
-  let changed;
-  do{
-   changed=false;
-   for(const route of s.wait.slice(0,2)){
-    const i=s.park.findIndex(b=>b.route===route);
-    if(i>=0){s.park.splice(i,1);s.wait.splice(s.wait.indexOf(route),1);changed=true}
-   }
-  }while(changed);
+  while(s.wait.length){
+   const i=s.park.findIndex(b=>b.route===s.wait[0]);
+   if(i<0)break;
+   s.park.splice(i,1);
+   s.wait.shift();
+  }
   return s;
  };
  const initial=drain({ids:remaining.map(b=>b[0]),park:parked.map(b=>({route:b.route,vip:b.vip})),wait:waiting.map(g=>g.route),path:[]});
@@ -3425,7 +3421,7 @@ function addSlot(){
 function sortQueue(){
  if(stage<1||tools.sort<1||phase!=="play"||moving)return;
  const index=usefulSortIndex();
- if(index<0){say("لا توجد مجموعة مفيدة خارج أول مجموعتين يمكن تقديمها الآن. لم تُستهلك الأداة.");return}
+ if(index<0){say("لا توجد مجموعة خلف الطابور يمكن تقديمها إلى موقف جاهز الآن. لم تُستهلك الأداة.");return}
  recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();
  playSound("tool");say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
@@ -3439,9 +3435,18 @@ function shuffleBuses(){
 }
 $("hint").onclick=()=>{
  if(phase!=="play"||moving)return;
- if(waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0))){say("الركاب يصعدون الآن؛ انتظر لحظة ثم اطلب تلميحًا.");return}
+ if(frontBoardingBus()){say("الدور للون "+ROUTES[waiting[0].route].name+"؛ الركاب يصعدون الآن بالترتيب.");return}
  const path=winningPath();
- if(!path?.length){say("لم أجد مسارًا مضمونًا من هذا الوضع. جرّب التراجع عن حركة أو استخدم أداة أو أعد المرحلة.");return}
+ if(!path?.length){
+  const sort=usefulSortIndex();
+  if(tools.sort>0&&sort>=0){say("💡 قدّم مجموعة "+ROUTES[waiting[sort].route].name+" إلى أول الطابور بأداة الترتيب.");return}
+  if(tools.shuffle>0&&findSafeShufflePair()){say("💡 جرّب التبديل: لون الركاب التالي محجوب وهناك باص يمكن تبديل لونه.");return}
+  if(tools.vip>0&&stage>=3&&!parked.some(b=>b.vip)){say("💡 جرّب VIP لنقل الباص المطلوب رغم الازدحام.");return}
+  if(firstOpenBay()<0&&!slotUsed){say("💡 المواقف ممتلئة. افتح موقفًا إضافيًا.");return}
+  if(history.length){say("💡 لا توجد حركة مضمونة؛ استخدم التراجع وعدّل اختيارك السابق.");return}
+  say("لا توجد حركة مضمونة من هذا الوضع. جرّب إعادة المرحلة.");
+  return;
+ }
  hintsTaken++;playSound("hint");saveRun();
  const bus=remaining.find(b=>b[0]===path[0]);
  const button=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===bus[0]);
