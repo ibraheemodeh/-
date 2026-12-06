@@ -1,5 +1,15 @@
 # Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 80 مرحلة)
 
+## Offline installable web app (PWA) — release candidate
+
+- New `manifest.webmanifest`, `sw.js` and two **original** 192/512 PNG icons enable installation on supported browsers, and an offline game shell after the first successful visit on HTTPS. No external assets, libraries or payments are needed.
+- On a local machine run `python3 tools/generate_icons.py .` and serve this folder with a local HTTP server (not `file://`). The script generates the PNG assets using only the Python standard library; CI generates them for test artifacts and GitHub Pages automatically.
+- The extra-menu **📲 تثبيت اللعبة** button appears only if the browser emits an install prompt. On Safari/iOS, use the browser Share menu → Add to Home Screen instead.
+- GitHub Pages must be activated in repository **Settings → Pages → Build and deployment → GitHub Actions**. The existing Pages workflow deploys the index, manifest, worker and icons from `main`; PR builds do not publish automatically. An HTML-preview URL does not provide reliable PWA installation.
+- Offline mode is local to that device. Player progression remains in the browser`s localStorage; it does not synchronize between devices. A later visit while online checks for an updated game page.
+- **Save integrity fixes:** a valid color-shuffle survives page reload; invalid/mismatched rider-seat totals are rejected. Mixed fleet shuffle only swaps buses with the same passenger capacity, so 6-seat and 24-seat demand cannot become impossible.
+
+
 ## Fleet & tunnel emergency gameplay — Stages 73–80
 
 - Eight new original **9×9 puzzles (stages 73–80)** preserve the prior 72 layouts and local save keys. Each uses buses with explicit **6, 16 or 24 passenger seats**. The queue group count, actual bus boarding, occupied bay remaining capacity, progress numerator and denominator, 2D/SVG seat badge and 3D roof markers all refer to the per-bus seat value. The old 72 stages retain their historical 16-seat behavior.
