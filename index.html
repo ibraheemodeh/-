@@ -2234,6 +2234,27 @@ body[data-layout="arcade"][data-design="fever"] .extras-menu{z-index:30}
 }
 @media(prefers-reduced-motion:reduce){body[data-layout="arcade"][data-design="fever"] .fever-rider,body[data-layout="arcade"][data-design="fever"] .tool{animation:none!important;transition:none!important}}
 
+
+/* Emergency warning badges remain visible in the portrait reference layout. */
+body[data-layout="arcade"][data-design="fever"] .hud{
+ position:absolute!important;z-index:14!important;left:50%!important;right:auto!important;
+ top:clamp(42px,7.2dvh,57px)!important;transform:translateX(-50%);
+ width:max-content!important;height:auto!important;max-width:95%!important;
+ overflow:visible!important;clip-path:none!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;gap:5px!important;
+ padding:0!important;background:transparent!important;
+}
+body[data-layout="arcade"][data-design="fever"] .hud .chip{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .hud #timerBadge:not(.hidden),
+body[data-layout="arcade"][data-design="fever"] .hud #tunnelBadge:not(.hidden){
+ display:flex!important;min-height:24px!important;border:2px solid #fff!important;
+ border-radius:15px!important;padding:2px 7px!important;
+ background:linear-gradient(#fff2bf,#ffd469)!important;color:#6f321b!important;
+ font-size:11px!important;font-weight:1000!important;text-shadow:none!important;
+ box-shadow:0 2px 0 #886a42,0 3px 6px #37425c55!important;
+}
+body[data-layout="arcade"][data-design="fever"] .hud #timerBadge.urgent{background:#ff8d9c!important;color:#fff!important}
+
 </style>
 </head>
 <body data-layout="arcade" data-design="fever">
