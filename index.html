@@ -2256,6 +2256,12 @@ body[data-layout="arcade"][data-design="fever"] .hud #tunnelBadge:not(.hidden){
 }
 body[data-layout="arcade"][data-design="fever"] .hud #timerBadge.urgent{background:#ff8d9c!important;color:#fff!important}
 
+
+/* Remove old named desktop grid areas from the portrait reference layout. */
+body[data-layout="arcade"][data-design="fever"] .hud,
+body[data-layout="arcade"][data-design="fever"] .progress,
+body[data-layout="arcade"][data-design="fever"] .stages{grid-area:auto!important}
+body[data-layout="arcade"][data-design="fever"] .guide{grid-area:auto!important;display:none!important}
 </style>
 </head>
 <body data-layout="arcade" data-design="fever">
