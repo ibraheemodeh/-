@@ -27,10 +27,12 @@ with sync_playwright() as browser_api:
         assert state["layout"]=="arcade" and state["levels"]==80,state
         assert not state["overflow"],(width,state)
         assert state["terminal"]["top"]<state["bays"]["top"],(width,state)
-        assert state["bays"]["top"]<state["board"]["top"],(width,state)
         assert state["board"]["width"]>250,(width,state)
         if width<950:
+            assert state["bays"]["top"]<state["board"]["top"],(width,state)
             assert state["toolbar"]["top"]>state["board"]["top"],(width,state)
+        else:
+            assert state["board"]["left"]!=state["terminal"]["left"],(width,state)
         assert state["buses"]==3,state
         page.screenshot(path=str(OUT/f"arcade_{width}.png"),full_page=True)
         if width in (320,390,1180):
