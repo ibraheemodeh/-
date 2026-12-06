@@ -134,7 +134,7 @@ test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fall
  assert.match(js,/canvas\.addEventListener\("keydown"/);
  assert.match(js,/function syncWebGLMode\(enabled\)/);
  assert.match(js,/function isWebGLWorld\(\)/);
- assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart/);
+ assert.match(js,/if\(active3D\&\&!reduced\)trafficWorld3D\.depart/);
  assert.match(css,/\.board-wrap\.webgl-active \.board/);
  assert.match(css,/\.scene-toolbar/);
 });
