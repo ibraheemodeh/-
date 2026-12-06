@@ -3974,7 +3974,7 @@ const VIEW_KEY="trafficTwistViewModeV1";
 // The reference screen is 3D by default when the device has enough memory;
 // prefer the light SVG depth view on low-end devices and for reduced motion.
 const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||
- (Number(navigator?.deviceMemory)>0&&Number(navigator.deviceMemory)<=3);
+ (typeof navigator!=="undefined"&&Number(navigator.deviceMemory)>0&&Number(navigator.deviceMemory)<=3);
 // On small phones, start with lightweight raised SVG vehicles/roads instead of
 // spinning up the CPU mesh renderer; the visible 3D button enables it on demand.
 // Wide screens and capable devices open the true 3D mesh by default.
