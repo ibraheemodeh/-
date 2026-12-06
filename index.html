@@ -3096,7 +3096,7 @@ function renderStageNav(){
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
  updateScenarioBadges();
- $("levelLabel").textContent=document.body.dataset.design==="fever"?`LEVEL ${stage+1}`:`المستوى ${stage+1}`;
+ $("levelLabel").textContent=document.body?.dataset?.design==="fever"?`LEVEL ${stage+1}`:`المستوى ${stage+1}`;
  $("levelLabel").title=`المرحلة ${stage+1} من ${LEVELS.length}: ${level.name}`;
  $("levelLabel").setAttribute("aria-label",$("levelLabel").title);
  $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard"||stage===4);
@@ -4176,7 +4176,7 @@ $("zoomQuick").onclick=()=>{
 $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */
-const VIEW_KEY="trafficTwistReferenceViewV2";
+const VIEW_KEY="trafficTwistViewModeV1";
 // The reference screen is 3D by default when the device has enough memory;
 // prefer the light SVG depth view on low-end devices and for reduced motion.
 const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||
@@ -4184,7 +4184,8 @@ const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matche
 // On small phones, start with lightweight raised SVG vehicles/roads instead of
 // spinning up the CPU mesh renderer; the visible 3D button enables it on demand.
 // Wide screens and capable devices open the true 3D mesh by default.
-let viewMode="flat";
+let viewMode=lowPower||window.matchMedia?.("(max-width:660px)")?.matches?"flat":"3d";
+if(document.body?.dataset?.design==="fever")viewMode="flat";
 try{const stored=localStorage.getItem(VIEW_KEY);if(stored==="flat"||stored==="3d")viewMode=stored}catch(e){}
 function applyViewMode(mode){
  viewMode=mode==="flat"?"flat":"3d";
