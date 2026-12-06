@@ -349,7 +349,7 @@ test("largest 9x9 challenge starts and renders thirty buses without overlap",()=
  game.start(60);
  assert.equal(game.state().remaining,30);
  assert.equal(document.getElementById("board").children.length,30);
- assert.match(document.getElementById("levelLabel").textContent,/61 \/ 72/);
+ assert.match(document.getElementById("levelLabel").textContent,/61 \/ 80/);
  assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
  assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
  assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
@@ -468,11 +468,11 @@ test("emergency clock counts down, fails at zero and resets on restart",()=>{
 test("legacy levels retain original 16-seat boarding and no emergency clocks",()=>{
  const {game,flush,document}=launch();
  game.start(0);
- assert.deepEqual(game.state().queueSeats,[16,16,16]);
+ assert.deepEqual([...game.state().queueSeats],[16,16,16]);
  assert.equal(game.state().pending,0);
  assert.equal(game.state().time,0);
  assert.equal(document.getElementById("timerBadge").classList.contains("hidden"),true);
  assert.ok(game.moveSuggested());
  flush(1);
- assert.deepEqual(game.state().parkedSeats,[16]);
+ assert.deepEqual([...game.state().parkedSeats],[16]);
 });
