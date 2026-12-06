@@ -21,7 +21,7 @@ with sync_playwright() as browser_api:
             return {layout:document.body.dataset.layout,
               overflow:document.documentElement.scrollWidth>innerWidth,
               terminal:rect('passengerArc'),bays:rect('bays'),
-              board:rect('boardWrap'),toolbar:rect('sortTool'),
+              board:rect('boardWrap'),toolbar:rect('slotTool'),
               buses:remaining.length,levels:LEVELS.length};
         }""")
         assert state["layout"]=="arcade" and state["levels"]==80,state
@@ -36,7 +36,12 @@ with sync_playwright() as browser_api:
         assert state["buses"]==3,state
         page.screenshot(path=str(OUT/f"arcade_{width}.png"),full_page=True)
         if width in (320,390,1180):
-            page.locator("#extrasToggle").click()
+            # The reference-style phone shell keeps menu controls inside settings.
+            if width<661:
+                page.locator("#compactSettings").click()
+                page.locator("#compactMore").click()
+            else:
+                page.locator("#extrasToggle").click()
             page.locator("#layoutToggle").click()
             assert page.evaluate("document.body.dataset.layout")=="classic"
             assert page.evaluate("remaining.length")==3
@@ -52,12 +57,33 @@ with sync_playwright() as browser_api:
             assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
             assert page.locator("#board .bus .roof-direction[data-direction]").count()>20
             page.screenshot(path=str(OUT/"arcade_390_mixed.png"),full_page=True)
-            page.locator("#viewQuick").click()
-            assert page.evaluate("viewMode")=="flat"
+            initial=page.evaluate("viewMode")
+            # Mode switching remains available from mobile Settings, not a hidden toolbar.
+            page.locator("#compactSettings").click()
+            page.locator("#compactMode").click()
+            assert page.evaluate("viewMode")!=initial
+            page.locator("#compactSettings").click()
+            page.locator("#compactMode").click()
+            assert page.evaluate("viewMode")==initial
             assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
             page.screenshot(path=str(OUT/"vehicle_roof_390_2d.png"),full_page=True)
-            page.locator("#viewQuick").click()
-            assert page.evaluate("viewMode")=="3d"
+            # A blocked impact returns to the exact puzzle cell without spending a move.
+            page.evaluate("""() => {const b=remaining.find(b=>!clearExit(b));if(!b)throw Error('Missing blocker');
+              window.__blockedId=b[0];dispatch(b,[...document.querySelectorAll('#board .bus')]
+                .find(el=>el.dataset.busId===b[0]));}""")
+            assert page.evaluate("moves")==0
+            page.wait_for_timeout(1050)
+            assert page.evaluate("moves")==0
+            assert page.evaluate("remaining.some(b=>b[0]===window.__blockedId)")
+            # A clear vehicle takes the street rather than teleporting to parking.
+            page.evaluate("""() => {const b=remaining.find(clearExit);if(!b)throw Error('Missing exit');
+              dispatch(b,[...document.querySelectorAll('#board .bus')]
+                .find(el=>el.dataset.busId===b[0]));}""")
+            assert page.evaluate("moving")
+            assert page.locator(".travel-bus").count()==1
+            page.wait_for_timeout(1950)
+            assert page.evaluate("moves")==1
+            assert not page.evaluate("moving")
         assert not errors,(width,errors)
         print("PASS",width,"arcade composition, no overflow, levels and layout toggle")
         page.close()
