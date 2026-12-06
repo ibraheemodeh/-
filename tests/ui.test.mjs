@@ -189,7 +189,7 @@ test("3D zoom is an accessible optional control adjacent to the camera",()=>{
 
 test("polished 3D buses have real rounded hulls and route feedback",()=>{
  assert.match(js,/beveled\(x,y,z,w,h,d,r,color/);
- assert.match(js,/this\.beveled\(x,y\+up,z,w,h,d,r,color,angle,ox,oz\)/);
+ assert.match(js,/this\.beveled\(x\*len,y\+up,z,w\*len,h,d,r,color,angle,ox,oz\)/);
  assert.match(js,/curve\(0,\.45,0,1\.82,\.59,\.81/);
  assert.match(js,/this\.box\(x,\.045,z/);
  assert.match(js,/function animateBoarding\(group,bus,amount/);
@@ -209,4 +209,11 @@ test("fleet types and tunnel/clock HUD are real gameplay controls rather than de
  assert.match(js,/parked\.push\(\{route:bus\[5\],need:busSeats\(bus\),capacity:busSeats\(bus\)/);
  assert.match(js,/tunnelPending\.length/);
  assert.match(css,/\.seat-badge\.seat-24/);
+});
+
+test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",()=>{
+ assert.match(js,/const lengthScale=!bus\[6\]\?1:seats===6\?\.78/);
+ assert.match(js,/const len=!bus\[6\]\?1:seats===6\?\.78/);
+ assert.match(js,/class="capacity-hull"/);
+ assert.match(js,/function routeTotal\(queue\)/);
 });
