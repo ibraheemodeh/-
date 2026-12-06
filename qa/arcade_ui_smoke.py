@@ -48,7 +48,16 @@ with sync_playwright() as browser_api:
             assert page.evaluate("tunnelPending.length")==2
             assert page.locator("#board .bus").count()>20
             assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+            # Roof directions belong to the vehicle art in both display modes.
+            assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
+            assert page.locator("#board .bus .roof-direction[data-direction]").count()>20
             page.screenshot(path=str(OUT/"arcade_390_mixed.png"),full_page=True)
+            page.locator("#viewQuick").click()
+            assert page.evaluate("viewMode")=="flat"
+            assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
+            page.screenshot(path=str(OUT/"vehicle_roof_390_2d.png"),full_page=True)
+            page.locator("#viewQuick").click()
+            assert page.evaluate("viewMode")=="3d"
         assert not errors,(width,errors)
         print("PASS",width,"arcade composition, no overflow, levels and layout toggle")
         page.close()

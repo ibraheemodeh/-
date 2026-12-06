@@ -1343,6 +1343,14 @@ body[data-theme="night"][data-layout="arcade"] .toolbar .tool{
  body[data-layout="arcade"] .toolbar .tool{transition:none!important}
 }
 
+/* Clear roof signals are painted onto the vehicle and follow its direction. */
+.bus.illustrated .roof-direction{filter:drop-shadow(0 1px 1px #102d4d8b)}
+.bus.illustrated.suggested .roof-direction{filter:drop-shadow(0 0 4px #fffba3)}
+.bus.illustrated.is-blocked .roof-direction{opacity:.96}
+.bus.illustrated:focus-visible .roof-direction{filter:drop-shadow(0 0 3px #fdfd9d)}
+.pick-bus .pick-arrow{display:grid;place-items:center;min-width:25px;min-height:25px;border-radius:8px;background:#174762;color:#fff;font-weight:1000;font-size:20px;line-height:1;text-shadow:0 1px #0008;box-shadow:inset 0 1px #ffffff52}
+body[data-theme="night"] .pick-bus .pick-arrow{background:#b7ebfc;color:#20465c}
+@media(max-width:355px){.pick-bus .pick-arrow{min-width:20px;min-height:22px;font-size:15px}}
 </style>
 </head>
 <body data-layout="arcade">
@@ -1711,16 +1719,27 @@ function renderBusRoof(bus,covered=false){
   <rect x="62" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
   <path d="M 20 11 h 13 M 42 11 h 13 M 64 11 h 13 M 20 44 h 13 M 42 44 h 13 M 64 44 h 13" stroke="#eeffff" stroke-width="1.25" opacity=".7"/>
   <path d="M 92 10 Q 107 8 110 18 L 110 44 Q 107 54 92 51 Z" fill="#255b7d" stroke="#dbf7ff" stroke-width="2"/>
-  <path d="M 94 14 Q 103 11 106 19 V 42 Q 103 48 94 47" fill="#a6e9f7" opacity=".8"/>
+  <path d="M 94 14 Q 103 11 106 19 V 42 Q 103 48 94 47" fill="#b5effc" opacity=".87"/>
+  <path d="M 94 18 Q 101 16 104 20" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.1" fill="none"/>
+  <path d="M 3 21 Q 9 18 14 21 V 44 Q 8 48 3 44 Z" fill="#28445f" stroke="#d8e9fb" stroke-width="1.1"/>
   <rect x="110" y="23" width="4" height="15" rx="2" fill="#203a50"/>
   <rect x="112" y="13" width="5" height="7" rx="2" fill="#fffcba"/>
   <rect x="112" y="42" width="5" height="7" rx="2" fill="#fffcba"/>
-  <rect x="3" y="15" width="5" height="8" rx="2" fill="#e24451"/>
-  <rect x="3" y="39" width="5" height="8" rx="2" fill="#e24451"/>
-  <path d="M 52 26 H 71 V 20 L 86 31 L 71 42 V 36 H 52 Z" fill="#fff" stroke="#29526a" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="2.5" y="13.5" width="7" height="10" rx="2" fill="#72233a" stroke="#ffe4b9" stroke-width="1"/>
+  <rect x="3.5" y="15" width="4.5" height="6.8" rx="1.5" fill="#ff5969"/>
+  <rect x="2.5" y="38.5" width="7" height="10" rx="2" fill="#72233a" stroke="#ffe4b9" stroke-width="1"/>
+  <rect x="3.5" y="40" width="4.5" height="6.8" rx="1.5" fill="#ff5969"/>
+  <rect x="10" y="28" width="4" height="8" rx="2" fill="#ffce67"/>
+  <path d="M 111 21 H 117 V 40 H 111" fill="#274b60"/>
+  <path d="M 113 27 H 118 M 113 34 H 118" stroke="#e2f7fb" stroke-width="1.8"/>
+  <g class="roof-direction" data-direction="${dir}">
+   <rect x="44" y="19" width="54" height="26" rx="9" fill="#14374f" stroke="#effbff" stroke-width="2.5"/>
+   <path d="M 50 27 H 69 V 22 L 89 32 L 69 42 V 37 H 50 Z" fill="${covered?"#ffe56c":"#ffffff"}" stroke="#174059" stroke-width="1.3" stroke-linejoin="round"/>
+   <path d="M 54 30 H 74" stroke="#c5eefa" stroke-width="2" stroke-linecap="round" opacity=".74"/>
+  </g>
   <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
   <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
-  ${covered?'<text x="55" y="43" font-size="35" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':bus[6]?`<rect x="44" y="3" width="27" height="16" rx="6" fill="#faffffe0"/><text x="57" y="15" font-size="12" text-anchor="middle" font-weight="1000" fill="#26475f">${seats}</text>`:""}
+  ${covered?'<text x="31" y="41" font-size="24" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':bus[6]?`<rect x="43" y="2" width="29" height="17" rx="6" fill="#fafffff0" stroke="#375e74" stroke-width="1.2"/><text x="57" y="14.5" font-size="12" text-anchor="middle" font-weight="1000" fill="#26475f">${seats}</text>`:""}
  </g></g></svg>`;
 }
 
@@ -2354,11 +2373,23 @@ class TrafficWebGLWorld {
   this.face(A,B,F,E,hex,.8);this.face(D,H,G,C,hex,.67);
   this.face(B,C,G,F,hex,.9);this.face(A,E,H,D,hex,.7);
  }
+ /* A full shaft and chevron in local +X, rotated for the bus direction.
+    Every face is raised and receives the same winding in GPU and CPU mode. */
  arrow(angle,ox,oz,y,shade="#fff4bb"){
   const co=Math.cos(angle),si=Math.sin(angle);
-  const p=(x,z)=>[ox+x*co-z*si,y,oz+x*si+z*co];
-  const color=this.shade(shade,1.0);
-  for(const pt of [p(-.15,-.16),p(.43,0),p(-.15,.16)]){this.points.push(...pt);this.tones.push(...color)}
+  const point=(x,z,level)=>[ox+x*co-z*si,level,oz+x*si+z*co];
+  const shape=[[-.48,-.12],[.015,-.12],[.015,-.28],[.51,0],[.015,.28],[.015,.12],[-.48,.12]];
+  const layer=(scale,height,color)=>{
+   const tone=this.shade(color,1);
+   for(let i=0;i<shape.length;i++){
+    const a=shape[i],b=shape[(i+1)%shape.length];
+    for(const p of [point(.01,0,height),point(a[0]*scale,a[1]*scale,height),point(b[0]*scale,b[1]*scale,height)]){
+     this.points.push(...p);this.tones.push(...tone);
+    }
+   }
+  };
+  layer(1.12,y-.009,"#183d57"); // outline
+  layer(1,y,shade);            // visible direction
  }
  coordinates(bus,progress=0,vip=false){
   const [,r,c,axis,dir]=bus,n=this.size;
@@ -2403,8 +2434,12 @@ class TrafficWebGLWorld {
   cube(-.12,.867,0,.85,.014,.36,covered?"#64708c":"#e6f8fb");
   curve(.67,.72,0,.34,.09,.58,.065,"#acdcec");
   cube(.80,.73,0,.10,.028,.48,"#276780");
-  cube(.91,.47,0,.038,.27,.54,"#31526a");
-  cube(-.94,.45,0,.035,.28,.57,"#4e6072");
+  // Local +X is the actual front, even for rotated/up/down vehicles.
+  cube(.91,.47,0,.038,.27,.54,"#26445b"); // windshield face
+  cube(.947,.35,0,.025,.075,.35,"#d5e7f1"); // grille
+  cube(-.94,.45,0,.035,.28,.57,"#40556b"); // rear bulkhead
+  cube(-.953,.38,0,.025,.105,.46,"#253b50"); // rear bumper
+  cube(-.953,.56,0,.024,.14,.45,"#7394ab"); // rear glass
   for(const side of [-1,1]){
    cube(-.50,.79,side*.276,.20,.025,.17,"#184f70");
    cube(-.24,.79,side*.276,.21,.025,.17,"#247999");
@@ -2413,22 +2448,24 @@ class TrafficWebGLWorld {
    cube(-.13,.49,side*.41,1.20,.20,.025,"#2b6181");
    cube(-.16,.51,side*.43,1.07,.12,.012,"#b5eaf6");
    cube(.36,.48,side*.45,.028,.25,.017,"#294759");
-   cube(.90,.45,side*.21,.09,.12,.12,"#fff6a1");
-   cube(-.90,.45,side*.21,.08,.11,.11,"#e8505b");
+   cube(.965,.46,side*.21,.035,.145,.15,"#fff4ba"); // front headlamps
+   cube(-.966,.45,side*.22,.036,.17,.14,"#f4415a"); // rear brake lamps
+   cube(-.975,.30,side*.22,.024,.055,.14,"#ffc55d"); // rear turn signals
    cube(-.14,.31,side*.411,1.22,.033,.029,"#fff5d4");
   }
-  const arrowPaint=covered?"#ffe56d":this.blocked.has(bus[0])?"#ffddba":"#ffffff";
-  if(this.software){
-   cube(-.12,.91,0,.56,.016,.13,arrowPaint);
-   cube(.21,.911,-.095,.20,.017,.13,arrowPaint);
-   cube(.21,.911,.095,.20,.017,.13,arrowPaint);
-  }else this.arrow(angle,ox,oz,.887+up,arrowPaint);
-  if(covered){cube(-.07,.891,0,.32,.02,.23,"#ffc95a");cube(.13,.909,-.05,.10,.03,.10,"#ffc95a")}
-  if(this.blocked.has(bus[0]))cube(-.76,.86,-.06,.09,.02,.08,"#ff886e");
+  const arrowPaint=covered?"#ffe36a":this.blocked.has(bus[0])?"#ffe9a0":"#ffffff";
+  // Raised dark direction plaque; matching geometry in GPU and CPU fallback.
+  cube(.02,.911,0,1.24,.055,.67,covered?"#293a55":"#133b55");
+  this.arrow(angle,ox,oz,.950+up,arrowPaint);
+  if(covered)cube(-.70,.882,0,.22,.020,.25,"#ffcc62");
+  if(this.blocked.has(bus[0]))cube(-.72,.891,-.19,.12,.04,.09,"#ff9175");
   if(this.blockFlash&&this.blockFlash.until>this.paintTime&&(this.blockFlash.id===bus[0]||this.blockFlash.obstacle===bus[0])){
-   cube(-.4,.929,0,.72,.038,.57,this.blockFlash.id===bus[0]?"#f4565b":"#ffe36c");
+   cube(-.52,.962,0,.25,.033,.50,this.blockFlash.id===bus[0]?"#ff626a":"#ffe36c");
   }
-  if(this.hover===bus[0])cube(0,.91,0,1.28,.018,.47,"#fff0a7");
+  if(this.hover===bus[0]){
+   cube(-.64,.960,0,.18,.026,.57,"#a6fff1");
+   cube(.61,.960,0,.12,.026,.57,"#a6fff1");
+  }
  }
  mesh(now){
   this.points=[];this.tones=[];this.paintTime=now;
