@@ -1465,12 +1465,14 @@ function beginEmergencyClock(){
 document.addEventListener?.("visibilitychange",()=>{lastClockTick=Date.now()});
 
 function releaseTunnelWave(){
- if(!tunnelPending.length)return;
+ if(!tunnelPending.length)return 0;
+ const emerging=tunnelPending.map(b=>b[0]);
  const ids=new Set(remaining.map(b=>b[0]));
  for(const b of tunnelPending)if(!ids.has(b[0]))remaining.push(b.slice());
  const count=tunnelPending.length;tunnelPending=[];
- say("🚇 النفق أخرج "+count+" حافلات إضافية إلى ساحة المرور.");
+ if(isWebGLWorld()&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)trafficWorld3D.spawnTunnel(emerging);
  playSound("move");
+ return count;
 }
 
 function start(index){
@@ -1542,10 +1544,10 @@ function dispatch(bus,button){
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
   parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot:vip?-1:firstOpenBay()});
-  releaseTunnelWave();
+  const arrivedFromTunnel=releaseTunnelWave();
   if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
   moves++;moving=false;playSound("park");
-  say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+  say(arrivedFromTunnel?`🚇 وصلت الحافلة وخرج ${arrivedFromTunnel} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
   render();scheduleBoarding();checkState();
  },travelDuration);
 }
@@ -2061,7 +2063,8 @@ class TrafficWebGLWorld {
    const p=active?Math.min(1,(now-this.moving.start)/this.moving.duration):0;
    if(p>.94)continue;
    const [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
-   this.vehicle(bus,x,y,z);
+   const spawn=this.tunnelSpawn?.ids.has(bus[0])?Math.min(1,Math.max(0,(now-this.tunnelSpawn.start)/this.tunnelSpawn.duration)):1;
+   this.vehicle(bus,x,y-(1-spawn)*.66,z);
   }
  }
  projection(x,y,z){
@@ -2095,13 +2098,14 @@ class TrafficWebGLWorld {
   this.schedule();
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
+ spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
  pulseBlock(id,obstacle=null){this.blockFlash={id,obstacle,until:performance.now()+650};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
-  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until))this.schedule()});
+  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
  }
  drawSoftware(){
   const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;
@@ -2148,7 +2152,7 @@ class TrafficWebGLWorld {
   if(!this.active)return;
   const g=this.gl,c=this.canvas,r=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(c.clientWidth*r)),h=Math.max(1,Math.floor(c.clientHeight*r));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  if(this.software&&(this.moving||this.blockFlash)&&this.lastSoftwareTime&&now-this.lastSoftwareTime<34)return;
+  if(this.software&&(this.moving||this.blockFlash||this.tunnelSpawn)&&this.lastSoftwareTime&&now-this.lastSoftwareTime<34)return;
   this.lastSoftwareTime=now;
   this.camera();this.mesh(now);
   if(this.software){this.drawSoftware();return}
