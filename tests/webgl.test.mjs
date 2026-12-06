@@ -91,3 +91,14 @@ test("camera zoom changes real projection without changing bus geometry or rules
  scene.camera();
  assert.deepEqual(Array.from(scene.mvp),initial);
 });
+
+test("real GPU bus hull has extra roof geometry without breaking picking",()=>{
+ const {scene}=world();
+ scene.setState([sample],5,{coral:"#fb5d65"},[]);
+ scene.draw(1000);
+ assert.equal(typeof scene.beveled,"function");
+ const vertices=scene.points.length/3;
+ assert.ok(vertices>200,"bus geometry should contain 3D rounded surfaces");
+ const [x,,z]=scene.coordinates(sample),[clientX,clientY]=scene.projection(x,.81,z);
+ assert.equal(scene.pick({clientX,clientY)?.[0],"a");
+});
