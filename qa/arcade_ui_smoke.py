@@ -43,7 +43,8 @@ with sync_playwright() as browser_api:
             assert page.evaluate("manualPause")
             page.locator("#modalSecondary").click()
             assert not page.evaluate("manualPause")
-            page.locator("#compactMore").click()
+            if width<661:
+                page.locator("#compactMore").click()
             page.locator("#layoutToggle").click()
             assert page.evaluate("document.body.dataset.layout")=="classic"
             assert page.evaluate("remaining.length")==3
