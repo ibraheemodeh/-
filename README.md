@@ -1,5 +1,14 @@
 # Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 80 مرحلة)
 
+## Arcade visual redesign — original UI inspired by Bus Traffic Fever! (Dec 2026)
+
+- Default **Arcade** skin focuses on the curved animated passenger terminal, a connected VIP + four free / three unlockable bay row, the large 3D bus board, and circular boosters below. This is independently styled CSS/HTML, not copied artwork or source code from GOODROID.
+- Mobile 320–600 px gets game-first vertical order and compact controls; wide desktops 950 px+ use a two-column board/station layout. 3D/2D quick buttons, keyboard support, night mode, touch picking and all 80 stages remain in place.
+- Use **☰ المزيد → 🕹️ الشكل الكلاسيكي** to restore the prior layout; select **🎮 شكل الأركيد** to switch back. The preference is kept in `trafficTwistArcadeLayoutV1` and does not reset progress.
+- Run `node --test tests/*.test.mjs` to validate logic and UI code. Optional visual browser QA: `python qa/arcade_ui_smoke.py` after installing Playwright/Chromium. It captures screenshots at 320, 390, 430, 768 and 1180 pixels, checks no horizontal overflow and confirms the old/new layout toggle.
+- A passing browser QA is **not** a substitute for checking GPU performance and touch UX on actual iOS/Android devices.
+
+
 ## Offline installable web app (PWA) — release candidate
 
 - New `manifest.webmanifest`, `sw.js` and two **original** 192/512 PNG icons enable installation on supported browsers, and an offline game shell after the first successful visit on HTTPS. No external assets, libraries or payments are needed.

@@ -1,0 +1,32 @@
+name: Traffic Twist arcade browser checks
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'qa/arcade_ui_smoke.py'
+      - '.github/workflows/traffic-twist-arcade-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Validate arcade composition and capture screenshots
+        run: python qa/arcade_ui_smoke.py
+      - name: Upload layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traffic-Twist-Arcade-Screens
+          path: qa/arcade_screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14

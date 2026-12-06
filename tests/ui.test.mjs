@@ -217,3 +217,17 @@ test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",
  assert.match(js,/class="capacity-hull"/);
  assert.match(js,/function routeTotal\(queue\)/);
 });
+
+test("2026 arcade skin uses a full screen reference-style composition without replacing game logic",()=>{
+ assert.match(html,/<body data-layout="arcade">/);
+ assert.match(html,/id="layoutToggle"[^>]*aria-pressed="true"/);
+ assert.match(js,/function applyVisualLayout\(mode\)/);
+ assert.match(js,/trafficTwistArcadeLayoutV1/);
+ assert.match(css,/body\[data-layout="arcade"\] \.terminal-scene/);
+ assert.match(css,/body\[data-layout="arcade"\] \.bay-strip/);
+ assert.match(css,/body\[data-layout="arcade"\] \.board-wrap/);
+ assert.match(css,/body\[data-layout="arcade"\] \.toolbar \.tool/);
+ assert.match(css,/@media\(max-width:600px\)/);
+ assert.match(css,/@media\(min-width:950px\)/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+});
