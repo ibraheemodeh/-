@@ -349,7 +349,7 @@ test("largest 9x9 challenge starts and renders thirty buses without overlap",()=
  game.start(60);
  assert.equal(game.state().remaining,30);
  assert.equal(document.getElementById("board").children.length,30);
- assert.match(document.getElementById("levelLabel").textContent,/61 \/ 80/);
+ assert.match(document.getElementById("levelLabel").textContent,/المستوى 61/);
  assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
  assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
  assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
