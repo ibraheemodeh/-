@@ -1921,6 +1921,7 @@ function releaseTunnelWave(){
 
 function start(index){
  clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;moving=false;
+ if(trafficWorld3D){trafficWorld3D.moving=null;trafficWorld3D.blockBump=null;trafficWorld3D.schedule()}
  stage=index;
  const scenario=LEVELS[index],held=new Set(scenario.tunnel?.ids||[]);
  remaining=scenario.buses.filter(b=>!held.has(b[0])).map(b=>b.slice());
@@ -2570,9 +2571,17 @@ class TrafficWebGLWorld {
   }
   for(const bus of this.buses){
    const active=this.moving&&this.moving.id===bus[0];
+   if(active&&this.moving.ghost)continue;
    const p=active?Math.min(1,(now-this.moving.start)/this.moving.duration):0;
    if(p>.94)continue;
-   const [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   let [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   const hit=this.blockBump?.id===bus[0]?(now-this.blockBump.start)/this.blockBump.duration:2;
+   if(hit>=0&&hit<=1){
+    const delta=Math.sin(Math.PI*hit)*.22;
+    const dir=bus[4];
+    x+=dir==="right"?delta:dir==="left"?-delta:0;
+    z+=dir==="down"?delta:dir==="up"?-delta:0;
+   }
    const spawn=this.tunnelSpawn?.ids.has(bus[0])?Math.min(1,Math.max(0,(now-this.tunnelSpawn.start)/this.tunnelSpawn.duration)):1;
    this.vehicle(bus,x,y-(1-spawn)*.66,z);
   }
@@ -2609,13 +2618,13 @@ class TrafficWebGLWorld {
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
- pulseBlock(id,obstacle=null){this.blockFlash={id,obstacle,until:performance.now()+650};this.schedule()}
+ pulseBlock(id,obstacle=null){const now=performance.now();this.blockFlash={id,obstacle,until:now+500};this.blockBump={id,start:now,duration:500};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
-  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
+  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.blockBump&&now<this.blockBump.start+this.blockBump.duration)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
  }
  drawSoftware(){
   const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;
