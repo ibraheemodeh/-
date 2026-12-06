@@ -100,5 +100,5 @@ test("real GPU bus hull has extra roof geometry without breaking picking",()=>{
  const vertices=scene.points.length/3;
  assert.ok(vertices>200,"bus geometry should contain 3D rounded surfaces");
  const [x,,z]=scene.coordinates(sample),[clientX,clientY]=scene.projection(x,.81,z);
- assert.equal(scene.pick({clientX,clientY)?.[0],"a");
+ assert.equal(scene.pick({clientX,clientY})?.[0],"a");
 });
