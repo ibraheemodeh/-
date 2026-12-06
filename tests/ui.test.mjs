@@ -169,7 +169,7 @@ test("mobile arcade layout keeps crowd, bays and 3D board in a compact flow",()=
  assert.match(css,/Mobile arcade overhaul/);
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(css,/\.queue-panel \.queue,\.queue-panel \.queue-note\{display:none\}/);
- assert.match(js,/renderBusRoof\(\["park",0,0,"h","right",b\.route\]\)/);
+ assert.match(js,/renderBusRoof\(\["park",0,0,"h","right",b\.route,b\.capacity\|\|CAPACITY\]\)/);
 });
 
 test("mystery-bus feature masks obstructed buses across CSS, SVG and 3D",()=>{
@@ -197,4 +197,16 @@ test("polished 3D buses have real rounded hulls and route feedback",()=>{
  assert.match(js,/pulseBlock\(id,obstacle=null\)/);
  assert.match(css,/\.queue-peek-group\.is-next/);
  assert.match(html,/id="queuePeek"/);
+});
+
+test("fleet types and tunnel/clock HUD are real gameplay controls rather than decoration",()=>{
+ for(const id of ["tunnelBadge","timerBadge"])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(js,/function mixedFleetChallenge\(index\)/);
+ assert.match(js,/function busSeats\(bus\)/);
+ assert.match(js,/function releaseTunnelWave\(\)/);
+ assert.match(js,/function tickEmergencyClock\(now=Date\.now\(\)\)/);
+ assert.match(js,/timeLeftMs=Math\.max\(0,timeLeftMs-elapsed\)/);
+ assert.match(js,/parked\.push\(\{route:bus\[5\],need:busSeats\(bus\),capacity:busSeats\(bus\)/);
+ assert.match(js,/tunnelPending\.length/);
+ assert.match(css,/\.seat-badge\.seat-24/);
 });
