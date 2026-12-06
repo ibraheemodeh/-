@@ -1812,7 +1812,7 @@ class TrafficWebGLWorld {
  }
  multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];out[c*4+r]=v}return out}
  camera(){
-  const n=this.size,eye=(this.angle?[n*-.43,n*1.10,n*1.37]:[n*.31,n*1.25,n*1.31]).map(v=>v/this.zoom),up=[0,1,0];
+  const n=this.size,eye=(this.angle?[n*-.28,n*1.52,n*1.20]:[n*.16,n*1.68,n*.93]).map(v=>v/this.zoom),up=[0,1,0];
   const normalize=v=>{const len=Math.hypot(...v)||1;return v.map(x=>x/len)};
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -1872,7 +1872,7 @@ class TrafficWebGLWorld {
   const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
   const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7";
   const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
-  const curve=(x,y,z,w,h,d,r,color)=>this.beveled(x,y+up,z,w,h,d,r,color,angle,ox,oz);
+  const curve=(x,y,z,w,h,d,r,color)=>this.software?this.box(x,y+up,z,w,h,d,color,angle,ox,oz):this.beveled(x,y+up,z,w,h,d,r,color,angle,ox,oz);
   cube(.05,.005,.07,1.94,.014,1.01,"#365166");
   curve(0,.30,0,1.90,.48,.96,.17,"#263a4e");
   for(const axle of [-.62,.61])for(const side of [-.45,.45]){
@@ -1900,7 +1900,12 @@ class TrafficWebGLWorld {
    cube(-.90,.45,side*.21,.08,.11,.11,"#e8505b");
    cube(-.14,.31,side*.411,1.22,.033,.029,"#fff5d4");
   }
-  this.arrow(angle,ox,oz,.887+up,covered?"#ffe56d":this.blocked.has(bus[0])?"#ffddba":"#ffffff");
+  const arrowPaint=covered?"#ffe56d":this.blocked.has(bus[0])?"#ffddba":"#ffffff";
+  if(this.software){
+   cube(-.12,.91,0,.56,.016,.13,arrowPaint);
+   cube(.21,.911,-.095,.20,.017,.13,arrowPaint);
+   cube(.21,.911,.095,.20,.017,.13,arrowPaint);
+  }else this.arrow(angle,ox,oz,.887+up,arrowPaint);
   if(covered){cube(-.07,.891,0,.32,.02,.23,"#ffc95a");cube(.13,.909,-.05,.10,.03,.10,"#ffc95a")}
   if(this.blocked.has(bus[0]))cube(-.76,.86,-.06,.09,.02,.08,"#ff886e");
   if(this.blockFlash&&this.blockFlash.until>this.paintTime&&(this.blockFlash.id===bus[0]||this.blockFlash.obstacle===bus[0])){
