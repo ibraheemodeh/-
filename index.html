@@ -1826,7 +1826,7 @@ body[data-layout="arcade"]{background:linear-gradient(180deg,#5cbcff 0%,#d3efff 
  body[data-layout="arcade"] .street-ring .flower-nw{top:0;left:0}body[data-layout="arcade"] .street-ring .flower-ne{top:0;right:0}body[data-layout="arcade"] .street-ring .flower-se{bottom:0;right:0}body[data-layout="arcade"] .street-ring .flower-sw{bottom:0;left:0}
 }
 @media(max-width:355px){body[data-layout="arcade"] .top-actions .level{min-width:97px;font-size:13px!important;left:38%}body[data-layout="arcade"] .coin-dock{right:40px;height:29px}body[data-layout="arcade"] #compactSettings{width:33px;height:33px}body[data-layout="arcade"] .toolbar .tool{width:54px;height:54px}}
-@media(min-width:661px){body[data-layout="arcade"] .coin-dock{position:absolute;top:12px;right:70px;display:flex;align-items:center;gap:4px;background:linear-gradient(#fff,#d8e8ff);border:2px solid #fff;border-radius:99px;box-shadow:0 3px #679bd0;padding:4px 7px}body[data-layout="arcade"] #coinPlus{border:0;border-radius:50%;background:linear-gradient(#5ae95c,#1aad36);color:white;font-size:21px;font-weight:1000;min-width:29px}body[data-layout="arcade"] .hud #coinCount{display:none}body[data-layout="arcade"] .board-wrap.street-ready .street-ring .flower-bed{display:none}}
+@media(min-width:661px){body[data-layout="arcade"] .coin-dock{position:absolute;top:12px;left:50%;right:auto;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:4px;background:linear-gradient(#fff,#d8e8ff);border:2px solid #fff;border-radius:99px;box-shadow:0 3px #679bd0;padding:4px 7px}body[data-layout="arcade"] #coinPlus{border:0;border-radius:50%;background:linear-gradient(#5ae95c,#1aad36);color:white;font-size:21px;font-weight:1000;min-width:29px}body[data-layout="arcade"] .hud #coinCount{display:none}body[data-layout="arcade"] .board-wrap.street-ready .street-ring .flower-bed{display:none}}
 
 
 /* Approved original-art terminal backdrop; the crowd on the walkway is STILL
@@ -2179,12 +2179,12 @@ function hideModal(){$("overlay").classList.add("hidden")}
 function renderPassengerArc(){
  // Draw an illustrative crowd without hundreds of DOM/SVG people on low-end phones;
  // the exact queue is still retained for boarding, calculations and the HUD.
- const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body.dataset.layout==="arcade"?23:72);
+ const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body?.dataset?.layout==="arcade"?23:72);
  const road="M 48 -12 C 30 245 570 245 552 -12";
  const crowd=visible.map((route,i)=>{
   const lane=i%4,column=Math.floor(i/4),columns=Math.ceil(visible.length/4);
   const t=(column+.5)/columns*Math.PI,radX=267-lane*18,radY=161-lane*14;
-  const arcade=document.body.dataset.layout==="arcade";
+  const arcade=document.body?.dataset?.layout==="arcade";
   const x=arcade?75+450*(i+.5)/Math.max(1,Math.min(23,visible.length)):300-radX*Math.cos(t);
   const y=arcade?161+(i%2)*3:7+radY*Math.sin(t);
   const color=ROUTES[route].color;
@@ -2237,10 +2237,10 @@ function renderPassengerArc(){
    '<rect x="252" y="70" width="36" height="27" rx="4" fill="#235b8d" stroke="#d3fbff" stroke-width="3"/><rect x="312" y="70" width="36" height="27" rx="4" fill="#d46ac4" stroke="#f8f4ff" stroke-width="3"/>'+ 
    '<path d="M 261 85 h 17 M 270 77 v 16 M 320 85 h 19" stroke="#e8f9ff" stroke-width="4" stroke-linecap="round"/>'+
    '</g>'+
-  (document.body.dataset.layout==="arcade"?'<rect x="0" y="130" width="600" height="85" fill="#c3d2e5"/><path d="M 0 144 H 600 M 0 194 H 600" stroke="#ffffff" stroke-width="4"/><path d="M 0 208 H 600" stroke="#6383aa" stroke-width="3"/><path d="M 0 176 H 600" stroke="#a8bfd8" stroke-dasharray="20 8" stroke-width="1.7"/>':'<path class="road-verge" d="'+road+'"/><path class="road-main" d="'+road+'"/><path class="road-inner" d="'+road+'"/>')+
-  (document.body.dataset.layout==="arcade"?'':'<path class="arc-lane road-markings" d="'+road+'"/>')+
-  (document.body.dataset.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 79 -12 C 69 202 531 202 521 -12"/>')+
-  (document.body.dataset.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 15 -12 C 8 274 592 274 585 -12"/>')+
+  (document.body?.dataset?.layout==="arcade"?'<rect x="0" y="130" width="600" height="85" fill="#c3d2e5"/><path d="M 0 144 H 600 M 0 194 H 600" stroke="#ffffff" stroke-width="4"/><path d="M 0 208 H 600" stroke="#6383aa" stroke-width="3"/><path d="M 0 176 H 600" stroke="#a8bfd8" stroke-dasharray="20 8" stroke-width="1.7"/>':'<path class="road-verge" d="'+road+'"/><path class="road-main" d="'+road+'"/><path class="road-inner" d="'+road+'"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path class="arc-lane road-markings" d="'+road+'"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 79 -12 C 69 202 531 202 521 -12"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 15 -12 C 8 274 592 274 585 -12"/>')+
   '<ellipse cx="178" cy="110" rx="28" ry="12" fill="#6eb56f" opacity=".8"/>'+
   '<ellipse cx="423" cy="110" rx="29" ry="12" fill="#6eb56f" opacity=".8"/>'+
   '<circle cx="178" cy="99" r="11" fill="#72be75"/>'+
