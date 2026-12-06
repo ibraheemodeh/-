@@ -934,12 +934,24 @@ body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#4
 }
 @media(prefers-reduced-motion:reduce){.group.now .route-glyph{animation:none!important}}
 
+
+/* Variable fleets and a real timed rescue mode. */
+.timer-badge{background:linear-gradient(#e7faff,#b7f1ee)!important;color:#236475!important;font-weight:1000;min-width:78px;font-variant-numeric:tabular-nums}
+.timer-badge.urgent{background:linear-gradient(#ffe3b5,#ff9b8f)!important;color:#932e33!important;animation:emergencyPulse .75s ease-in-out infinite alternate}
+.tunnel-badge{background:linear-gradient(#ebd9ff,#c6c8f8)!important;color:#4b4380!important;font-weight:900}
+@keyframes emergencyPulse{to{transform:scale(1.045);box-shadow:0 0 0 2px #ffae93}}
+.bus .seat-badge{position:absolute;top:2px;right:2px;z-index:6;display:grid;place-items:center;padding:1px 3px;border-radius:8px;border:1px solid #ffffffc9;background:#f8fbffed;color:#173b5c;font:1000 clamp(9px,1.8vw,14px)/1.2 system-ui;box-shadow:0 2px 1px #20445b66;pointer-events:none}
+.bus .seat-badge.seat-6{background:#ccfaef}.bus .seat-badge.seat-24{background:#fff2b9}
+.board-wrap.webgl-active .bus .seat-badge{display:none}
+@media(max-width:520px){.timer-badge,.tunnel-badge{font-size:10px}.bus .seat-badge{font-size:9px;padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.timer-badge.urgent{animation:none}}
+
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div></header>
-  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
+  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
   <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
@@ -1130,7 +1142,7 @@ function queueGroup(entry){return typeof entry==="string"?{route:entry,count:CAP
 function routeTotal(queue){return queue.reduce((total,entry)=>total+queueGroup(entry).count,0)}
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
 const RUN_KEY = "trafficTwistRunV1";
-let tunnelPending=[],timeLeftMs=0,stageClock=null,lastClockTick=0;
+let tunnelPending=[],timeLeftMs=0,stageClock=null,lastClockTick=0,lastClockSave=0;
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 let bestStars = {}, assistSpent = 0, hintsTaken = 0, history = [];
@@ -1175,7 +1187,7 @@ function resumeRun(){
  assistSpent=Number.isInteger(d.assistSpent)&&d.assistSpent>=0?d.assistSpent:0;
  hintsTaken=Number.isInteger(d.hintsTaken)&&d.hintsTaken>=0?d.hintsTaken:0;
  history=[];
-  saveMeta();render();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
+  saveMeta();render();beginEmergencyClock();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
  }catch(e){return false}
 }
 function cells(bus){const [,r,c,axis]=bus;return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]]}
@@ -1350,6 +1362,7 @@ function renderStageNav(){
 
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
+ updateScenarioBadges();
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
  $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
@@ -1388,7 +1401,7 @@ function render(){
   const covered=!!(level.mystery?.includes(b[0])&&!clearExit(b));
   button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked")+(covered?" mystery":"");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
-  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
+  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} بسعة ${busSeats(b)} راكب تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":`حافلة ${info.name} · ${busSeats(b)} راكب — ${clearExit(b)?"مخرج مفتوح":"الطريق محجوب"}`;
   button.innerHTML=renderBusRoof(b,covered)+(level.fleet?`<span class="seat-badge seat-${busSeats(b)}">${busSeats(b)}</span>`:"")+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
@@ -1411,6 +1424,46 @@ function render(){
 
 /* Real reserved vehicles are hidden until the first successful bus departure.
    Their puzzle solution and required passengers are included from the start. */
+
+function stopEmergencyClock(){
+ if(stageClock!==null&&typeof clearInterval==="function")clearInterval(stageClock);
+ stageClock=null;
+}
+function updateScenarioBadges(){
+ const level=LEVELS[stage];
+ const timer=$("timerBadge"),tunnel=$("tunnelBadge");
+ timer.classList.toggle("hidden",!level.timeLimit);
+ tunnel.classList.toggle("hidden",!level.tunnel);
+ if(level.tunnel)tunnel.textContent=tunnelPending.length?"🚇 النفق: "+tunnelPending.length+" باص":"🚇 النفق مفتوح";
+ if(level.timeLimit){
+  const sec=Math.ceil(timeLeftMs/1000),min=Math.floor(sec/60);
+  timer.textContent="⏱ "+min+":"+String(sec%60).padStart(2,"0");
+  timer.classList.toggle("urgent",sec<=30);
+  timer.setAttribute("aria-label","الوقت المتبقي "+sec+" ثانية");
+ }
+}
+function tickEmergencyClock(now=Date.now()){
+ if(!LEVELS[stage].timeLimit||phase!=="play"){lastClockTick=now;return}
+ if(document.hidden){lastClockTick=now;return}
+ const elapsed=Math.max(0,Math.min(60000,now-lastClockTick));
+ timeLeftMs=Math.max(0,timeLeftMs-elapsed);
+ lastClockTick=now;updateScenarioBadges();
+ if(timeLeftMs<=0){
+  stopEmergencyClock();phase="lost";saveRun();render();playSound("lost");
+  showModal("⏱ انتهى الوقت","وصلت ساعة الطوارئ إلى الصفر. لم يكتمل إخلاء الركاب.","إعادة مرحلة الطوارئ",()=>start(stage));
+  return;
+ }
+ if(now-lastClockSave>=1000){lastClockSave=now;saveRun()}
+}
+function beginEmergencyClock(){
+ stopEmergencyClock();lastClockTick=Date.now();lastClockSave=lastClockTick;
+ if(LEVELS[stage].timeLimit&&typeof setInterval==="function"){
+  stageClock=setInterval(()=>tickEmergencyClock(Date.now()),250);
+ }
+ updateScenarioBadges();
+}
+document.addEventListener?.("visibilitychange",()=>{lastClockTick=Date.now()});
+
 function releaseTunnelWave(){
  if(!tunnelPending.length)return;
  const ids=new Set(remaining.map(b=>b[0]));
@@ -1421,7 +1474,7 @@ function releaseTunnelWave(){
 }
 
 function start(index){
- clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);travelGhost?.remove();travelGhost=null;moving=false;
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;moving=false;
  stage=index;
  const scenario=LEVELS[index],held=new Set(scenario.tunnel?.ids||[]);
  remaining=scenario.buses.filter(b=>!held.has(b[0])).map(b=>b.slice());
@@ -1431,7 +1484,7 @@ function start(index){
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
  history=[];assistSpent=0;hintsTaken=0;
  hideModal();closeBusPicker();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
- render();scheduleBoarding();
+ render();beginEmergencyClock();scheduleBoarding();
 }
 function dispatch(bus,button){
  if(phase!=="play"||moving)return;
@@ -1549,7 +1602,7 @@ function checkState(){
  if(phase!=="play")return;
  clearTimeout(jamTimer);
  if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length){
-  phase="won";unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
+  phase="won";stopEmergencyClock();unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
   const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
   bestStars[stage]=Math.max(bestStars[stage]||0,stars);
   const firstWin=!rewarded.includes(stage);
@@ -1575,7 +1628,7 @@ function checkState(){
    if(phase!=="play"||moving)return;
    const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
    if(canBoard)return;
-   phase="lost";render();playSound("lost");
+   phase="lost";stopEmergencyClock();render();playSound("lost");
    showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
  }
