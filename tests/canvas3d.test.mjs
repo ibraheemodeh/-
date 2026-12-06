@@ -92,3 +92,17 @@ test("CPU renderer draws octagonal bus surfaces and block-hit flash",()=>{
  scene.draw(1050);
  assert.ok(scene.points.every(Number.isFinite));
 });
+
+test("CPU 3D portal geometry and tunnel emergence use live world state",()=>{
+ const {scene}=cpuWorld();
+ scene.setState([bus],9,{coral:"#fb5d65"},[],[],true);
+ scene.draw(1000);
+ const withPortal=scene.points.length;
+ scene.setState([bus],9,{coral:"#fb5d65"},[],[],false);
+ scene.draw(1100);
+ assert.ok(withPortal>scene.points.length,"Tunnel portal must contribute physical polygons");
+ scene.spawnTunnel(["a"]);
+ assert.ok(scene.tunnelSpawn.ids.has("a"));
+ scene.draw(1150);
+ assert.ok(scene.points.every(Number.isFinite));
+});
