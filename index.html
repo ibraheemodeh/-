@@ -1855,39 +1855,72 @@ class TrafficWebGLWorld {
   }
   return [x,y,z];
  }
+ beveled(x,y,z,w,h,d,r,color,angle=0,ox=0,oz=0){
+  const co=Math.cos(angle),si=Math.sin(angle),rx=w/2,rz=d/2,b=Math.min(r,rx*.6,rz*.6);
+  const outline=[[-rx+b,-rz],[rx-b,-rz],[rx,-rz+b],[rx,rz-b],[rx-b,rz],[-rx+b,rz],[-rx,rz-b],[-rx,-rz+b]];
+  const world=(xx,yy,zz)=>[ox+(x+xx)*co-(z+zz)*si,y+yy,oz+(x+xx)*si+(z+zz)*co];
+  const top=outline.map(([px,pz])=>world(px,h/2,pz)),bottom=outline.map(([px,pz])=>world(px,-h/2,pz));
+  const center=world(0,h/2,0),normal=this.shade(color,1.12);
+  for(let i=0;i<8;i++){
+   const next=(i+1)%8;
+   for(const v of [center,top[i],top[next]]){this.points.push(...v);this.tones.push(...normal)}
+   this.face(bottom[i],bottom[next],top[next],top[i],color,[.77,.81,.88,.69,.72,.82,.75,.66][i]);
+  }
+ }
  vehicle(bus,ox,up,oz){
   const angle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2}[bus[4]];
   const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
   const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7";
   const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
-  cube(0,.023,0,1.88,.035,.96,"#293b50");
-  for(const axle of [-.55,.55])for(const side of [-.43,.43])cube(axle,.19,side,.28,.25,.18,"#1d2d3e");
-  cube(0,.38,0,1.78,.62,.78,paint);
-  cube(-.13,.73,0,1.29,.13,.66,paint);
-  cube(.66,.71,0,.32,.1,.57,"#bbf1fc");
-  cube(.70,.77,0,.2,.025,.47,"#256785");
-  for(const side of [-1,1]){
-   cube(-.49,.80,side*.25,.25,.022,.18,"#24617b");
-   cube(-.15,.80,side*.25,.24,.022,.18,"#2c7898");
-   cube(.18,.80,side*.25,.22,.022,.18,"#2c7898");
-   cube(-.05,.45,side*.395,1.12,.21,.028,"#24516f");
-   cube(.86,.45,side*.23,.09,.11,.13,"#ffef97");
-   cube(-.86,.45,side*.23,.09,.11,.12,"#ed5a5d");
+  const curve=(x,y,z,w,h,d,r,color)=>this.beveled(x,y+up,z,w,h,d,r,color,angle,ox,oz);
+  cube(.05,.005,.07,1.94,.014,1.01,"#365166");
+  curve(0,.30,0,1.90,.48,.96,.17,"#263a4e");
+  for(const axle of [-.62,.61])for(const side of [-.45,.45]){
+   cube(axle,.19,side,.32,.26,.18,"#1b2938");
+   cube(axle,.18,side*1.08,.18,.13,.022,"#96a6b7");
   }
-  this.arrow(angle,ox,oz,.823+up,covered?"#ffeb75":this.blocked.has(bus[0])?"#ffc49a":"#fff4bb");
-  if(covered){cube(-.08,.862,0,.36,.055,.31,"#ffdc71");cube(.16,.883,-.045,.12,.055,.10,"#ffdc71")}
-  if(this.blocked.has(bus[0]))cube(-.68,.84,-.07,.11,.03,.09,"#ff8b77");
+  // Rounded-looking toy bus using actual octagonal mesh geometry.
+  curve(0,.45,0,1.82,.59,.81,.135,paint);
+  curve(-.16,.76,0,1.35,.15,.68,.105,paint);
+  cube(-.17,.846,0,1.19,.018,.55,covered?"#566078":"#d5edf5");
+  cube(-.12,.867,0,.85,.014,.36,covered?"#64708c":"#e6f8fb");
+  curve(.67,.72,0,.34,.09,.58,.065,"#acdcec");
+  cube(.80,.73,0,.10,.028,.48,"#276780");
+  cube(.91,.47,0,.038,.27,.54,"#31526a");
+  cube(-.94,.45,0,.035,.28,.57,"#4e6072");
+  for(const side of [-1,1]){
+   cube(-.50,.79,side*.276,.20,.025,.17,"#184f70");
+   cube(-.24,.79,side*.276,.21,.025,.17,"#247999");
+   cube(.02,.79,side*.276,.20,.025,.17,"#247999");
+   cube(.25,.79,side*.276,.16,.025,.17,"#357e9d");
+   cube(-.13,.49,side*.41,1.20,.20,.025,"#2b6181");
+   cube(-.16,.51,side*.43,1.07,.12,.012,"#b5eaf6");
+   cube(.36,.48,side*.45,.028,.25,.017,"#294759");
+   cube(.90,.45,side*.21,.09,.12,.12,"#fff6a1");
+   cube(-.90,.45,side*.21,.08,.11,.11,"#e8505b");
+   cube(-.14,.31,side*.411,1.22,.033,.029,"#fff5d4");
+  }
+  this.arrow(angle,ox,oz,.887+up,covered?"#ffe56d":this.blocked.has(bus[0])?"#ffddba":"#ffffff");
+  if(covered){cube(-.07,.891,0,.32,.02,.23,"#ffc95a");cube(.13,.909,-.05,.10,.03,.10,"#ffc95a")}
+  if(this.blocked.has(bus[0]))cube(-.76,.86,-.06,.09,.02,.08,"#ff886e");
   if(this.blockFlash&&this.blockFlash.until>this.paintTime&&(this.blockFlash.id===bus[0]||this.blockFlash.obstacle===bus[0])){
    cube(-.4,.929,0,.72,.038,.57,this.blockFlash.id===bus[0]?"#f4565b":"#ffe36c");
   }
-  if(this.hover===bus[0])cube(0,.86,0,1.38,.025,.59,"#fff3a3");
+  if(this.hover===bus[0])cube(0,.91,0,1.28,.018,.47,"#fff0a7");
  }
  mesh(now){
   this.points=[];this.tones=[];this.paintTime=now;
   const n=this.size;
   this.box(0,-.24,0,n+1.2,.25,n+1.2,"#7bc189");
   this.box(0,-.11,0,n+.12,.17,n+.12,"#586e85");
-  this.box(0,-.025,0,n-.1,.04,n-.1,"#6c8195");
+  this.box(0,-.025,0,n-.1,.04,n-.1,"#657a8c");
+  for(let i=0;i<n;i++){
+   const x=i+.5-n/2;
+   for(let j=0;j<n;j++){
+    const z=j+.5-n/2;
+    if((i+j)%3===0)this.box(x,.004,z,.09,.009,.13,"#9babb6");
+   }
+  }
   for(let i=1;i<n;i++){
    const v=i-n/2;
    this.box(v,0,0,.025,.014,n-.14,"#b1bfc7");
@@ -1902,6 +1935,7 @@ class TrafficWebGLWorld {
    this.box(x,.2,z,.17,.40,.17,"#957456");
    this.box(x,.65,z,.69,.62,.69,"#4ead70");
    this.box(x,.96,z,.47,.33,.47,"#7cda8a");
+   this.box(x,1.16,z,.26,.15,.29,"#a5eaa5");
   }
   for(let i=0;i<Math.min(n,6);i++)this.box(-n/2+.4+i*.6,.01,-n/2+.15,.31,.012,.06,"#f2eedc");
   const focusBus=this.buses.find(bus=>bus[0]===this.hover&&!this.blocked.has(bus[0]));
