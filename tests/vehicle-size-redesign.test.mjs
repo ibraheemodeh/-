@@ -36,13 +36,13 @@ test("new body really includes wheels, side windows, chrome and front/rear lamps
   assert.match(svg,/fill="#fffcba"/);
   assert.match(svg,/fill="#ff5969"/);
   assert.match(svg,new RegExp(">"+seats+"<\\/text>"));
-  assert.equal((svg.match(/stroke="#bbf0ff"/g)||[]).length,seats===6?2:seats===24?4:3);
+  assert.equal((svg.match(/stroke="#c4edff"/g)||[]).length,2*(seats===6?2:seats===24?4:3));
  }
 });
 
 test("every direction rotates the same compact hull without changing puzzle logic",()=>{
- const shapes={right:["h","transform=\"\""],left:["h","translate(120 64) rotate(180)"],
-  down:["v","translate(64 0) rotate(90)"],up:["v","translate(0 120) rotate(-90)"]};
+ const shapes={right:["h","translate(0 80) rotate(-90)"],left:["h","translate(160 0) rotate(90)"],
+  down:["v",'transform=""'],up:["v","translate(80 160) rotate(180)"]};
  for(const [dir,[axis,rotation]] of Object.entries(shapes)){
   const s=render(["a",0,0,axis,dir,"sky",16],false);
   assert.ok(s.includes(rotation),"Wrong front/rear orientation: "+dir);

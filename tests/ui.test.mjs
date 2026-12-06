@@ -95,7 +95,7 @@ test("four-button action bar retains the full set of accessible controls",()=>{
 
 test("SVG bus models, proper exiting motion and actual person count have regression guards",()=>{
  assert.match(js,/function renderBusRoof\(bus,covered=false\)/);
- assert.match(js,/viewBox="\$\{view\}"/);
+ assert.match(js,/const view=axis==="v"\?"0 0 80 160":"0 0 160 80"/);
  assert.match(js,/button\.innerHTML=renderBusRoof\(b,covered\)/);
  assert.match(css,/\.bus\.illustrated:before,\.bus\.illustrated:after\{display:none!important\}/);
  assert.match(css,/\.bus\.illustrated \.vehicle-art/);
@@ -212,7 +212,7 @@ test("fleet types and tunnel/clock HUD are real gameplay controls rather than de
 });
 
 test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",()=>{
- assert.match(js,/const lengthScale=!bus\[6\]\?1:seats===6\?\.80/);
+ assert.match(js,/const compact=seats===6\?\.88:seats===24\?1\.02:\.96/);
  assert.match(js,/const len=!bus\[6\]\?1:seats===6\?\.78/);
  assert.match(js,/class="capacity-hull"/);
  assert.match(js,/function routeTotal\(queue\)/);

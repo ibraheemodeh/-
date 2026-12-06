@@ -2279,6 +2279,79 @@ body[data-layout="arcade"][data-design="fever"] #fever3d[aria-pressed="true"]{ba
 body:not([data-design="fever"]) #fever3d{display:none!important}
 @media(max-width:355px){body[data-layout="arcade"][data-design="fever"] #fever3d{width:35px;min-width:35px;height:35px;font-size:10px;right:51px;top:9px}}
 @media(prefers-reduced-motion:reduce){body[data-design="fever"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 1px 1px #40587680)!important}}
+
+/* v6 visual reference: original light-weight glossy buses, realistic small bodies and soft pavement. */
+body[data-layout="arcade"][data-design="fever"]{background:#c5d0e2!important}
+body[data-layout="arcade"][data-design="fever"] .terminal-scene{
+ background:linear-gradient(90deg,#a4b6d344 1px,transparent 1px),linear-gradient(#a4b6d344 1px,transparent 1px),linear-gradient(160deg,#dee7f4,#bac8df)!important;
+ background-size:22px 22px,22px 22px,auto!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bays-panel{
+ background:linear-gradient(#aebcd2,#91a4bf)!important;
+ border-top:4px solid #eef7ff!important;border-bottom:4px solid #8699b4!important;
+ box-shadow:inset 0 2px 3px #ffffffa8!important;
+}
+body[data-layout="arcade"][data-design="fever"] .vipbay{
+ background:linear-gradient(#ffe948,#d99f00)!important;border:2px solid #fff5c1!important;
+ border-radius:10px!important;box-shadow:inset 0 2px #fff2ac,0 3px #8f6d12!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bays .bay{
+ background:linear-gradient(#9caec9,#7d90b1)!important;
+ border:2px solid #dee9f8!important;border-radius:9px!important;
+ box-shadow:inset 0 0 0 1px #9eafc8,0 3px 0 #6d809c!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.empty:not(.awaiting) .slot-number{opacity:.45}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.awaiting{background:linear-gradient(#dceaff,#b2c6df)!important;border-color:#fff!important}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.locked .lock-mark{font-size:0!important;color:#2de74d!important;text-shadow:0 2px #166b2c!important}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.locked .lock-mark:before{content:"+";font-size:clamp(23px,6vw,38px)!important;font-weight:1000!important;-webkit-text-stroke:.5px #167d35}
+body[data-layout="arcade"][data-design="fever"] .board-wrap.street-ready{
+ padding:clamp(5px,2vw,11px)!important;border:0!important;border-radius:0!important;
+ background:linear-gradient(#c9d6e8,#bac9df)!important;
+ box-shadow:inset 0 4px 8px #8b9bbb33!important;
+}
+body[data-layout="arcade"][data-design="fever"] .street-ring{
+ border-radius:0!important;background:linear-gradient(#cbd8e9,#bcc9df)!important;box-shadow:none!important;
+}
+body[data-layout="arcade"][data-design="fever"] .street-mark,
+body[data-layout="arcade"][data-design="fever"] .street-corner,
+body[data-layout="arcade"][data-design="fever"] .road-crossing,
+body[data-layout="arcade"][data-design="fever"] .road-chevron{opacity:.28!important}
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board{
+ background:linear-gradient(90deg,#95aaca19 1px,transparent 1px),linear-gradient(#95aaca19 1px,transparent 1px),linear-gradient(#dfe8f4,#c7d5e9)!important;
+ background-size:calc(100% / var(--board-grid)) calc(100% / var(--board-grid)),calc(100% / var(--board-grid)) calc(100% / var(--board-grid)),auto!important;
+ border:0!important;border-radius:3px!important;
+ box-shadow:inset 0 2px 6px #8195b323!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated{z-index:2!important;overflow:visible!important}
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated .vehicle-art,
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated.vertical .vehicle-art{
+ width:100%!important;height:100%!important;max-width:100%!important;
+ transform:scale(var(--toy-visual-scale,.85))!important;transform-origin:center!important;
+ filter:drop-shadow(0 3px 2px #273f5f66)!important;overflow:visible!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar{
+ background:linear-gradient(#d8e1f0,#b7c7e0)!important;
+ border-top:5px solid #e8edf7!important;box-shadow:inset 0 2px 4px #fff9!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool{
+ border:4px solid #fff!important;box-shadow:0 4px #6c7e96,0 6px 8px #384c6859,inset 0 2px 4px #ffffff9c!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level{
+ font-size:0!important;line-height:1!important;direction:ltr!important;white-space:nowrap!important;text-shadow:none!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level:after{
+ content:"LEVEL " attr(data-level);display:block;
+ font-size:clamp(18px,5vw,27px)!important;color:#fff!important;font-weight:1000!important;
+ -webkit-text-stroke:1px #1a283d;
+ text-shadow:0 2px #23344c,0 4px 5px #1d304d73!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level:before{font-size:clamp(11px,2.9vw,15px)!important}
+@media(max-width:660px){body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board{aspect-ratio:1/1.18!important}}
+
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool{font-size:0!important}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool .booster-art{display:block!important;width:clamp(43px,13vw,64px)!important;height:clamp(43px,13vw,64px)!important;flex:0 0 auto!important;margin:0!important;filter:drop-shadow(0 2px 2px #18396766)!important}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool strong{font-size:12px!important}
+body[data-layout="arcade"][data-design="fever"] .fever-rider{filter:drop-shadow(0 1px 1px #3a587850)}
 </style>
 </head>
 <body data-layout="arcade" data-design="fever">
@@ -2288,7 +2361,7 @@ body:not([data-design="fever"]) #fever3d{display:none!important}
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="none" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div><div id="parkingRoad" class="parking-road" aria-label="شارع خروج الحافلات"><span class="road-exit-label">مخرج الحافلات <b>➜</b></span></div></section>
   <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d street-ready"><div class="street-ring" aria-hidden="true"><span class="street-mark north"></span><span class="street-mark east"></span><span class="street-mark south"></span><span class="street-mark west"></span><span class="street-corner tl"></span><span class="street-corner tr"></span><span class="street-corner br"></span><span class="street-corner bl"></span><span class="road-crossing crossing-top"></span><span class="road-crossing crossing-left"></span><span class="road-crossing crossing-right"></span><span class="road-crossing crossing-bottom"></span><span class="road-chevron arrow-east">➤</span><span class="road-chevron arrow-south">➤</span><span class="road-chevron arrow-west">➤</span><span class="road-chevron arrow-north">➤</span><span class="flower-bed flower-nw">🌳</span><span class="flower-bed flower-ne">🌿</span><span class="flower-bed flower-se">🌳</span><span class="flower-bed flower-sw">🌺</span></div><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="layoutToggle" class="action" type="button" aria-pressed="true" aria-label="العودة إلى تصميم الواجهة السابق">🕹️ الشكل الكلاسيكي</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="installApp" class="action hidden" type="button" aria-label="تثبيت Traffic Twist على هذا الجهاز">📲 تثبيت اللعبة</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
-  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" data-title="تبديل" type="button"><span class="emoji">⇄</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" data-title="VIP" type="button"><span class="emoji">♛</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" data-title="موقف إضافي" type="button"><span class="emoji">✚</span>موقف إضافي <strong id="slotCount"></strong></button><button id="feverShop" class="tool" type="button" aria-label="فتح متجر الأدوات"><span class="emoji" aria-hidden="true">🏪</span>المتجر</button><button id="hintBoost" class="tool" data-title="تلميح" type="button" aria-label="تلميح لمسار الحل"><span class="emoji">💡</span>تلميح <strong>!</strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
+  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><svg class="booster-art" viewBox="0 0 88 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><ellipse cx="44" cy="70" rx="34" ry="8" fill="#183c68" opacity=".3"/><path d="M 15 45 Q 15 30 25 30 H 60 Q 71 30 73 46 V 64 H 12Z" fill="#ffcf25" stroke="#a65e00" stroke-width="3"/><path d="M 22 35 H 61 L 65 48 H 20Z" fill="#85e1ff" stroke="#fff" stroke-width="2"/><path d="M 35 35 V 48 M 49 35 V 48" stroke="#155083" stroke-width="2.5"/><rect x="14" y="59" width="58" height="7" rx="3" fill="#e8f3fa"/><circle cx="23" cy="66" r="6" fill="#203b59"/><circle cx="61" cy="66" r="6" fill="#203b59"/><circle cx="23" cy="19" r="7" fill="#3ae4f6"/><path d="M 15 29 Q 23 20 31 29 L 34 39 H 13Z" fill="#01b9db"/><circle cx="64" cy="19" r="7" fill="#fa67bc"/><path d="M 56 29 Q 64 20 72 29 L 75 40 H 54Z" fill="#ef3699"/></svg>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" data-title="تبديل" type="button"><svg class="booster-art" viewBox="0 0 88 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M 18 40 A 28 28 0 0 1 69 25" stroke="#164e82" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M 18 40 A 28 28 0 0 1 69 25" stroke="#20eaff" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M 52 10 L 79 20 L 60 42Z" fill="#39f8ff" stroke="#0b578b" stroke-width="3"/><path d="M 70 48 A 28 28 0 0 1 19 62" stroke="#98600c" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M 70 48 A 28 28 0 0 1 19 62" stroke="#ffce37" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M 36 78 L 8 65 L 28 45Z" fill="#ffdb46" stroke="#825300" stroke-width="3"/></svg>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" data-title="VIP" type="button"><svg class="booster-art" viewBox="0 0 88 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><ellipse cx="44" cy="73" rx="36" ry="7" fill="#1c3a68" opacity=".27"/><path d="M 12 61 L 75 54 L 70 75 H 18Z" fill="#ffd62b" stroke="#9a5c00" stroke-width="3"/><text x="44" y="70" font-size="15" text-anchor="middle" font-weight="1000" fill="#7b4600">VIP</text><path d="M 13 39 Q 13 30 28 30 L 39 18 H 56 L 67 30 Q 77 32 76 48 L 76 56 H 13Z" fill="#ff5da9" stroke="#a12864" stroke-width="3"/><path d="M 33 30 L 41 22 H 54 L 61 30Z" fill="#9eeaff" stroke="#fff" stroke-width="2"/><rect x="20" y="34" width="15" height="11" rx="3" fill="#b0f0ff" stroke="#fff" stroke-width="2"/><rect x="18" y="49" width="55" height="7" rx="3" fill="#f9b2d8"/><circle cx="24" cy="56" r="8" fill="#213854"/><circle cx="62" cy="56" r="8" fill="#213854"/><circle cx="24" cy="56" r="3.4" fill="#dee9f5"/><circle cx="62" cy="56" r="3.4" fill="#dee9f5"/></svg>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" data-title="موقف إضافي" type="button"><span class="emoji">✚</span>موقف إضافي <strong id="slotCount"></strong></button><button id="feverShop" class="tool" type="button" aria-label="فتح متجر الأدوات"><svg class="booster-art" viewBox="0 0 88 88" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M 14 34 H 74 V 76 H 14Z" fill="#3a9bd1" stroke="#1a5a91" stroke-width="3"/><rect x="21" y="47" width="23" height="26" fill="#87e7f6" stroke="#fff" stroke-width="2"/><path d="M 49 48 H 68 V 73 H 49Z" fill="#105ca1"/><path d="M 9 31 L 17 11 H 71 L 79 31Z" fill="#fff1e0" stroke="#d64351" stroke-width="3"/><path d="M 9 31 L 17 11 H 30 L 28 31Z" fill="#f85660"/><path d="M 39 11 H 52 L 54 31 H 37Z" fill="#f85660"/><path d="M 63 11 H 71 L 79 31 H 67Z" fill="#f85660"/><path d="M 9 31 Q 17 41 28 31 Q 35 41 44 31 Q 55 41 64 31 Q 73 41 79 31" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M 11 76 H 77" stroke="#163b69" stroke-width="4"/></svg>المتجر</button><button id="hintBoost" class="tool" data-title="تلميح" type="button" aria-label="تلميح لمسار الحل"><span class="emoji">💡</span>تلميح <strong>!</strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="compactDrawer" class="compact-drawer hidden" role="group" aria-label="خيارات اللعبة">
 <button id="compactStage" type="button">🗺️ اختيار المرحلة</button>
@@ -2663,7 +2736,7 @@ function renderFeverCrowd(){
   for(let i=0;i<count;i++)riders.push(group.route);
   if(riders.length>=210)break;
  }
- const lanes=9,cols=Math.max(1,Math.ceil(riders.length/lanes));
+ const lanes=5,cols=Math.max(1,Math.ceil(riders.length/lanes));
  const path=t=>{
   if(t<.24){const p=t/.24;return [116-10*Math.sin(Math.PI*p),-16+p*153]}
   if(t<=.76){const p=(t-.24)/.52;return [120+360*p,137+50*Math.sin(Math.PI*p)]}
@@ -2674,10 +2747,10 @@ function renderFeverCrowd(){
  '<path d="M 95 -15 L 97 98 Q 100 206 203 211 Q 298 239 406 211 Q 501 202 503 98 L 505 -15" stroke="#f7fcff" stroke-width="8" fill="none"/>'+
  '<path d="M 105 -15 L 106 96 Q 111 190 204 201 Q 306 222 403 201 Q 496 191 494 98 L 495 -15" stroke="#c5d3df" stroke-width="3" fill="none"/>';
  for(let i=0;i<riders.length;i++){
-  const col=Math.floor(i/lanes),lane=i%lanes,t=cols<=1?.5:(cols<18?.17+.66*col/(cols-1):col/(cols-1));
+  const col=Math.floor(i/lanes),lane=i%lanes,t=cols<=1?.5:col/(cols-1);
   const base=path(t),ahead=path(Math.min(.999,t+.003)),behind=path(Math.max(.001,t-.003));
   let dx=ahead[0]-behind[0],dy=ahead[1]-behind[1],length=Math.hypot(dx,dy)||1;
-  const normal=[-dy/length,dx/length],offset=(lane-(lanes-1)/2)*11.1;
+  const normal=[-dy/length,dx/length],offset=(lane-(lanes-1)/2)*12.8;
   const x=base[0]+normal[0]*offset+Math.sin(i*3.17)*1.3,y=base[1]+normal[1]*offset+Math.cos(i*2.31)*1.5;
   const color=ROUTES[riders[i]].color;
   // Stroke, highlight and shadows read as a 3D-toy crowd but are cheap SVG.
@@ -2769,78 +2842,47 @@ function renderPassengerArc(){
  }).join("");
 }
 function renderBusRoof(bus,covered=false){
-  // Compact original toy-vehicle models. They fill only the center of the tap
-  // target and have a genuine roof, front glass, side windows and wheel wells.
-  const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#536583"}:ROUTES[route],seats=busSeats(bus);
-  const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
-  const view=axis==="v"?"0 0 64 120":"0 0 120 64";
-  const lengthScale=!bus[6]?1:seats===6?.80:seats===16?.93:1;
-  const hullTransform=lengthScale===1?"":`translate(${(120-120*lengthScale)/2} 0) scale(${lengthScale} 1)`;
-  const color=paint.color;
-  const mini=seats===6,coach=seats===24;
-  const windowCount=mini?2:coach?4:3;
-  const windowSpan=mini?26:coach?15:20;
-  const win=Array.from({length:windowCount},(_,i)=>{
-    const x=20+i*(windowSpan+3);
-    return `<rect x="${x}" y="38" width="${windowSpan}" height="10" rx="2.4" fill="#1e608a" stroke="#bbf0ff" stroke-width="1.2"/>
-       <path d="M ${x+2} 40 H ${x+windowSpan-4}" stroke="#f5ffff" stroke-opacity=".88" stroke-width="1.4"/>
-       <path d="M ${x+windowSpan-3} 39 V 47" stroke="#133e60" stroke-width="1.1" opacity=".8"/>`;
-  }).join("");
-  return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <g class="vehicle-model" transform="${transform}"><g class="capacity-hull" transform="${hullTransform}">
-   <!-- New smaller 2.5D toy-bus silhouette, rather than the old full-cell rectangle. -->
-   <ellipse cx="60" cy="59" rx="49" ry="4" fill="#122a44" opacity=".35"/>
-   <path d="M 12 21 Q 11 9 25 8 H 93 Q 110 8 112 20 V 43 Q 110 56 95 57 H 24 Q 10 56 10 42Z" fill="#132f48" opacity=".82"/>
-   <!-- Four deeply inset wheels and silver hubs. -->
-   <g class="toy-wheels">
-    <rect x="26" y="4" width="18" height="8" rx="3.8" fill="#1c2839"/><rect x="77" y="4" width="18" height="8" rx="3.8" fill="#1c2839"/>
-    <rect x="26" y="53" width="18" height="8" rx="3.8" fill="#1c2839"/><rect x="77" y="53" width="18" height="8" rx="3.8" fill="#1c2839"/>
-    <rect x="30" y="5" width="10" height="2.7" rx="1.35" fill="#a7b8c8"/>
-    <rect x="81" y="5" width="10" height="2.7" rx="1.35" fill="#a7b8c8"/>
-    <rect x="30" y="57" width="10" height="2.7" rx="1.35" fill="#a7b8c8"/>
-    <rect x="81" y="57" width="10" height="2.7" rx="1.35" fill="#a7b8c8"/>
-   </g>
-   <!-- Lower curved chassis and colorful door-facing side. -->
-   <path d="M 13 17 Q 13 8 27 7 H 95 Q 112 9 114 21 V 42 Q 111 55 94 56 H 27 Q 13 54 12 43 Z" fill="${color}" stroke="#fff9ea" stroke-width="2.3" stroke-linejoin="round"/>
-   <path d="M 15 36 H 102 Q 109 39 107 48 Q 102 54 95 54 H 24 Q 14 52 15 36 Z" fill="${color}" stroke="#1c506b" stroke-width="2.3"/>
-   <path d="M 16 50 Q 59 53 103 49" stroke="#e9faff" opacity=".92" stroke-width="2.8" fill="none"/>
-   <path d="M 18 15 H 99" stroke="#ffffff" stroke-width="2.4" stroke-opacity=".85" stroke-linecap="round"/>
-   <path d="M 20 52 H 94" stroke="#eff9ff" stroke-width="2.5" stroke-opacity=".7" stroke-linecap="round"/>
-   <!-- Real cabin side-glass strips (2/3/4 windows by fleet capacity). -->
-   <g class="toy-side-windows">${win}</g>
-   <path d="M 19 21 Q 14 29 18 41 H 91 Q 95 30 91 21 Z" fill="#163f68" opacity=".34"/>
-   <!-- Raised polished roof: this is clearly a curved vehicle, not a tile. -->
-   <path d="M 21 16 Q 20 11 29 11 H 83 Q 92 13 92 20 V 34 Q 90 40 81 40 H 30 Q 21 39 21 33 Z" fill="${color}" stroke="#ecfcff" stroke-width="1.8"/>
-   <path d="M 28 14 H 79 Q 85 14 86 17 H 28" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3.2" stroke-linecap="round"/>
-   <path d="M 29 36 H 79" stroke="#25486a" stroke-opacity=".35" stroke-width="2"/>
-   ${coach?'<rect x="30" y="17" width="49" height="3" rx="1.5" fill="#ffeb95" opacity=".85"/>':mini?'<path d="M 14 28 L 14 37" stroke="#e9fbff" stroke-width="2.1" stroke-linecap="round"/>':'<rect x="29" y="18" width="15" height="2" rx="1" fill="#d3fcff" opacity=".9"/>'}
-   <!-- Wide curved windshield, dark grille, two bright front headlights. -->
-   <path d="M 93 16 Q 106 16 108 25 L 108 39 Q 105 49 93 49 L 93 16Z" fill="#214966" stroke="#f2ffff" stroke-width="2"/>
-   <path d="M 96 20 Q 104 20 105 27 V 37 Q 104 44 96 45Z" fill="#80d7fa"/>
-   <path d="M 97 22 L 101 21" stroke="#f4ffff" stroke-opacity=".94" stroke-width="2.2" stroke-linecap="round"/>
-   <path d="M 111 26 H 115 V 38 H 111" stroke="#163c59" stroke-width="2" fill="none"/>
-   <rect x="110" y="14" width="8" height="8" rx="2.4" fill="#fffcba" stroke="#fbffff" stroke-width="1"/>
-   <rect x="110" y="43" width="8" height="8" rx="2.4" fill="#fffcba" stroke="#fbffff" stroke-width="1"/>
-   <path d="M 112 29 H 118 M 112 35 H 118" stroke="#f8ffff" stroke-width="1.7" stroke-linecap="round"/>
-   <!-- Rear window, brake lights, silver bumper. -->
-   <path d="M 13 23 H 18 V 42 H 13Z" fill="#2c526d"/>
-   <rect x="2" y="15" width="8" height="10" rx="2.5" fill="#ff5969" stroke="#ffe9df" stroke-width="1.2"/>
-   <rect x="2" y="40" width="8" height="10" rx="2.5" fill="#ff5969" stroke="#ffe9df" stroke-width="1.2"/>
-   <path d="M 3 28 H 9 V 36 H 3" fill="none" stroke="#eefcff" stroke-width="2.1"/>
-   <g class="toy-visible-wheels">
-    <path d="M 26 54 Q 28 48 34 48 Q 42 48 44 54 M 78 54 Q 80 48 87 48 Q 94 48 96 54" stroke="#173b54" stroke-width="2.5" fill="none"/>
-    <circle cx="35" cy="57" r="5" fill="#192d40" stroke="#293f5b" stroke-width="1.1"/>
-    <circle cx="87" cy="57" r="5" fill="#192d40" stroke="#293f5b" stroke-width="1.1"/>
-    <circle cx="35" cy="57" r="2.25" fill="#b7c7d7"/><circle cx="87" cy="57" r="2.25" fill="#b7c7d7"/>
-    <circle cx="35" cy="57" r=".9" fill="#eaf8ff"/><circle cx="87" cy="57" r=".9" fill="#eaf8ff"/>
-   </g>
-   <!-- Smaller dark roof arrow, legible without covering the windows. -->
-   <g class="roof-direction" data-direction="${dir}">
-    <rect x="43" y="16" width="42" height="20" rx="7" fill="#152e50" stroke="#eafcff" stroke-width="2.15"/>
-    <path d="M 49 22 H 65 V 19 L 78 26 L 65 33 V 30 H 49Z" fill="${covered?"#ffe36b":"#ffffff"}" stroke="#e9f9ff" stroke-width=".6" stroke-linejoin="round"/>
-   </g>
-   ${covered?'<text x="30" y="38" font-size="20" text-anchor="middle" font-weight="1000" fill="#ffe36b" stroke="#263d5a" stroke-width="1">?</text>':bus[6]?`<rect x="26" y="17" width="17" height="16" rx="6" fill="#f9fffd" stroke="#386383" stroke-width="1.2"/><text x="34.5" y="29" font-size="10.5" text-anchor="middle" font-weight="1000" fill="#234863">${seats}</text>`:""}
-  </g></g></svg>`;
+ // Original lightweight toy-coach sprite. Real front, windshield and wheels.
+ // Same geometric car in four directions, not a rotated roof arrow only.
+ const dir=bus[4],axis=bus[3],seats=busSeats(bus);
+ const color=covered?"#607083":ROUTES[bus[5]].color;
+ const orientation={down:"",up:"translate(80 160) rotate(180)",right:"translate(0 80) rotate(-90)",left:"translate(160 0) rotate(90)"}[dir];
+ const view=axis==="v"?"0 0 80 160":"0 0 160 80";
+ const compact=seats===6?.88:seats===24?1.02:.96;
+ const hullTransform='translate('+((80-80*compact)/2)+' '+((160-160*compact)/2)+') scale('+compact+')';
+ const windowCount=seats===6?2:seats===24?4:3;
+ const glass=Array.from({length:windowCount},(_,i)=>{
+  const y=36+i*(64/windowCount);
+  return '<path d="M 15 '+y+' L 21 '+y+' V '+(y+12)+' L 15 '+(y+10)+'Z" fill="#21496f" stroke="#c4edff" stroke-width="1"/>'+
+   '<path d="M 65 '+y+' L 59 '+y+' V '+(y+12)+' L 65 '+(y+10)+'Z" fill="#21496f" stroke="#c4edff" stroke-width="1"/>';
+ }).join("");
+ return '<svg class="vehicle-art" data-model="toy-coach-v6" viewBox="'+view+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+
+ '<g class="vehicle-model" transform="'+orientation+'"><g class="capacity-hull" transform="'+hullTransform+'">'+
+ '<ellipse cx="42" cy="85" rx="33" ry="72" fill="#17273d" opacity=".24"/>'+
+ '<path d="M 12 20 Q 12 7 28 6 H 52 Q 68 7 68 20 V 138 Q 68 155 53 156 H 26 Q 11 154 11 138Z" fill="#193651"/>'+
+ '<g class="toy-visible-wheels"><rect x="5" y="36" width="11" height="24" rx="5" fill="#1c2d42"/><rect x="64" y="36" width="11" height="24" rx="5" fill="#1c2d42"/>'+
+ '<rect x="5" y="109" width="11" height="25" rx="5" fill="#1c2d42"/><rect x="64" y="109" width="11" height="25" rx="5" fill="#1c2d42"/>'+
+ '<path d="M 7 42 V 53 M 73 42 V 53 M 7 115 V 127 M 73 115 V 127" stroke="#afc3d9" stroke-width="2"/></g>'+
+ '<path d="M 14 20 Q 14 8 28 7 H 52 Q 66 8 66 20 V 138 Q 66 153 53 153 H 27 Q 14 152 14 138Z" fill="'+color+'" stroke="#fff9ea" stroke-width="2.1" stroke-linejoin="round"/>'+
+ '<path d="M 14 23 Q 15 12 21 11 V 143 Q 17 145 14 138Z" fill="#fff" opacity=".3"/><path d="M 61 12 Q 66 15 66 25 V 138 Q 64 148 59 150Z" fill="#123b5a" opacity=".27"/>'+
+ '<path d="M 20 20 Q 20 13 30 12 H 50 Q 60 13 60 20 V 132 Q 59 145 50 145 H 30 Q 20 145 20 132Z" fill="'+color+'" stroke="#f2ffff" stroke-width="2"/>'+
+ '<path d="M 25 17 H 50 Q 56 17 56 23 V 117" stroke="#fff" stroke-opacity=".68" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+ '<path d="M 24 20 Q 40 15 56 20 L 56 36 Q 40 33 24 36Z" fill="#23496e" stroke="#a4e5ff" stroke-width="1.8"/>'+
+ '<path d="M 27 22 Q 40 19 53 23" stroke="#eaffff" stroke-width="2" fill="none"/>'+
+ '<g class="toy-side-windows">'+glass+'</g>'+
+ '<path d="M 22 44 Q 25 40 31 40 H 49 Q 56 40 58 44 V 117 Q 56 123 49 124 H 31 Q 24 123 22 117Z" fill="'+color+'" stroke="#f2fdff" stroke-opacity=".9" stroke-width="1.4"/>'+
+ '<path d="M 25 47 L 25 100" stroke="#fff" opacity=".5" stroke-width="2"/>'+
+ '<path d="M 23 123 Q 40 117 57 123 V 139 Q 40 143 23 139Z" fill="#1c476d" stroke="#d3f6ff" stroke-width="1.8"/>'+
+ '<path d="M 25 126 Q 40 123 55 126 L 55 134 Q 40 131 25 134Z" fill="#79d3fb"/>'+
+ '<path d="M 26 127 L 38 126" stroke="#fff" stroke-width="2.5" fill="none"/>'+
+ '<path d="M 18 141 Q 40 147 62 141 L 61 150 Q 40 154 19 150Z" fill="#e9eff8" stroke="#75869a" stroke-width="1.3"/>'+
+ '<path d="M 25 146 H 55" stroke="#324b60" stroke-width="3"/>'+
+ '<rect x="16" y="139" width="9" height="9" rx="3" fill="#fffcba" stroke="#fff" stroke-width="1"/>'+
+ '<rect x="55" y="139" width="9" height="9" rx="3" fill="#fffcba" stroke="#fff" stroke-width="1"/>'+
+ '<rect x="18" y="12" width="10" height="6" rx="2" fill="#ff5969"/><rect x="52" y="12" width="10" height="6" rx="2" fill="#ff5969"/>'+
+ '<g class="roof-direction" data-direction="'+dir+'"><path d="M 40 47 L 54 65 H 47 V 92 H 33 V 65 H 26Z" fill="#fff" stroke="#1e4568" stroke-width="2" stroke-linejoin="round"/></g>'+
+ (covered?'<text x="40" y="110" font-size="21" text-anchor="middle" font-weight="1000" fill="#ffe36b">?</text>':bus[6]?'<text x="40" y="34" font-size="10" text-anchor="middle" font-weight="1000" fill="#fff">'+seats+'</text>':'')+
+ '</g></g></svg>';
 }
 /* Larger, accessible targets for crowded screens; dispatch still uses the
    exact same game action and obstruction/parking validation. */
@@ -2896,6 +2938,7 @@ function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
  updateScenarioBadges();
  $("levelLabel").textContent=`المستوى ${stage+1}`;
+ $("levelLabel").setAttribute("data-level",String(stage+1));
  $("levelLabel").title=`المرحلة ${stage+1} من ${LEVELS.length}: ${level.name}`;
  $("levelLabel").setAttribute("aria-label",$("levelLabel").title);
  $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
@@ -2937,7 +2980,7 @@ function render(){
   const [,r,c,axis,dir,route]=b,info=ROUTES[route],button=document.createElement("button");
   const covered=!!(level.mystery?.includes(b[0])&&!clearExit(b));
   button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked")+(covered?" mystery":"");button.dataset.busId=b[0];
-  button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
+  button.style.cssText=`--bus:${info.color};--toy-visual-scale:${size<=5?.69:size<=7?.82:.95};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
   button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} بسعة ${busSeats(b)} راكب تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
   button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":`حافلة ${info.name} · ${busSeats(b)} راكب — ${clearExit(b)?"مخرج مفتوح":"الطريق محجوب"}`;
   button.innerHTML=renderBusRoof(b,covered)+(level.fleet?`<span class="seat-badge seat-${busSeats(b)}">${busSeats(b)}</span>`:"")+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
@@ -3109,7 +3152,8 @@ function dispatch(bus,button){
   playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
   const approach=collisionApproach(bus,obstacle);
-  const push=$("board").getBoundingClientRect().width/(LEVELS[stage].size||5)*approach;
+  const boardBounds=$("board").getBoundingClientRect();
+  const push=(bus[4]==="up"||bus[4]==="down"?boardBounds.height:boardBounds.width)/(LEVELS[stage].size||5)*approach;
   const hitMs=Math.round(Math.max(500,Math.min(920,500+approach*140)));
   const dx=bus[4]==="right"?push:bus[4]==="left"?-push:0;
   const dy=bus[4]==="down"?push:bus[4]==="up"?-push:0;

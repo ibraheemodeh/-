@@ -262,10 +262,10 @@ test("arcade action menu exposes help, shop and reset without crowding the game"
 test("original SVG vehicle roofs orient correctly and retain all four bus directions",()=>{
  const {game,document}=launch();
  const arrangements=[
-  ["right","h","transform=\"\""],
-  ["left","h","translate(120 64) rotate(180)"],
-  ["down","v","translate(64 0) rotate(90)"],
-  ["up","v","translate(0 120) rotate(-90)"]
+  ["right","h","translate(0 80) rotate(-90)"],
+  ["left","h","translate(160 0) rotate(90)"],
+  ["down","v",'transform=""'],
+  ["up","v","translate(80 160) rotate(180)"]
  ];
  for(const [dir,axis,transform] of arrangements){
   const svg=game.drawBus(["z",0,0,axis,dir,"coral"]);
