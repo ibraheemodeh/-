@@ -2159,6 +2159,19 @@ function collisionApproach(bus,obstacle){
  return Math.max(.2,Math.min(LEVELS[stage].size||5,Math.max(0,gap)+.20));
 }
 function clearExit(bus){return !blockerFor(bus)}
+/* Only a genuinely useful, equal-capacity exchange may consume a shuffle.
+   A same-color swap changes nothing, and different seat counts can break
+   the exact per-color passenger balance in mixed-fleet stages. */
+function findSafeShufflePair(){
+ const wanted=waiting[0]?.route;
+ if(!wanted)return null;
+ for(const target of remaining){
+  if(target[5]!==wanted||clearExit(target))continue;
+  const free=remaining.find(b=>b!==target&&b[5]!==target[5]&&clearExit(b)&&busSeats(b)===busSeats(target));
+  if(free)return [target,free];
+ }
+ return null;
+}
 function firstOpenBay(){
  const used=new Set(normalBays().map(b=>b.slot));
  for(let i=0;i<bayLimit;i++)if(!used.has(i))return i;
@@ -2603,6 +2616,10 @@ function dispatch(bus,button){
  if(phase!=="play"||moving)return;
  const vip=vipPicking;
  if(vip&&parked.some(b=>b.vip)){say("موقف VIP مشغول.");return}
+ // A completely full lot must stop every ordinary departure, including a
+ // blocked impact attempt. VIP is the sole explicit parking exception.
+ const slot=vip?-1:firstOpenBay();
+ if(!vip&&slot<0){say("🅿️ جميع المواقف ممتلئة. انتظر مغادرة باص أو افتح موقفًا إضافيًا.");return}
  if(!vip&&!clearExit(bus)){
   playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
@@ -2616,12 +2633,11 @@ function dispatch(bus,button){
   button.style.animationDuration=hitMs+"ms";
   other?.classList.add("obstacle");
   if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0],approach,hitMs);
-  say(`💥 اصطدم الباص بحافلة ${ROUTES[obstacle[5]].name} وعاد إلى مكانه. حرّك الحافلة المعيقة أولاً.`);
+  const secret=LEVELS[stage].mystery?.includes(obstacle[0])&&!clearExit(obstacle);
+  say(`💥 اصطدم الباص بحافلة ${secret?"غامضة":ROUTES[obstacle[5]].name} وعاد إلى مكانه. حرّك الحافلة المعيقة أولاً.`);
   setTimeout(()=>{button.classList.remove("blocked");button.style.animationDuration="";other?.classList.remove("obstacle")},hitMs+25);
   return;
  }
- const slot=vip?-1:firstOpenBay();
- if(!vip&&slot<0){say("🅿️ جميع المواقف ممتلئة. لن يتحرك الباص حتى يتوفر موقف.");return}
  recordHistory();moving=true;playSound(vip?"vip":"move");
  const active3D=isWebGLWorld(),reduced=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
  const boardRect=$("board").getBoundingClientRect();
@@ -2766,6 +2782,9 @@ function scheduleBoarding(){
 function checkState(){
  if(phase!=="play")return;
  clearTimeout(jamTimer);
+ // An in-flight bus still owns its start cell and has not yet reached the
+ // reserved parking bay. Do not announce a jam mid-animation.
+ if(moving)return;
  if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length&&!departingEffects.size){
   phase="won";stopEmergencyClock();unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
   const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
@@ -2780,12 +2799,21 @@ function checkState(){
  const full=normalBays().length>=bayLimit;
  const canDispatch=!full&&remaining.some(clearExit);
  const canSort=stage>=1&&tools.sort>0&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
- const canShuffle=!full&&stage>=2&&tools.shuffle>0&&remaining.some(b=>b[5]===waiting[0]?.route&&!clearExit(b))&&remaining.some(clearExit);
+ const swapPair=!full&&stage>=2?findSafeShufflePair():null;
+ const canShuffle=tools.shuffle>0&&!!swapPair;
  const canVip=stage>=3&&tools.vip>0&&remaining.length>0&&!parked.some(b=>b.vip);
  const canSlot=full&&!slotUsed&&remaining.some(clearExit);
+ // Coins earned from completed stages are legitimate ways out of a jam.
+ // A level must not declare defeat while an applicable purchase is possible.
+ const matchingLater=stage>=1&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
+ const canBuySort=tools.sort<99&&coins>=SHOP_PRICES.sort&&matchingLater;
+ const canBuyShuffle=tools.shuffle<99&&coins>=SHOP_PRICES.shuffle&&!!swapPair;
+ const canBuyVip=stage>=3&&tools.vip<99&&coins>=SHOP_PRICES.vip&&remaining.length>0&&!parked.some(b=>b.vip);
+ const canBuyBay=full&&bayLimit>=5&&bayLimit<7&&coins>=(bayLimit===5?35:50)&&remaining.some(clearExit);
+ const canBuyRescue=canBuySort||canBuyShuffle||canBuyVip||canBuyBay;
  if(waiting.length&&!boarding&&!canDispatch){
-  if(canSort||canShuffle||canVip||canSlot){
-   say(canSlot?"المواقف ممتلئة. أضف الموقف الخامس أو استخدم أداة.":"الطريق متوقف. استخدم أداة مناسبة أو أعد المرحلة.");
+  if(canSort||canShuffle||canVip||canSlot||canBuyRescue){
+   say(canSlot?"المواقف ممتلئة. أضف الموقف الخامس.":canBuyRescue&&!canSort&&!canShuffle&&!canVip?"يمكنك فتح المتجر وشراء أداة لإنقاذ المحاولة.":"الطريق متوقف مؤقتًا. استخدم الأداة المناسبة أو افتح المتجر.");
    return;
   }
   say("لا توجد حركة أو أداة تتيح التقدم. أعد المرحلة.");
@@ -2909,15 +2937,9 @@ function sortQueue(){
 }
 function shuffleBuses(){
  if(stage<2||tools.shuffle<1||phase!=="play"||moving)return;
- // In mixed-fleet stages swapping different seat counts would leave the
- // passenger queue mathematically impossible (e.g. 6 riders for a 24-seat bus).
- const targetCandidates=remaining.filter(b=>b[5]===waiting[0]?.route&&!clearExit(b));
- let target=null,free=null;
- for(const candidate of targetCandidates){
-  const partner=remaining.find(b=>b!==candidate&&clearExit(b)&&busSeats(b)===busSeats(candidate));
-  if(partner){target=candidate;free=partner;break}
- }
- if(!target||!free){say("لا يوجد تبديل آمن الآن: يجب أن تكون الحافلتان بنفس سعة الركاب.");return}
+ const pair=findSafeShufflePair();
+ if(!pair){say("لا يوجد تبديل مفيد الآن: يجب اختلاف اللون مع تساوي السعة ووجود مسار مفتوح.");return}
+ const [target,free]=pair;
  recordHistory();[target[5],free[5]]=[free[5],target[5]];tools.shuffle--;assistSpent++;saveMeta();
  playSound("tool");say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
@@ -2965,7 +2987,7 @@ function updateShop(){
   $(id).disabled=coins<SHOP_PRICES[kind]||tools[kind]>=99;
 }
 function purchaseTool(kind){
- if(phase!=="play"||!Object.prototype.hasOwnProperty.call(SHOP_PRICES,kind))return false;
+ if(phase!=="play"||moving||!Object.prototype.hasOwnProperty.call(SHOP_PRICES,kind))return false;
  if(tools[kind]>=99||coins<SHOP_PRICES[kind]){
   $("modalText").textContent="الرصيد لا يكفي، أو وصلت إلى الحد الأعلى من الأداة.";
   return false;

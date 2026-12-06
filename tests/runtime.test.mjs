@@ -61,7 +61,14 @@ function launch(initialCache=new Map()){
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
  };
- const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit,pending:tunnelPending.length,time:timeLeftMs,parkedSeats:parked.map(b=>b.capacity||16),queueSeats:waiting.map(g=>g.count)}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,advanceTimer:ms=>{const now=Date.now();lastClockTick=now-ms;tickEmergencyClock(now)},unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof};';
+ const exposed=`globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit,pending:tunnelPending.length,time:timeLeftMs,parkedSeats:parked.map(b=>b.capacity||16),queueSeats:waiting.map(g=>g.count)}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,advanceTimer:ms=>{const now=Date.now();lastClockTick=now-ms;tickEmergencyClock(now)},unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof,
+ shuffle:shuffleBuses,
+ safeSwap:()=>findSafeShufflePair()?.map(b=>b[0])||null,
+ attempt:id=>{const bus=remaining.find(b=>b[0]===id);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},
+ check:checkState,
+ inspect:()=>({remaining:remaining.map(b=>b.slice()),waiting:waiting.map(g=>({...g})),tools:{...tools},history:history.length}),
+ seed:cfg=>{clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stage=cfg.stage??0;remaining=cfg.remaining.map(b=>b.slice());waiting=cfg.waiting.map(g=>({...g}));parked=(cfg.parked||[]).map(b=>({...b}));tools={sort:0,shuffle:0,vip:0,...cfg.tools};bayLimit=cfg.bayLimit??4;slotUsed=bayLimit>4;coins=cfg.coins??0;history=[];moving=false;vipPicking=false;phase="play";render();}
+};`;
  vm.runInNewContext(source+"\n"+exposed,context);
  const flush=(limit=100)=>{
   let count=0;
@@ -541,4 +548,65 @@ test("arcade/classic visual layout preference survives a real reload",()=>{
  assert.equal(restored.document.body.attributes["data-layout"],"classic");
  assert.equal(restored.document.getElementById("layoutToggle").attributes["aria-pressed"],"false");
  assert.equal(restored.game.state().stage,old.game.state().stage);
+});
+
+/* Gameplay invariants: live logic, not snapshots or UI-only regex checks. */
+test("no ordinary bus moves or bumps when all four parking spaces are full",()=>{
+ const {game,document}=launch();
+ const blocked=[["a",2,0,"h","right","coral"],["b",2,2,"h","left","sky"]];
+ game.seed({stage:0,remaining:blocked,waiting:[{route:"coral",count:16}],
+  parked:Array.from({length:4},(_,slot)=>({route:"sky",need:16,capacity:16,vip:false,slot}))});
+ const before=game.inspect();
+ assert.equal(game.attempt("a"),true);
+ assert.equal(game.state().moves,0);
+ assert.equal(game.state().history,0);
+ assert.equal(game.state().remaining,2);
+ assert.deepEqual(JSON.stringify(game.inspect().remaining),JSON.stringify(before.remaining));
+ assert.match(document.getElementById("message").textContent,/المواقف ممتلئة/);
+ assert.equal(document.getElementById("board").children[0].classList.contains("blocked"),false);
+});
+test("shuffle never spends a booster when the only open bus has the same color",()=>{
+ const {game,document}=launch();
+ game.seed({stage:2,remaining:[
+  ["a",2,0,"h","right","coral"],["b",2,2,"h","left","coral"],
+  ["c",0,0,"h","right","coral"]
+ ],waiting:[{route:"coral",count:16}],tools:{shuffle:2}});
+ const first=JSON.stringify(game.inspect().remaining);
+ assert.equal(game.safeSwap(),null);
+ game.shuffle();
+ assert.equal(game.inspect().tools.shuffle,2);
+ assert.equal(game.state().history,0);
+ assert.equal(JSON.stringify(game.inspect().remaining),first);
+ assert.match(document.getElementById("message").textContent,/لا يوجد تبديل مفيد/);
+});
+test("shuffle refuses unequal seats and accepts real same-seat different-color swaps",()=>{
+ const {game}=launch();
+ const base=[["a",2,0,"h","right","coral",6],["b",2,2,"h","left","coral",16]];
+ game.seed({stage:73,remaining:[...base,["c",0,0,"h","right","sky",24]],
+   waiting:[{route:"coral",count:6}],tools:{shuffle:2}});
+ assert.equal(game.safeSwap(),null);
+ game.shuffle();
+ assert.equal(game.inspect().tools.shuffle,2);
+ game.seed({stage:73,remaining:[...base,["c",0,0,"h","right","sky",6]],
+   waiting:[{route:"coral",count:6}],tools:{shuffle:2}});
+ assert.equal(JSON.stringify(game.safeSwap()),JSON.stringify(["a","c"]));
+ game.shuffle();
+ assert.equal(game.inspect().tools.shuffle,1);
+ assert.equal(game.state().history,1);
+ assert.equal(game.inspect().remaining.find(b=>b[0]==="a")[5],"sky");
+ assert.equal(game.inspect().remaining.find(b=>b[0]==="c")[5],"coral");
+});
+test("a jam remains recoverable if earned coins can buy a usable VIP tool",()=>{
+ const {game,flush,document}=launch();
+ const trapped=[["a",2,0,"h","right","coral"],["b",2,2,"h","left","sky"]];
+ game.seed({stage:3,remaining:trapped,waiting:[{route:"coral",count:16}],
+  tools:{sort:0,shuffle:0,vip:0},coins:30});
+ game.check();
+ flush(6);
+ assert.equal(game.state().phase,"play");
+ assert.match(document.getElementById("message").textContent,/المتجر/);
+ game.credit(0);
+ game.check();
+ flush(1);
+ assert.equal(game.state().phase,"lost","A truly unrecoverable blocked board eventually loses");
 });
