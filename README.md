@@ -1,5 +1,15 @@
 # Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 72 مرحلة)
 
+## Polished arcade 3D update — bus-body fidelity and input feedback
+
+- Reworked the actual WebGL/Canvas3D bus mesh with an original octagonal/bevelled body and roof, side window bands, wheel hubs, windshield, headlamps, bumper and reflective trim. These are real scene polygons rather than an image pasted over the screen.
+- Improved station legibility: three compact color-and-count indicators display the next passenger groups while the lower mobile queue list stays out of the way.
+- Added an on-road direction preview for hovered/keyboard-selected buses; blocked bus taps now highlight the obstructed bus and its obstacle directly in 3D for a short pulse.
+- Made boarding more responsive by moving up to four riders per 150 ms tick instead of two riders per 180 ms. Each bus still has the existing 16 seats; no new capacities are claimed.
+- Added subtle asphalt markings, greener 3D scenery and an optional sky-to-grass gradient for software Canvas3D, preserving a color-safe fallback.
+- **Limitations:** these are original low-poly models, not the commercial game's 3D assets. Different 6/16/24 seat bus classes, tunnels, emergency timers, native app release and testing on real GPU devices remain future acceptance tasks. The existing 72 stages and save keys are unchanged.
+
+
 [رابط التشغيل المتوقع بعد تفعيل GitHub Pages](https://ibraheemodeh.github.io/-/) — هذا الرابط يتطلب إعداد GitHub Pages لأول مرة وقد لا يفتح قبل تفعيله. أو نزّل `index.html` وافتحه في المتصفح؛ الملف مستقل ولا يحتاج خادمًا أو اتصالًا بالإنترنت. يتضمن GitHub Actions كذلك ملفًا مضغوطًا باسم `Traffic-Twist-Offline` للتنزيل من تشغيل ناجح. المشروع مستقل ويستخدم رسومات وخرائط أصلية.
 
 ## اختبار واجهة 3D على المتصفح الحقيقي
