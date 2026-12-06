@@ -1110,7 +1110,7 @@ function mixedFleetChallenge(index){
   name:["موقف الأحجام","حركة المحطة","اندفاع الحافلات","أنفاق المدينة","ساعة الذروة","تحدي الإخلاء","سباق الطوارئ","محطة النهاية"][index],
   buses,queue:base.solution.map(id=>{const b=byId.get(id);return [b[5],b[6]]}),
   tunnel:reserve.length?{ids:reserve,after:1}:null,
-  timeLimit:index>=4?[210,240,210,270][index-4]:null,fleet:"mixed"
+  timeLimit:index>=4?[210,240,210,270][index-4]:null,fleet:"mixed",mystery:[]
  };
 }
 const LEVELS = [
