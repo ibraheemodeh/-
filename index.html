@@ -1418,7 +1418,7 @@ function render(){
  $("slotTool").disabled=slotUsed||phase!=="play";
  $("shop").disabled=phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
- if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[]);
+ if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[],!!level.tunnel);
  saveRun();
 }
 
@@ -1962,7 +1962,7 @@ class TrafficWebGLWorld {
  vehicle(bus,ox,up,oz){
   const angle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2}[bus[4]];
   const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
-  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7",seats=busSeats(bus);
+  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7",seats=[6,16,24].includes(bus[6])?bus[6]:16;
   const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
   const curve=(x,y,z,w,h,d,r,color)=>this.software?this.box(x,y+up,z,w,h,d,color,angle,ox,oz):this.beveled(x,y+up,z,w,h,d,r,color,angle,ox,oz);
   cube(.05,.005,.07,1.94,.014,1.01,"#365166");
@@ -2026,6 +2026,15 @@ class TrafficWebGLWorld {
    this.box(0,0,v,n-.14,.014,.025,"#b1bfc7");
   }
   const edge=n/2+.075;
+  // The tunnel is real reserve state; this adds a 3D entrance without
+  // bypassing the game's collision or bus dispatch rules.
+  if(this.portal){
+   this.box(0,.015,-edge-.21,1.5,.12,.62,"#3b5369");
+   this.box(-.66,.43,-edge-.21,.23,.85,.62,"#5f7991");
+   this.box(.66,.43,-edge-.21,.23,.85,.62,"#5f7991");
+   this.box(0,.91,-edge-.21,1.56,.21,.62,"#80a4b8");
+   this.box(0,.49,-edge-.33,1.02,.72,.08,"#253f56");
+  }
   this.box(0,.025,-edge,n+.39,.16,.19,"#eee9d0");
   this.box(0,.025,edge,n+.39,.16,.19,"#eee9d0");
   this.box(-edge,.025,0,.19,.16,n+.4,"#eee9d0");
@@ -2080,8 +2089,8 @@ class TrafficWebGLWorld {
   }
   return null;
  }
- setState(buses,size,palette,blocked,mystery=[]){
-  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);
+ setState(buses,size,palette,blocked,mystery=[],portal=false){
+  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);this.portal=portal;
   if(this.moving&&!this.buses.some(b=>b[0]===this.moving.id))this.moving=null;
   this.schedule();
  }
@@ -2170,7 +2179,7 @@ function syncWebGLMode(enabled){
  $("cameraQuick").disabled=!active;
  $("zoomQuick").disabled=!active;
  $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
- if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[]);
+ if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[],!!LEVELS[stage].tunnel);
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();
