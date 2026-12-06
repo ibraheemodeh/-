@@ -1088,6 +1088,19 @@ function rushChallenge(index){
  }
  throw Error("Failed to construct traffic rush stage "+index);
 }
+/* A new mixed-fleet series; existing 72 levels stay identical. */
+function mixedFleetChallenge(index){
+ const base=rushChallenge(index+32),seats=[6,16,24];
+ const buses=base.buses.map((b,j)=>[...b,seats[(j+index*2)%3]]);
+ const byId=new Map(buses.map(b=>[b[0],b]));
+ const reserve=index%2===0?base.solution.slice(-2):[];
+ return {...base,
+  name:["موقف الأحجام","حركة المحطة","اندفاع الحافلات","أنفاق المدينة","ساعة الذروة","تحدي الإخلاء","سباق الطوارئ","محطة النهاية"][index],
+  buses,queue:base.solution.map(id=>{const b=byId.get(id);return [b[5],b[6]]}),
+  tunnel:reserve.length?{ids:reserve,after:1}:null,
+  timeLimit:index>=4?[210,240,210,270][index-4]:null,fleet:"mixed"
+ };
+}
 const LEVELS = [
  ...BASE_LEVELS,
  ...["mirror","rotate"].flatMap(mode=>BASE_LEVELS.map(level=>({
@@ -1101,7 +1114,8 @@ const LEVELS = [
  }))),
  ...Array.from({length:16},(_,i)=>generatedChallenge(i)),
  ...Array.from({length:12},(_,i)=>denseChallenge(i)),
- ...Array.from({length:20},(_,i)=>rushChallenge(i))
+ ...Array.from({length:20},(_,i)=>rushChallenge(i)),
+ ...Array.from({length:8},(_,i)=>mixedFleetChallenge(i))
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#fb5d65"},sky:{name:"سماء",symbol:"●",color:"#369eea"},amber:{name:"عسل",symbol:"▲",color:"#ffca38"},leaf:{name:"ورق",symbol:"✦",color:"#55cc6d"},rose:{name:"ورد",symbol:"♥",color:"#f65bb4"},violet:{name:"ليل",symbol:"⬟",color:"#ae69e7"},mint:{name:"نعناع",symbol:"✚",color:"#28cdd2"},gold:{name:"شمس",symbol:"☀",color:"#ffc947"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#eff7ff"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -1110,8 +1124,13 @@ const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 "use strict";
 const $ = id => document.getElementById(id);
 const CAPACITY = 16;
+const ALLOWED_SEATS=[6,16,24];
+function busSeats(bus){return ALLOWED_SEATS.includes(bus?.[6])?bus[6]:CAPACITY}
+function queueGroup(entry){return typeof entry==="string"?{route:entry,count:CAPACITY}:{route:entry[0],count:entry[1]}}
+function routeTotal(queue){return queue.reduce((total,entry)=>total+queueGroup(entry).count,0)}
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
 const RUN_KEY = "trafficTwistRunV1";
+let tunnelPending=[],timeLeftMs=0,stageClock=null,lastClockTick=0;
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 let bestStars = {}, assistSpent = 0, hintsTaken = 0, history = [];
@@ -1132,7 +1151,7 @@ function saveMeta(){
 function saveRun(){
  try {
   if(phase!=="play"){localStorage.removeItem(RUN_KEY);return}
-  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,bayLimit,slotUsed,moves,tools,assistSpent,hintsTaken}));
+  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,tunnelPending,timeLeftMs:Math.ceil(timeLeftMs),bayLimit,slotUsed,moves,tools,assistSpent,hintsTaken}));
  } catch(e) {}
 }
 function resumeRun(){
@@ -1140,15 +1159,18 @@ function resumeRun(){
   const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");
   if(!d||d.v!==1||!Number.isInteger(d.stage)||d.stage<0||d.stage>unlocked||d.stage>=LEVELS.length)return false;
   const source=LEVELS[d.stage],sourceIds=new Map(source.buses.map(b=>[b[0],b]));
-  const legalRoutes=new Set(source.queue),seenIds=new Set(),seenSlots=new Set();
+  const legalRoutes=new Set(source.buses.map(b=>b[5])),seenIds=new Set(),seenSlots=new Set();
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
   if(!Number.isInteger(d.bayLimit)||![4,5,6,7].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit>=5))return false;
   if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
-  if(d.remaining.some(b=>!Array.isArray(b)||b.length!==6||!sourceIds.has(b[0])||seenIds.has(b[0])||b.slice(1,5).some((v,i)=>v!==sourceIds.get(b[0])[i+1])||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
-  if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>CAPACITY))return false;
-  if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>CAPACITY||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
+  if(d.remaining.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
+  if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>24))return false;
+  if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>(b.capacity||CAPACITY)||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
   if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
+  if(d.tunnelPending!==undefined&&(!Array.isArray(d.tunnelPending)||d.tunnelPending.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||seenIds.has(b[0])||(seenIds.add(b[0]),false))))return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
+  tunnelPending=(d.tunnelPending||[]).map(b=>b.slice());
+  timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number(d.timeLeftMs)||source.timeLimit*1000)):0;
   bayLimit=d.bayLimit;slotUsed=d.slotUsed;moves=d.moves;tools={...d.tools};phase="play";vipPicking=false;moving=false;
  assistSpent=Number.isInteger(d.assistSpent)&&d.assistSpent>=0?d.assistSpent:0;
  hintsTaken=Number.isInteger(d.hintsTaken)&&d.hintsTaken>=0?d.hintsTaken:0;
