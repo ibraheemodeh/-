@@ -41,6 +41,11 @@ test("street waypoints stay outside the occupied puzzle grid after the exit",()=
     "Street waypoint crossed board for "+dir);
  }
 });
+test("collision distance follows actual first obstacle instead of a fixed shake",()=>{
+ assert.match(js,/function collisionApproach\(bus,obstacle\)/);
+ assert.match(js,/const approach=collisionApproach\(bus,obstacle\)/);
+ assert.match(js,/trafficWorld3D\.pulseBlock\(bus\[0\],obstacle\?\.\[0\],approach,hitMs\)/);
+});
 test("VIP bypasses collision geometry without altering the street route rules",()=>{
  const path=streetWaypoints(board,source,destinations,"right",true);
  assert.equal(path.length,3);
@@ -52,5 +57,5 @@ test("blocked collision doesn't mutate game state while an accepted departure re
  assert.match(js,/return;\s*}\s*const slot=vip\?-1:firstOpenBay\(\)/);
  assert.match(js,/if\(!vip&&slot<0\)/);
  assert.match(js,/parked\.push\(\{route:bus\[5\],need:busSeats\(bus\),capacity:busSeats\(bus\),vip,slot\}\)/);
- assert.match(js,/Math\.sin\(Math\.PI\*hit\)\*\.22/);
+ assert.match(js,/Math\.sin\(Math\.PI\*hit\)\*this\.blockBump\.steps/);
 });
