@@ -56,7 +56,7 @@ test("exiting buses reserve their actual parking slot until their departure ends
 });
 test("mobile starts with battery-efficient raised 2.5D; real 3D is user-selectable",()=>{
  assert.match(html,/id="fever3d"/);
- assert.match(src,/el\("fever3d"\)\.addEventListener\("click"/);
+ assert.match(html,/el\("fever3d"\)\.addEventListener\("click"/);
  assert.match(src,/viewMode=lowPower\|\|window\.matchMedia/);
  assert.match(src,/const compact=\.79/);
  assert.match(src,/powerPreference:"low-power"/);
