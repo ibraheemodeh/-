@@ -72,7 +72,7 @@ with sync_playwright() as browser_api:
             assert page.evaluate("remaining.some(b=>b[0]===window.__collisionBusId)")
             assert page.locator("#board .bus.blocked").count()==1
             page.screenshot(path=str(OUT/"bus_blocked_impact.png"),full_page=True)
-            page.wait_for_timeout(620)
+            page.wait_for_timeout(1000)
             assert page.evaluate("moves")==0
             assert page.evaluate("remaining.some(b=>b[0]===window.__collisionBusId)")
             # A free bus drives along the peripheral street to a reserved bay.
