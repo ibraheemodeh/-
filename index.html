@@ -1351,6 +1351,17 @@ body[data-theme="night"][data-layout="arcade"] .toolbar .tool{
 .pick-bus .pick-arrow{display:grid;place-items:center;min-width:25px;min-height:25px;border-radius:8px;background:#174762;color:#fff;font-weight:1000;font-size:20px;line-height:1;text-shadow:0 1px #0008;box-shadow:inset 0 1px #ffffff52}
 body[data-theme="night"] .pick-bus .pick-arrow{background:#b7ebfc;color:#20465c}
 @media(max-width:355px){.pick-bus .pick-arrow{min-width:20px;min-height:22px;font-size:15px}}
+/* Lightweight collision impact and a compositor-only street-trip sprite. */
+.bus.illustrated.blocked{animation:impact-return .5s ease-out both}
+@keyframes impact-return{
+  0%,100%{transform:translate(0,0)}
+  37%{transform:translate(var(--bump-x,8px),var(--bump-y,0px))}
+  55%{transform:translate(calc(var(--bump-x,8px)*.6),calc(var(--bump-y,0px)*.6))}
+  72%{transform:translate(calc(var(--bump-x,8px)*-.12),calc(var(--bump-y,0px)*-.12))}
+}
+.travel-bus.illustrated{position:fixed!important;display:block!important;will-change:transform;opacity:1;z-index:500!important}
+.travel-bus.illustrated .vehicle-art{filter:drop-shadow(0 3px 4px #1d385675)}
+@media(prefers-reduced-motion:reduce){.bus.illustrated.blocked{animation:none!important}}
 </style>
 </head>
 <body data-layout="arcade">
@@ -1620,6 +1631,18 @@ function blockerFor(bus){
  const [dy,dx]={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]}[dir];
  while(y>=0&&y<size&&x>=0&&x<size){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
  return null;
+}
+/* Distance to the FIRST vehicle in the same exit lane, in grid cells.
+   Animate across empty cells before contact, then return without moving state. */
+function collisionApproach(bus,obstacle){
+ if(!obstacle)return .2;
+ const [,r,c,axis,dir]=bus,occupied=cells(obstacle);
+ let gap=0;
+ if(dir==="right")gap=Math.min(...occupied.map(v=>v[1]))-(c+(axis==="h"?2:1));
+ if(dir==="left")gap=(c-1)-Math.max(...occupied.map(v=>v[1]));
+ if(dir==="down")gap=Math.min(...occupied.map(v=>v[0]))-(r+(axis==="v"?2:1));
+ if(dir==="up")gap=(r-1)-Math.max(...occupied.map(v=>v[0]));
+ return Math.max(.2,Math.min(LEVELS[stage].size||5,Math.max(0,gap)+.20));
 }
 function clearExit(bus){return !blockerFor(bus)}
 function firstOpenBay(){
@@ -1910,6 +1933,7 @@ function releaseTunnelWave(){
 
 function start(index){
  clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;moving=false;
+ if(trafficWorld3D){trafficWorld3D.moving=null;trafficWorld3D.blockBump=null;trafficWorld3D.schedule()}
  stage=index;
  const scenario=LEVELS[index],held=new Set(scenario.tunnel?.ids||[]);
  remaining=scenario.buses.filter(b=>!held.has(b[0])).map(b=>b.slice());
@@ -1921,6 +1945,51 @@ function start(index){
  hideModal();closeBusPicker();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
  render();beginEmergencyClock();scheduleBoarding();
 }
+/* Street route outside the puzzle board: start, exit arrow edge, follow
+   the perimeter lane and pull into the selected unoccupied parking bay. */
+function streetWaypoints(boardRect,fromRect,toRect,direction,vip=false){
+ const start={x:fromRect.left+fromRect.width/2,y:fromRect.top+fromRect.height/2};
+ const goal={x:toRect.left+toRect.width/2,y:toRect.top+toRect.height/2};
+ if(vip)return [start,{x:start.x,y:start.y-42},goal];
+ const pad=Math.max(12,Math.min(34,boardRect.width*.065));
+ const topLane=Math.min(boardRect.top-pad,toRect.top-pad);
+ const edge={
+  right:{x:boardRect.right+pad,y:start.y},
+  left:{x:boardRect.left-pad,y:start.y},
+  up:{x:start.x,y:boardRect.top-pad},
+  down:{x:start.x,y:boardRect.bottom+pad}
+ }[direction];
+ const path=[start,edge];
+ if(direction==="down"){
+  const side=goal.x>boardRect.left+boardRect.width/2?boardRect.right+pad:boardRect.left-pad;
+  path.push({x:side,y:edge.y},{x:side,y:topLane});
+ }else path.push({x:edge.x,y:topLane});
+ path.push({x:goal.x,y:topLane},{x:goal.x,y:toRect.top-6},goal);
+ return path.filter((p,i)=>i===0||Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y)>.5);
+}
+function streetKeyframes(path,rect,direction,targetWidth){
+ const angle0={right:0,left:180,down:90,up:-90}[direction];
+ const endScale=Math.max(.38,Math.min(.78,targetWidth/Math.max(1,rect.width)*.85));
+ const distance=path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0)||1;
+ let progress=0;
+ return path.map((p,i)=>{
+  if(i)progress+=Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y);
+  const toward=path[Math.min(i+1,path.length-1)],from=path[Math.max(0,i-1)];
+  const heading=i===0?angle0:i===path.length-1?0:Math.atan2(toward.y-from.y,toward.x-from.x)*180/Math.PI;
+  return {offset:i===path.length-1?1:progress/distance,
+   transform:`translate(${(p.x-path[0].x).toFixed(1)}px,${(p.y-path[0].y).toFixed(1)}px) rotate(${(heading-angle0).toFixed(1)}deg) scale(${(1+(endScale-1)*progress/distance).toFixed(3)})`,
+   opacity:1};
+ });
+}
+function boardVehicleRect(bus,button){
+ const dom=button.getBoundingClientRect(),world=trafficWorld3D;
+ if(!isWebGLWorld())return dom;
+ const screen=$("world3d").getBoundingClientRect();world.camera();
+ const [x,,z]=world.coordinates(bus),[px,py]=world.projection(x,.95,z);
+ const cell=Math.max(22,screen.width/(LEVELS[stage].size||5));
+ const width=cell*(bus[3]==="h"?1.55:.82),height=cell*(bus[3]==="v"?1.55:.82);
+ return {left:screen.left+px-width/2,top:screen.top+py-height/2,width,height,right:screen.left+px+width/2,bottom:screen.top+py+height/2};
+}
 function dispatch(bus,button){
  if(phase!=="play"||moving)return;
  const vip=vipPicking;
@@ -1928,59 +1997,58 @@ function dispatch(bus,button){
  if(!vip&&!clearExit(bus)){
   playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
-  button.style.setProperty("--bump-x",bus[4]==="right"?"6px":bus[4]==="left"?"-6px":"0px");
-  button.style.setProperty("--bump-y",bus[4]==="down"?"6px":bus[4]==="up"?"-6px":"0px");
-  button.classList.add("blocked");other?.classList.add("obstacle");
-  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0]);
-  say(`الطريق محجوب بحافلة ${ROUTES[obstacle[5]].name}. حرّكها أولًا.`);
-  setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
+  const approach=collisionApproach(bus,obstacle);
+  const push=$("board").getBoundingClientRect().width/(LEVELS[stage].size||5)*approach;
+  const hitMs=Math.round(Math.max(500,Math.min(920,500+approach*140)));
+  const dx=bus[4]==="right"?push:bus[4]==="left"?-push:0;
+  const dy=bus[4]==="down"?push:bus[4]==="up"?-push:0;
+  button.style.setProperty("--bump-x",dx+"px");button.style.setProperty("--bump-y",dy+"px");
+  button.classList.remove("blocked");void button.offsetWidth;button.classList.add("blocked");
+  button.style.animationDuration=hitMs+"ms";
+  other?.classList.add("obstacle");
+  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0],approach,hitMs);
+  say(`💥 اصطدم الباص بحافلة ${ROUTES[obstacle[5]].name} وعاد إلى مكانه. حرّك الحافلة المعيقة أولاً.`);
+  setTimeout(()=>{button.classList.remove("blocked");button.style.animationDuration="";other?.classList.remove("obstacle")},hitMs+25);
+  return;
  }
- if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
+ const slot=vip?-1:firstOpenBay();
+ if(!vip&&slot<0){say("🅿️ جميع المواقف ممتلئة. لن يتحرك الباص حتى يتوفر موقف.");return}
  recordHistory();moving=true;playSound(vip?"vip":"move");
- const active3D=isWebGLWorld();
- const reducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- if(active3D&&!reducedMotion)trafficWorld3D.depart(bus,vip);
- const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
- const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
- const goal=destination?.getBoundingClientRect();
- const reduced=reducedMotion;
- const fly=!!(goal&&button.animate&&!reduced&&!active3D);
- let travelDuration=active3D&&!reduced?860:380;
+ const active3D=isWebGLWorld(),reduced=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ const boardRect=$("board").getBoundingClientRect();
+ const destination=vip?$("vipBay"):[...$("bays").children][slot];
+ const goal=destination?.getBoundingClientRect(),rect=boardVehicleRect(bus,button);
+ const fly=!!(goal&&button.animate&&!reduced);
+ let travelDuration=reduced?380:860;
+ if(active3D&&!reduced)trafficWorld3D.depart(bus,vip);
  if(fly){
-  const ghost=button.cloneNode(true);ghost.classList.add("travel-bus");ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
-  ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;z-index:60;pointer-events:none;transform-origin:center`;
-  document.body.append(ghost);travelGhost=ghost;button.style.visibility="hidden";destination.classList.add("receiving");
-  const dx=goal.left+goal.width/2-rect.left-rect.width/2,dy=goal.top+goal.height/2-rect.top-rect.height/2;
-  const edge={
-   right:[boardRect.right-rect.left+12,0],left:[boardRect.left-rect.right-12,0],
-   down:[0,boardRect.bottom-rect.top+12],up:[0,boardRect.top-rect.bottom-12]
-  }[bus[4]];
-  // Exit in the arrow direction, turn toward the station, then enter the bay.
-  const exitPoint=vip?[dx*.28,dy*.28-42]:edge;
-  const turnPoint=vip?[dx*.65,dy*.58-52]:[edge[0]+(dx-edge[0])*.45,edge[1]+(dy-edge[1])*.45];
-  const animation=ghost.animate([
-   {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
-   {transform:`translate(${exitPoint[0]}px,${exitPoint[1]}px) scale(.95)`,opacity:1,offset:.33},
-   {transform:`translate(${turnPoint[0]}px,${turnPoint[1]}px) scale(.77)`,opacity:1,offset:.68},
-   {transform:`translate(${dx}px,${dy}px) scale(.51)`,opacity:.12,offset:1}
-  ],{duration:860,easing:"cubic-bezier(.2,.7,.22,1)",fill:"forwards"});
-  animation.onfinish=()=>{ghost.remove();if(travelGhost===ghost)travelGhost=null};
-  travelDuration=860;
- }else{
-  const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
-  button.style.setProperty("--travel",travel+"px");
-  button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
+  const ghost=button.cloneNode(true);
+  ghost.classList.add("travel-bus");
+  ghost.classList.remove("is-blocked","tutorial","blocked","depart-right","depart-left","depart-up","depart-down");
+  ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
+  ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;pointer-events:none;transform-origin:center;z-index:500`;
+  document.body.append(ghost);travelGhost=ghost;destination.classList.add("receiving");
+  if(active3D){trafficWorld3D.moving.ghost=true;trafficWorld3D.schedule()}
+  else button.style.visibility="hidden";
+  const path=streetWaypoints(boardRect,rect,goal,bus[4],vip);
+  const frames=streetKeyframes(path,rect,bus[4],goal.width);
+  const length=path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);
+  travelDuration=vip?950:Math.round(Math.max(1050,Math.min(1650,720+length*.60)));
+  ghost.animate(frames,{duration:travelDuration,easing:"linear",fill:"forwards"});
+ }else if(!active3D){
+  const distance={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
+  button.style.setProperty("--travel",distance+"px");button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
  }
- say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تتحرك إلى الموقف...");
+ say(vip?"🚁 المروحية تنقل الباص إلى موقف VIP...":"🚌 الباص يسير على الشارع إلى الموقف "+(slot+1)+"...");
  travelTimer=setTimeout(()=>{
   travelGhost?.remove();travelGhost=null;destination?.classList.remove("receiving");
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
-  parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot:vip?-1:firstOpenBay()});
-  const arrivedFromTunnel=releaseTunnelWave();
+  parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot});
+  const emerged=releaseTunnelWave();
   if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
   moves++;moving=false;playSound("park");
-  say(arrivedFromTunnel?`🚇 وصلت الحافلة وخرج ${arrivedFromTunnel} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+  say(emerged?`🚇 وصلت الحافلة وخرج ${emerged} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`🅿️ وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف ${slot+1}.`);
   render();scheduleBoarding();checkState();
  },travelDuration);
 }
@@ -2518,9 +2586,17 @@ class TrafficWebGLWorld {
   }
   for(const bus of this.buses){
    const active=this.moving&&this.moving.id===bus[0];
+   if(active&&this.moving.ghost)continue;
    const p=active?Math.min(1,(now-this.moving.start)/this.moving.duration):0;
    if(p>.94)continue;
-   const [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   let [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   const hit=this.blockBump?.id===bus[0]?(now-this.blockBump.start)/this.blockBump.duration:2;
+   if(hit>=0&&hit<=1){
+    const delta=Math.sin(Math.PI*hit)*this.blockBump.steps;
+    const dir=bus[4];
+    x+=dir==="right"?delta:dir==="left"?-delta:0;
+    z+=dir==="down"?delta:dir==="up"?-delta:0;
+   }
    const spawn=this.tunnelSpawn?.ids.has(bus[0])?Math.min(1,Math.max(0,(now-this.tunnelSpawn.start)/this.tunnelSpawn.duration)):1;
    this.vehicle(bus,x,y-(1-spawn)*.66,z);
   }
@@ -2557,13 +2633,13 @@ class TrafficWebGLWorld {
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
- pulseBlock(id,obstacle=null){this.blockFlash={id,obstacle,until:performance.now()+650};this.schedule()}
+ pulseBlock(id,obstacle=null,steps=.22,duration=500){const now=performance.now();this.blockFlash={id,obstacle,until:now+duration};this.blockBump={id,start:now,duration,steps};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
-  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
+  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.blockBump&&now<this.blockBump.start+this.blockBump.duration)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
  }
  drawSoftware(){
   const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;

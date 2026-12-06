@@ -58,6 +58,39 @@ with sync_playwright() as browser_api:
             page.screenshot(path=str(OUT/"vehicle_roof_390_2d.png"),full_page=True)
             page.locator("#viewQuick").click()
             assert page.evaluate("viewMode")=="3d"
+            # A blocked move is a physical bump-return, not a spent turn.
+            page.evaluate("""() => {
+              for(let i=0;i<15&&!remaining.some(b=>!clearExit(b));i++)start(i);
+              const b=remaining.find(b=>!clearExit(b));
+              if(!b)throw Error('No obstructed bus in test stages');
+              const button=[...document.querySelectorAll('#board .bus')]
+                .find(el=>el.dataset.busId===b[0]);
+              window.__collisionBusId=b[0];
+              dispatch(b,button);
+            }""")
+            assert page.evaluate("moves")==0
+            assert page.evaluate("remaining.some(b=>b[0]===window.__collisionBusId)")
+            assert page.locator("#board .bus.blocked").count()==1
+            page.screenshot(path=str(OUT/"bus_blocked_impact.png"),full_page=True)
+            page.wait_for_timeout(1000)
+            assert page.evaluate("moves")==0
+            assert page.evaluate("remaining.some(b=>b[0]===window.__collisionBusId)")
+            # A free bus drives along the peripheral street to a reserved bay.
+            page.evaluate("""() => {
+              const b=remaining.find(clearExit);
+              if(!b)throw Error('No clear bus to dispatch');
+              const button=[...document.querySelectorAll('#board .bus')]
+                .find(el=>el.dataset.busId===b[0]);
+              dispatch(b,button);
+            }""")
+            assert page.evaluate("moving") is True
+            assert page.locator(".travel-bus").count()==1
+            page.wait_for_timeout(470)
+            page.screenshot(path=str(OUT/"bus_street_journey.png"),full_page=True)
+            page.wait_for_timeout(1550)
+            assert page.evaluate("moves")==1
+            assert page.evaluate("moving") is False
+            assert page.locator(".travel-bus").count()==0
         assert not errors,(width,errors)
         print("PASS",width,"arcade composition, no overflow, levels and layout toggle")
         page.close()
