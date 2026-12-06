@@ -56,7 +56,7 @@ function launch(initialCache=new Map()){
  };
  const context={
   document,localStorage,
-  window:{matchMedia:()=>({matches:true})},
+  window:{matchMedia:query=>({matches:query.includes("prefers-reduced-motion")})},
   setTimeout:(callback)=>{const item={callback,canceled:false};tasks.push(item);return item},
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
