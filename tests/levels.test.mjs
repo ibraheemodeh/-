@@ -160,7 +160,7 @@ test("20 original 9x9 rush puzzles have 22–30 buses and verified legal exit pl
  }
  assert.equal(geometries.size,20);
  const duplicate=JSON.parse(JSON.stringify(vm.runInNewContext(code.slice(start,finish)+"\nLEVELS")));
- assert.deepEqual(duplicate.slice(52),rush,"Rush stages must be repeatable after refresh");
+ assert.deepEqual(duplicate.slice(52,72),rush,"Rush stages must be repeatable after refresh");
 });
 
 test("mystery buses appear only in five later rush levels and use real bus ids",()=>{
