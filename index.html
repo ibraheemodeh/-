@@ -1175,11 +1175,26 @@ function resumeRun(){
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
   if(!Number.isInteger(d.bayLimit)||![4,5,6,7].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit>=5))return false;
   if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
-  if(d.remaining.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
+  // A shuffle booster can legitimately swap routes, but cannot alter a vehicle's
+  // identity, grid geometry or seating capacity.
+  if(d.remaining.some(b=>{
+   if(!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0]))return true;
+   const original=sourceIds.get(b[0]);
+   if(b.length!==original.length||b.slice(0,5).some((v,i)=>v!==original[i])||b[6]!==original[6]||!legalRoutes.has(b[5]))return true;
+   seenIds.add(b[0]);return false;
+  }))return false;
   if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>24))return false;
   if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>(b.capacity||CAPACITY)||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
   if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
   if(d.tunnelPending!==undefined&&(!Array.isArray(d.tunnelPending)||d.tunnelPending.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||seenIds.has(b[0])||(seenIds.add(b[0]),false))))return false;
+  // A valid saved board must still have exactly enough riders of each color to
+  // fill every active, parked and tunnel-reserved bus. This catches corrupted
+  // saves and impossible mixed-capacity shuffles before resuming the game.
+  const balance=new Map([...legalRoutes].map(route=>[route,0]));
+  for(const b of [...d.remaining,...(d.tunnelPending||[])])balance.set(b[5],balance.get(b[5])+busSeats(b));
+  for(const b of d.parked)balance.set(b.route,balance.get(b.route)+b.need);
+  for(const g of d.waiting)balance.set(g.route,balance.get(g.route)-g.count);
+  if([...balance.values()].some(count=>count!==0))return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
   tunnelPending=(d.tunnelPending||[]).map(b=>b.slice());
   timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number.isFinite(d.timeLeftMs)?d.timeLeftMs:source.timeLimit*1000)):0;
@@ -1748,9 +1763,15 @@ function sortQueue(){
 }
 function shuffleBuses(){
  if(stage<2||tools.shuffle<1||phase!=="play"||moving)return;
- const target=remaining.find(b=>b[5]===waiting[0]?.route&&!clearExit(b));
- const free=remaining.find(b=>b!==target&&clearExit(b));
- if(!target||!free){say("لا توجد حافلة محجوبة باللون المطلوب لتبديلها الآن.");return}
+ // In mixed-fleet stages swapping different seat counts would leave the
+ // passenger queue mathematically impossible (e.g. 6 riders for a 24-seat bus).
+ const targetCandidates=remaining.filter(b=>b[5]===waiting[0]?.route&&!clearExit(b));
+ let target=null,free=null;
+ for(const candidate of targetCandidates){
+  const partner=remaining.find(b=>b!==candidate&&clearExit(b)&&busSeats(b)===busSeats(candidate));
+  if(partner){target=candidate;free=partner;break}
+ }
+ if(!target||!free){say("لا يوجد تبديل آمن الآن: يجب أن تكون الحافلتان بنفس سعة الركاب.");return}
  recordHistory();[target[5],free[5]]=[free[5],target[5]];tools.shuffle--;assistSpent++;saveMeta();
  playSound("tool");say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
@@ -1785,7 +1806,7 @@ document.addEventListener("keydown",event=>{
 });
 $("restart").onclick=()=>start(stage);
 $("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];bestStars={};tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
-$("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. غادرت الحافلة عند اكتمال 16 راكبًا. الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
+$("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. تغادر الحافلة عند اكتمال سعتها (6 أو 16 أو 24 راكبًا بحسب نوعها). الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
