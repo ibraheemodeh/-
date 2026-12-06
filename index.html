@@ -2053,9 +2053,10 @@ body[data-layout="arcade"][data-design="fever"] .top-actions>.icon-toggle,
 body[data-layout="arcade"][data-design="fever"] .top-actions>.sound-toggle,
 body[data-layout="arcade"][data-design="fever"] .top-actions>.theme-toggle{display:none!important}
 body[data-layout="arcade"][data-design="fever"] .top-actions{position:absolute!important;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none}
+body[data-layout="arcade"][data-design="fever"] .top-actions{z-index:1!important}
 body[data-layout="arcade"][data-design="fever"] .top-actions .level{
  position:static!important;transform:none!important;pointer-events:auto;
- width:auto;min-width:145px;max-width:58%;height:auto;padding:1px 9px!important;
+ width:auto;min-width:0!important;max-width:42vw!important;height:auto;padding:1px 9px!important;
  border:none!important;background:none!important;box-shadow:none!important;
  color:#fff!important;-webkit-text-stroke:.65px #2c3948;font-size:clamp(17px,5vw,25px)!important;font-weight:1000;
  text-shadow:0 1px #263954,0 2px #172d48,0 0 2px #263954!important
@@ -2063,7 +2064,7 @@ body[data-layout="arcade"][data-design="fever"] .top-actions .level{
 body[data-layout="arcade"][data-design="fever"] .top-actions .level:before{content:'HARD';display:block;color:#ed2026;text-shadow:0 1px #291321;font-size:clamp(11px,2.8vw,15px);line-height:1}
 body[data-layout="arcade"][data-design="fever"] .top-actions .level:not(.is-hard):before{content:'LEVEL';color:#2083c0}
 body[data-layout="arcade"][data-design="fever"] .fever-control{
- display:grid!important;place-items:center;position:relative;z-index:6;
+ display:grid!important;place-items:center;position:relative;z-index:20!important;pointer-events:auto!important;
  border:3px solid #eaf9ff;width:42px;height:42px;min-width:42px;border-radius:50%;
  background:linear-gradient(#75d9fc 0%,#298de4 60%,#0c53a7 100%);
  box-shadow:inset 0 2px 2px #d3faff,0 3px 0 #0b3d7c,0 5px 7px #35567880;
