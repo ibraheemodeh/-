@@ -1,4 +1,13 @@
-# Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 72 مرحلة)
+# Traffic Twist — لعبة حركة الباص (نسخة تطويرية: 80 مرحلة)
+
+## Fleet & tunnel emergency gameplay — Stages 73–80
+
+- Eight new original **9×9 puzzles (stages 73–80)** preserve the prior 72 layouts and local save keys. Each uses buses with explicit **6, 16 or 24 passenger seats**. The queue group count, actual bus boarding, occupied bay remaining capacity, progress numerator and denominator, 2D/SVG seat badge and 3D roof markers all refer to the per-bus seat value. The old 72 stages retain their historical 16-seat behavior.
+- Stages **73, 75, 77, 79** have physical tunnel reserve vehicles: the two buses reserved in the tunnel are initially absent from the road, stored in saved state, and emerge after the first successful bus arrival. Their 3D emergence animation is visual only and cannot bypass game moves or collision detection. Undoing that dispatch restores the reserve.
+- Stages **77–80** have an emergency clock (210, 240, 210 and 270 seconds). When time reaches zero, the actual game enters its existing lost state. The clock is saved across reloads, is not rewound by Undo, resets when restarting, pauses while the tab is hidden, and stops on win/loss. The clock displays a stronger warning during the last 30 seconds.
+- The tunnel entrance is rendered as original WebGL/Canvas3D scenery. UI badges show tunnel reserve status and the emergency countdown, while existing modes, camera selection, boosters and bay unlocking remain available.
+- Test commands: `node --test tests/*.test.mjs` for the 80-stage gameplay/solver/unit suite; `python qa/mixed_fleet_smoke.py` for an optional Chromium integration smoke test (install Playwright and Chromium first).
+- Remaining release gates: inspect WebGL on real Android/iPhone GPU devices, refine native passenger 3D characters, prepare native mobile builds, set up GitHub Pages, and confirm any special rules against recorded reference-game footage. These scenarios are original mechanics, not copyrighted artwork or an assertion of exact source-game parity.
 
 ## Polished arcade 3D update — bus-body fidelity and input feedback
 
