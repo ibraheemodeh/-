@@ -2584,7 +2584,10 @@ function pauseFeverGame(){
  manualPause=true;clearTimeout(boardingTimer);clearTimeout(jamTimer);lastClockTick=Date.now();
  showModal("⏸️ اللعبة متوقفة","توقفت ساعة المرحلة وصعود الركاب حتى تضغط متابعة. يمكنك أخذ استراحة دون خسارة الوقت.","▶ متابعة اللعب",()=>{
   manualPause=false;lastClockTick=Date.now();hideModal();scheduleBoarding();checkState();
- });
+ },{label:"⚙️ الإعدادات",run:()=>{
+  manualPause=false;lastClockTick=Date.now();hideModal();scheduleBoarding();checkState();
+  $("compactSettings").click();
+ }});
 }
 function say(message){$("message").textContent=message}
 function normalBays(){return parked.filter(b=>!b.vip)}
