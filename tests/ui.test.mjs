@@ -219,7 +219,7 @@ test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",
 });
 
 test("2026 arcade skin uses a full screen reference-style composition without replacing game logic",()=>{
- assert.match(html,/<body data-layout="arcade">/);
+ assert.match(html,/<body data-layout="arcade" data-design="fever">/);
  assert.match(html,/id="layoutToggle"[^>]*aria-pressed="true"/);
  assert.match(js,/function applyVisualLayout\(mode\)/);
  assert.match(js,/trafficTwistArcadeLayoutV1/);
@@ -230,4 +230,18 @@ test("2026 arcade skin uses a full screen reference-style composition without re
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(css,/@media\(min-width:950px\)/);
  assert.match(css,/prefers-reduced-motion:reduce/);
+});
+
+test("fever reference theme renders actual queue and a real pause without changing 80 stages",()=>{
+ assert.match(html,/data-design="fever"/);
+ assert.match(js,/function renderFeverCrowd\(\)/);
+ assert.match(js,/const total=waiting\.reduce\(/);
+ assert.match(js,/if\(manualPause\)\{lastClockTick=now;return\}/);
+ assert.match(js,/function pauseFeverGame\(\)/);
+ assert.match(js,/if\(manualPause\)return;/);
+ assert.match(html,/id="feverRestart"/);
+ assert.match(html,/id="feverPause"/);
+ assert.match(html,/id="feverShop"/);
+ assert.match(html,/id="compactStyle"/);
+ assert.match(css,/data-design="fever"/);
 });
