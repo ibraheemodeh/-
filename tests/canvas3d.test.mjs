@@ -80,3 +80,15 @@ test("CPU renderer skips back-facing surfaces and throttles animated frames",()=
  scene.draw(1090);
  assert.ok(paints.length>second);
 });
+
+test("CPU renderer draws octagonal bus surfaces and block-hit flash",()=>{
+ const {scene}=cpuWorld();
+ scene.setState([bus],5,{coral:"#fb5d65"},[]);
+ scene.draw(1000);
+ assert.equal(typeof scene.beveled,"function");
+ assert.ok(scene.points.length/9>150,"3D geometry must use detailed bus faces");
+ scene.pulseBlock("a");
+ assert.equal(scene.blockFlash.id,"a");
+ scene.draw(1050);
+ assert.ok(scene.points.every(Number.isFinite));
+});

@@ -186,3 +186,15 @@ test("3D zoom is an accessible optional control adjacent to the camera",()=>{
  assert.match(js,/\$\("zoomQuick"\)\.onclick/);
  assert.match(css,/#zoomQuick:not\(:disabled\)/);
 });
+
+test("polished 3D buses have real rounded hulls and route feedback",()=>{
+ assert.match(js,/beveled\(x,y,z,w,h,d,r,color/);
+ assert.match(js,/this\.beveled\(x,y\+up,z,w,h,d,r,color,angle,ox,oz\)/);
+ assert.match(js,/curve\(0,\.45,0,1\.82,\.59,\.81/);
+ assert.match(js,/this\.box\(x,\.045,z/);
+ assert.match(js,/function animateBoarding\(group,bus,amount/);
+ assert.match(js,/Math\.min\(4,group\.count,bus\.need\)/);
+ assert.match(js,/pulseBlock\(id,obstacle=null\)/);
+ assert.match(css,/\.queue-peek-group\.is-next/);
+ assert.match(html,/id="queuePeek"/);
+});
