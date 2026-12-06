@@ -370,7 +370,8 @@ test("seven visual bays keep three locked slots until unlocked",()=>{
  const {game,document}=launch();
  const markup=()=>document.getElementById("bays").innerHTML;
  assert.equal((markup().match(/class="bay locked"/g)||[]).length,3);
- assert.equal((markup().match(/class="bay empty"/g)||[]).length,4);
+ assert.equal((markup().match(/class="bay empty(?: awaiting)?\s*"/g)||[]).length,4);
+ assert.match(markup(),/class="bay empty awaiting"/,"The next available bay should be visually highlighted");
  game.extraBay();
  assert.equal(game.state().slots,5);
  assert.equal((markup().match(/class="bay locked"/g)||[]).length,2);
