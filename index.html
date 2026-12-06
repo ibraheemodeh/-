@@ -2279,6 +2279,196 @@ body[data-layout="arcade"][data-design="fever"] #fever3d[aria-pressed="true"]{ba
 body:not([data-design="fever"]) #fever3d{display:none!important}
 @media(max-width:355px){body[data-layout="arcade"][data-design="fever"] #fever3d{width:35px;min-width:35px;height:35px;font-size:10px;right:51px;top:9px}}
 @media(prefers-reduced-motion:reduce){body[data-design="fever"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 1px 1px #40587680)!important}}
+
+
+/* Reference-screen rebuild 2026-12-06. Live DOM, 80 levels and original puzzle rules preserved. */
+body[data-layout="arcade"][data-design="fever"]{
+ background:#cbd6e6!important;color:#2a405d!important;margin:0!important;padding:0!important;
+}
+body[data-layout="arcade"][data-design="fever"] .shell{
+ width:min(100%,600px)!important;max-width:600px!important;min-height:640px!important;
+ height:100dvh!important;margin:0 auto!important;overflow:hidden!important;
+ display:grid!important;gap:0!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-areas:"top" "queue" "bays" "arena" "tools"!important;
+ grid-template-rows:clamp(45px,6.3dvh,63px) clamp(185px,29dvh,300px) clamp(79px,12dvh,119px) minmax(0,1fr) clamp(70px,11dvh,109px)!important;
+ background:#cdd8e8!important;border-left:1px solid #a6b9ce!important;border-right:1px solid #a6b9ce!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top{
+ height:100%!important;min-height:0!important;background-color:#d9e5f2!important;
+ background-image:linear-gradient(90deg,#9bb2cd28 1px,transparent 1px),linear-gradient(#9bb2cd28 1px,transparent 1px),linear-gradient(#e2edf6,#cbd9e9)!important;
+ background-size:23px 23px,23px 23px,auto!important;
+ padding:3px 16px!important;position:relative!important;z-index:4!important;
+}
+body[data-layout="arcade"][data-design="fever"] .fever-control{
+ width:clamp(43px,5.8dvh,59px)!important;height:clamp(43px,5.8dvh,59px)!important;
+ min-width:43px!important;border:3px solid #f7ffff!important;border-radius:50%!important;
+ font-size:clamp(27px,4.2dvh,35px)!important;
+ background:radial-gradient(circle at 38% 20%,#8aeaff,#27adff 34%,#1374d9 67%,#054494)!important;
+ box-shadow:inset 0 2px #bffaff,0 3px #0c4389,0 5px 7px #28527b5e!important;
+ text-shadow:0 2px #164d83!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;max-width:55vw!important;padding:0!important;
+ color:#f9feff!important;font-size:clamp(23px,3.8dvh,34px)!important;
+ font-family:system-ui,"Arial Rounded MT Bold",sans-serif!important;line-height:1!important;
+ -webkit-text-stroke:1.2px #172f50!important;
+ text-shadow:0 2px #172f50,0 3px #172f50,2px 3px #172f50,-1px -1px #172f50!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level:before{
+ content:"HARD"!important;display:block!important;margin-bottom:1px;
+ color:#f32a37!important;font-size:clamp(13px,1.9dvh,19px)!important;
+ -webkit-text-stroke:1px #8f2034!important;text-shadow:0 2px #6d2037!important;
+}
+body[data-layout="arcade"][data-design="fever"] .top-actions .level:not(.is-hard):before{content:"LEVEL"!important;color:#3b92dc!important;-webkit-text-stroke:.6px #286caa!important;text-shadow:0 1px #164a82!important}
+body[data-layout="arcade"][data-design="fever"] #fever3d{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .queue-panel,
+body[data-layout="arcade"][data-design="fever"] .bays-panel,
+body[data-layout="arcade"][data-design="fever"] .arena-panel{min-height:0!important;min-width:0!important;margin:0!important}
+body[data-layout="arcade"][data-design="fever"] .queue-panel>.section,
+body[data-layout="arcade"][data-design="fever"] .queue-panel>.queue,
+body[data-layout="arcade"][data-design="fever"] .queue-panel>.queue-note,
+body[data-layout="arcade"][data-design="fever"] .bays-panel>.section,
+body[data-layout="arcade"][data-design="fever"] .arena-panel>.section{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .queue-panel{overflow:hidden!important}
+body[data-layout="arcade"][data-design="fever"] .terminal-scene{
+ height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;
+ background-image:linear-gradient(90deg,#7c98b126 1px,transparent 1px),linear-gradient(#7c98b126 1px,transparent 1px),linear-gradient(#dce6f2,#c6d4e6)!important;
+ background-size:22px 22px,22px 22px,auto!important;background-position:0 0!important;
+}
+body[data-layout="arcade"][data-design="fever"] #passengerArc{height:100%!important;overflow:hidden!important;filter:drop-shadow(0 2px 1px #8293a5a8)!important}
+body[data-layout="arcade"][data-design="fever"] .boarding-gate{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .queue-peek{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .bays-panel{
+ position:relative!important;background:#6f7d9b!important;
+ border-top:4px solid #f6ffff!important;border-bottom:2px solid #8999b4!important;
+ border-radius:0!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bay-strip{
+ height:calc(100% - 19px)!important;min-height:0!important;padding:9px 6px 5px!important;
+ grid-template-columns:minmax(45px,1fr) minmax(0,7fr)!important;gap:5px!important;
+ background:linear-gradient(#7785a4,#647492)!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+body[data-layout="arcade"][data-design="fever"] .vipbay,
+body[data-layout="arcade"][data-design="fever"] .bays .bay{
+ height:100%!important;min-height:0!important;padding:1px!important;transform:skew(-9deg)!important;
+ border-radius:8px!important;border:2px solid #e5efff!important;
+ background:linear-gradient(#7888a6,#6a7998)!important;
+ box-shadow:inset 0 1px #9eaac1,0 2px #475774!important;
+}
+body[data-layout="arcade"][data-design="fever"] .vipbay{
+ background:linear-gradient(#edc537,#bc8b0e)!important;border:2px solid #ffdf45!important;
+ color:#fff3a1!important;font-size:clamp(10px,1.6dvh,13px)!important;font-weight:1000!important;
+ box-shadow:0 0 6px #ffe55d85,inset 0 2px #fff1a7!important;
+}
+body[data-layout="arcade"][data-design="fever"] .vipbay>span:first-child{font-size:clamp(11px,2dvh,15px)!important}
+body[data-layout="arcade"][data-design="fever"] .vipbay #vipBay{font-size:8px!important;max-height:14px;overflow:hidden}
+body[data-layout="arcade"][data-design="fever"] .bays{height:100%!important;gap:4px!important}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.empty{
+ background:linear-gradient(#63748f,#7083a1)!important;border:2px solid #dbe8ff!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.empty .slot-number{opacity:0!important}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.awaiting{
+ background:linear-gradient(#73849d,#8193af)!important;border-color:#f3fcff!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bays .bay.locked{
+ background:linear-gradient(#62718f,#5b6c88)!important;border:2px dashed #283f5e!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bay.locked .lock-mark{color:#4efc61!important;filter:drop-shadow(0 1px #174923)!important;font-size:clamp(18px,2.5dvh,28px)!important}
+body[data-layout="arcade"][data-design="fever"] .bay.locked small{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .parking-road{
+ height:19px!important;min-height:19px!important;border-top:1px solid #dfe9f8!important;
+ background:linear-gradient(#7785a4,#6a7690)!important;
+}
+body[data-layout="arcade"][data-design="fever"] .parking-road:before{
+ top:55%!important;background:repeating-linear-gradient(90deg,#e9effd 0 12px,transparent 12px 23px)!important;height:2px!important;
+}
+body[data-layout="arcade"][data-design="fever"] .parking-road:after{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .arena-panel{
+ position:relative!important;display:block!important;overflow:hidden!important;
+ padding:0!important;background:#cdd8e7!important;
+}
+body[data-layout="arcade"][data-design="fever"] .board-wrap.street-ready{
+ height:100%!important;min-height:0!important;width:100%!important;
+ --street-width:0px!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+body[data-layout="arcade"][data-design="fever"] .board-wrap .street-ring{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board{
+ display:block!important;position:relative!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-width:none!important;aspect-ratio:auto!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;
+ background-color:#ccd8e8!important;
+ background-image:linear-gradient(90deg,#7796af33 1px,transparent 1px),linear-gradient(#7796af33 1px,transparent 1px),linear-gradient(#dce6f3,#c8d4e6)!important;
+ background-size:27px 27px,27px 27px,auto!important;
+ box-shadow:none!important;
+}
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board:before,
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .board:after{display:none!important}
+body[data-layout="arcade"][data-design="fever"] .board-wrap:not(.webgl-active) .bus.illustrated{
+ border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;
+ filter:none!important;touch-action:manipulation!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated .vehicle-art{
+ width:94%!important;height:95%!important;overflow:visible!important;
+ filter:drop-shadow(0 2px 1px #3445638a)!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bus.illustrated.vertical .vehicle-art{
+ width:93%!important;height:96%!important;
+}
+body[data-layout="arcade"][data-design="fever"] .bus .seat-badge{font-size:9px!important}
+body[data-layout="arcade"][data-design="fever"] .arena-panel .hint{
+ display:block!important;position:absolute!important;z-index:12!important;bottom:2px!important;
+ left:6px!important;right:6px!important;width:auto!important;max-height:20px!important;
+ min-height:16px!important;padding:2px 6px!important;margin:0!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+ background:#eef5ffc4!important;color:#4d5e75!important;border-radius:7px!important;
+ font-size:10px!important;line-height:1.35!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar{
+ height:100%!important;min-height:0!important;padding:5px 8px!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
+ border:0!important;border-top:2px solid #b9c6d6!important;
+ background:linear-gradient(#c2cee0,#afbdd5)!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool{
+ width:min(100%,clamp(62px,9.5dvh,94px))!important;height:auto!important;max-width:94px!important;
+ aspect-ratio:1!important;min-height:0!important;border:4px solid #f9feff!important;border-radius:50%!important;
+ box-shadow:inset 0 2px 2px #c4edff,0 3px #5a75a2,0 5px 7px #31568578!important;
+ background:radial-gradient(circle at 35% 20%,#8ceaff,#0a9df4 46%,#0657ba 93%)!important;
+ color:#fff!important;text-shadow:0 2px #09427b!important;font-size:0!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar #feverShop{
+ background:radial-gradient(circle at 35% 20%,#fff4a0,#ffca37 48%,#e98c07 93%)!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool .emoji{font-size:clamp(27px,4.7dvh,42px)!important;line-height:1!important;filter:drop-shadow(0 2px #1c4165b0)!important}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool strong{
+ top:-7px!important;right:-7px!important;display:grid!important;place-items:center!important;
+ width:23px!important;min-width:23px!important;height:23px!important;
+ border:2px solid #fff!important;border-radius:50%!important;
+ background:linear-gradient(#73ed54,#21af35)!important;color:#fff!important;
+ font-size:12px!important;text-shadow:0 1px #146524!important;
+}
+body[data-layout="arcade"][data-design="fever"] .toolbar .tool:focus-visible,
+body[data-layout="arcade"][data-design="fever"] .bus:focus-visible,
+body[data-layout="arcade"][data-design="fever"] .bay.locked:focus-visible{outline:3px solid #ffe052!important;outline-offset:1px!important}
+@media(max-width:380px){
+ body[data-layout="arcade"][data-design="fever"] .shell{
+  grid-template-rows:45px minmax(170px,27dvh) minmax(75px,12dvh) minmax(250px,1fr) 73px!important;
+ }
+ body[data-layout="arcade"][data-design="fever"] .toolbar{gap:3px!important;padding:4px!important}
+ body[data-layout="arcade"][data-design="fever"] .toolbar .tool{border-width:3px!important}
+ body[data-layout="arcade"][data-design="fever"] .top{padding:3px 9px!important}
+}
+@media(min-width:700px){
+ body[data-layout="arcade"][data-design="fever"] .shell{box-shadow:0 0 0 2px #eaf3fc,0 12px 30px #637d9b52!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-layout="arcade"][data-design="fever"] .bus,
+ body[data-layout="arcade"][data-design="fever"] .fever-control{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body data-layout="arcade" data-design="fever">
@@ -2288,7 +2478,7 @@ body:not([data-design="fever"]) #fever3d{display:none!important}
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="none" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div><div id="parkingRoad" class="parking-road" aria-label="شارع خروج الحافلات"><span class="road-exit-label">مخرج الحافلات <b>➜</b></span></div></section>
   <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d street-ready"><div class="street-ring" aria-hidden="true"><span class="street-mark north"></span><span class="street-mark east"></span><span class="street-mark south"></span><span class="street-mark west"></span><span class="street-corner tl"></span><span class="street-corner tr"></span><span class="street-corner br"></span><span class="street-corner bl"></span><span class="road-crossing crossing-top"></span><span class="road-crossing crossing-left"></span><span class="road-crossing crossing-right"></span><span class="road-crossing crossing-bottom"></span><span class="road-chevron arrow-east">➤</span><span class="road-chevron arrow-south">➤</span><span class="road-chevron arrow-west">➤</span><span class="road-chevron arrow-north">➤</span><span class="flower-bed flower-nw">🌳</span><span class="flower-bed flower-ne">🌿</span><span class="flower-bed flower-se">🌳</span><span class="flower-bed flower-sw">🌺</span></div><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="layoutToggle" class="action" type="button" aria-pressed="true" aria-label="العودة إلى تصميم الواجهة السابق">🕹️ الشكل الكلاسيكي</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="installApp" class="action hidden" type="button" aria-label="تثبيت Traffic Twist على هذا الجهاز">📲 تثبيت اللعبة</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
-  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" data-title="تبديل" type="button"><span class="emoji">⇄</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" data-title="VIP" type="button"><span class="emoji">♛</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" data-title="موقف إضافي" type="button"><span class="emoji">✚</span>موقف إضافي <strong id="slotCount"></strong></button><button id="feverShop" class="tool" type="button" aria-label="فتح متجر الأدوات"><span class="emoji" aria-hidden="true">🏪</span>المتجر</button><button id="hintBoost" class="tool" data-title="تلميح" type="button" aria-label="تلميح لمسار الحل"><span class="emoji">💡</span>تلميح <strong>!</strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
+  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">🚌</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" data-title="تبديل" type="button"><span class="emoji">🔄</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" data-title="VIP" type="button"><span class="emoji">🚗</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" data-title="موقف إضافي" type="button"><span class="emoji">✚</span>موقف إضافي <strong id="slotCount"></strong></button><button id="feverShop" class="tool" type="button" aria-label="فتح متجر الأدوات"><span class="emoji" aria-hidden="true">🏪</span>المتجر</button><button id="hintBoost" class="tool" data-title="تلميح" type="button" aria-label="تلميح لمسار الحل"><span class="emoji">💡</span>تلميح <strong>!</strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="compactDrawer" class="compact-drawer hidden" role="group" aria-label="خيارات اللعبة">
 <button id="compactStage" type="button">🗺️ اختيار المرحلة</button>
@@ -2656,40 +2846,51 @@ function hideModal(){$("overlay").classList.add("hidden")}
    passenger queue order. Visual-only (no change to FIFO boarding or rules).
    Limit SVG nodes to avoid heating mobile devices on 9x9 hard levels. */
 function renderFeverCrowd(){
- const total=waiting.reduce((n,g)=>n+g.count,0);
- const riders=[];
- for(const group of waiting){
-  const count=Math.min(group.count,Math.max(0,210-riders.length));
-  for(let i=0;i<count;i++)riders.push(group.route);
-  if(riders.length>=210)break;
- }
- const lanes=9,cols=Math.max(1,Math.ceil(riders.length/lanes));
- const path=t=>{
-  if(t<.24){const p=t/.24;return [116-10*Math.sin(Math.PI*p),-16+p*153]}
-  if(t<=.76){const p=(t-.24)/.52;return [120+360*p,137+50*Math.sin(Math.PI*p)]}
-  const p=(t-.76)/.24;return [483+9*Math.sin(Math.PI*p),137-p*155];
- };
- let html='<defs><linearGradient id="feverRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#8e9eb5"/></linearGradient></defs>'+
- '<path d="M 86 -15 L 85 100 Q 76 208 195 220 Q 306 247 414 220 Q 525 208 514 99 L 514 -15" stroke="#748ca7" stroke-width="6" fill="none"/>'+
- '<path d="M 95 -15 L 97 98 Q 100 206 203 211 Q 298 239 406 211 Q 501 202 503 98 L 505 -15" stroke="#f7fcff" stroke-width="8" fill="none"/>'+
- '<path d="M 105 -15 L 106 96 Q 111 190 204 201 Q 306 222 403 201 Q 496 191 494 98 L 495 -15" stroke="#c5d3df" stroke-width="3" fill="none"/>';
- for(let i=0;i<riders.length;i++){
-  const col=Math.floor(i/lanes),lane=i%lanes,t=cols<=1?.5:(cols<18?.17+.66*col/(cols-1):col/(cols-1));
-  const base=path(t),ahead=path(Math.min(.999,t+.003)),behind=path(Math.max(.001,t-.003));
-  let dx=ahead[0]-behind[0],dy=ahead[1]-behind[1],length=Math.hypot(dx,dy)||1;
-  const normal=[-dy/length,dx/length],offset=(lane-(lanes-1)/2)*11.1;
-  const x=base[0]+normal[0]*offset+Math.sin(i*3.17)*1.3,y=base[1]+normal[1]*offset+Math.cos(i*2.31)*1.5;
-  const color=ROUTES[riders[i]].color;
-  // Stroke, highlight and shadows read as a 3D-toy crowd but are cheap SVG.
-  html+='<g class="fever-rider" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
-    '<ellipse cx=".8" cy="6.5" rx="5.3" ry="2.7" fill="#364963" opacity=".26"/>'+
-    '<rect x="-5.2" y="-3.4" width="10.4" height="13" rx="4.6" fill="'+color+'" stroke="#334f69" stroke-opacity=".18" stroke-width=".7"/>'+
-    '<circle cx="0" cy="-6.4" r="5.6" fill="'+color+'" stroke="#fff" stroke-opacity=".36" stroke-width=".7"/>'+
-    '<ellipse cx="-1.7" cy="-7.5" rx="1.7" ry="1" fill="#fff" opacity=".6"/>'+
-    '</g>';
- }
- $("passengerArc").innerHTML=html;
- $("passengerArc").setAttribute("aria-label",total+" راكب ينتظرون في الممر");
+  const total=waiting.reduce((n,g)=>n+g.count,0);
+  const riders=[];
+  for(const group of waiting){
+    const count=Math.min(Math.max(0,group.count),Math.max(0,216-riders.length));
+    for(let i=0;i<count;i++)riders.push(group.route);
+    if(riders.length>=216)break;
+  }
+  const lanes=9,columns=Math.max(1,Math.ceil(riders.length/lanes));
+  function position(t){
+    if(t<.23){const p=t/.23;return {x:120-10*Math.sin(Math.PI*p*.5),y:-18+113*p};}
+    if(t<.77){
+      const p=(t-.23)/.54;
+      const notch=20*Math.exp(-Math.pow((p-.49)/.135,2));
+      return {x:111+378*p,y:107+54*Math.sin(Math.PI*p)-notch};
+    }
+    const p=(t-.77)/.23;return {x:489+7*Math.sin(Math.PI*p*.5),y:100-118*p};
+  }
+  let svg='<defs><linearGradient id="ttFeverDeck" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#faffff"/><stop offset=".55" stop-color="#e6eef8"/><stop offset="1" stop-color="#9cacbf"/></linearGradient></defs>'+
+    '<path d="M 120 -18 C 116 36 97 83 111 109 C 145 178 203 174 253 149 Q 283 131 304 149 C 360 181 447 174 489 110 C 505 81 494 33 496 -18" stroke="#6e839c" stroke-width="118" stroke-linecap="round" fill="none" opacity=".9"/>'+
+    '<path d="M 120 -18 C 116 36 97 83 111 109 C 145 178 203 174 253 149 Q 283 131 304 149 C 360 181 447 174 489 110 C 505 81 494 33 496 -18" stroke="url(#ttFeverDeck)" stroke-width="110" stroke-linecap="round" fill="none"/>'+
+    '<path d="M 120 -18 C 116 36 97 83 111 109 C 145 178 203 174 253 149 Q 283 131 304 149 C 360 181 447 174 489 110 C 505 81 494 33 496 -18" stroke="#bbcbdc" stroke-width="102" stroke-linecap="round" fill="none"/>';
+  for(let i=0;i<riders.length;i++){
+    const col=Math.floor(i/lanes),lane=i%lanes;
+    const t=columns===1?.5:Math.max(.012,Math.min(.988,col/(columns-1)));
+    const p=position(t),forward=position(Math.min(.999,t+.002)),back=position(Math.max(.001,t-.002));
+    let dx=forward.x-back.x,dy=forward.y-back.y,length=Math.hypot(dx,dy)||1;
+    const offset=(lane-(lanes-1)/2)*11.3;
+    const x=(p.x-dy/length*offset+Math.sin(i*1.81)*.65).toFixed(1);
+    const y=(p.y+dx/length*offset+Math.cos(i*2.13)*.5).toFixed(1);
+    const color=ROUTES[riders[i]]?.color||"#37a2eb";
+    svg+='<g transform="translate('+x+' '+y+')" class="fever-rider">'+
+      '<ellipse cx="1" cy="8.6" rx="5.5" ry="2.4" fill="#45536e" opacity=".28"/>'+
+      '<path d="M -5.2 -.4 Q -5.4 -4 0 -4 Q 5.4 -4 5.2 -.4 L 5.4 9 H -5.4Z" fill="'+color+'" stroke="#3c5470" stroke-opacity=".18" stroke-width=".65"/>'+
+      '<circle cx="0" cy="-5" r="6.1" fill="'+color+'" stroke="#ffffff" stroke-opacity=".42" stroke-width=".8"/>'+
+      '<ellipse cx="-2" cy="-7.1" rx="2.1" ry="1.45" fill="#fff" opacity=".64"/>'+
+      '</g>';
+  }
+  svg+='<path d="M 68 -14 C 62 59 56 117 96 157 Q 167 215 245 183 Q 282 169 305 183 Q 393 218 463 159 C 509 116 522 60 530 -14" fill="none" stroke="#788ba2" stroke-width="8" stroke-linejoin="round" opacity=".7"/>'+
+    '<path d="M 68 -14 C 62 59 56 117 96 157 Q 167 215 245 183 Q 282 169 305 183 Q 393 218 463 159 C 509 116 522 60 530 -14" fill="none" stroke="#faffff" stroke-width="5" stroke-linejoin="round"/>';
+  $("passengerArc").innerHTML=svg;
+  $("passengerArc").setAttribute("aria-label",total+" راكب ينتظرون في محطة الركاب");
+  $("boardingGate").textContent=waiting[0]?"الدور: "+ROUTES[waiting[0].route].name+" · "+waiting[0].count+" راكب":"اكتمل الصعود ✓";
+  $("queuePeek").innerHTML=waiting.slice(0,3).map((g,i)=>{
+    const r=ROUTES[g.route];return '<span class="queue-peek-group '+(i===0?'is-next':'')+'" style="--route:'+r.color+'" title="'+r.name+': '+g.count+' ركاب">'+g.count+'</span>';
+  }).join("");
 }
 
 function renderPassengerArc(){
@@ -2895,10 +3096,10 @@ function renderStageNav(){
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
  updateScenarioBadges();
- $("levelLabel").textContent=`المستوى ${stage+1}`;
+ $("levelLabel").textContent=document.body.dataset.design==="fever"?`LEVEL ${stage+1}`:`المستوى ${stage+1}`;
  $("levelLabel").title=`المرحلة ${stage+1} من ${LEVELS.length}: ${level.name}`;
  $("levelLabel").setAttribute("aria-label",$("levelLabel").title);
- $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
+ $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard"||stage===4);
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
  $("undo").disabled=phase!=="play"||moving||history.length===0;
  $("queueCount").textContent=`متبقٍ ${left} راكب`;
@@ -3975,7 +4176,7 @@ $("zoomQuick").onclick=()=>{
 $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */
-const VIEW_KEY="trafficTwistViewModeV1";
+const VIEW_KEY="trafficTwistReferenceViewV2";
 // The reference screen is 3D by default when the device has enough memory;
 // prefer the light SVG depth view on low-end devices and for reduced motion.
 const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||
@@ -3983,7 +4184,7 @@ const lowPower=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matche
 // On small phones, start with lightweight raised SVG vehicles/roads instead of
 // spinning up the CPU mesh renderer; the visible 3D button enables it on demand.
 // Wide screens and capable devices open the true 3D mesh by default.
-let viewMode=lowPower||window.matchMedia?.("(max-width:660px)")?.matches?"flat":"3d";
+let viewMode="flat";
 try{const stored=localStorage.getItem(VIEW_KEY);if(stored==="flat"||stored==="3d")viewMode=stored}catch(e){}
 function applyViewMode(mode){
  viewMode=mode==="flat"?"flat":"3d";
