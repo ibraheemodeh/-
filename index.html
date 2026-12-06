@@ -2179,7 +2179,7 @@ function hideModal(){$("overlay").classList.add("hidden")}
 function renderPassengerArc(){
  // Draw an illustrative crowd without hundreds of DOM/SVG people on low-end phones;
  // the exact queue is still retained for boarding, calculations and the HUD.
- const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body?.dataset?.layout==="arcade"?23:72);
+ const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body?.dataset?.layout==="arcade"?23:Infinity);
  const road="M 48 -12 C 30 245 570 245 552 -12";
  const crowd=visible.map((route,i)=>{
   const lane=i%4,column=Math.floor(i/4),columns=Math.ceil(visible.length/4);
@@ -2271,7 +2271,7 @@ function renderBusRoof(bus,covered=false){
   <path d="M 12 20 Q 7 31 13 46 L 27 51 H 103 L 111 44 V 20 Z" fill="${color}" opacity=".66"/>
   <path d="M 14 52 H 103" stroke="#f0ffff" stroke-opacity=".87" stroke-width="2.6"/>
   <path d="M 13 11 H 102" stroke="#ffffff" stroke-opacity=".48" stroke-width="3"/>
-  <rect x="5" y="3" width="110" height="53" rx="12" fill="${color}" stroke="#faffff" stroke-width="2.3"/>
+  <rect x="5" y="3" width="110" height="53" rx="12" fill="${color}" stroke="#fff9ea" stroke-width="2.3"/>
   <path d="M 15 6 H 103 Q 109 6 111 14 V 18 H 9 V 13 Q 9 7 15 6Z" fill="#ffffff" opacity=".43"/>
   <path d="M 11 47 Q 27 53 91 52 L 105 46" stroke="#163b66" stroke-opacity=".28" stroke-width="5" fill="none"/>
   <!-- Side windows make the long horizontal bus read as a real vehicle. -->
@@ -2292,12 +2292,12 @@ function renderBusRoof(bus,covered=false){
   <path d="M 95 13 Q 106 12 107 20 V 38 Q 106 44 95 46 Z" fill="#83cee6"/>
   <path d="M 97 17 Q 103 14 105 22" stroke="#eafcff" stroke-width="2.2" fill="none"/>
   <path d="M 111 25 H 117 V 37 H 111" stroke="#143454" stroke-width="3.3"/>
-  <rect x="111" y="12" width="7" height="9" rx="3" fill="#fff5b2" stroke="#d8f4fc" stroke-width="1"/>
-  <rect x="111" y="42" width="7" height="9" rx="3" fill="#fff5b2" stroke="#d8f4fc" stroke-width="1"/>
+  <rect x="111" y="12" width="7" height="9" rx="3" fill="#fffcba" stroke="#d8f4fc" stroke-width="1"/>
+  <rect x="111" y="42" width="7" height="9" rx="3" fill="#fffcba" stroke="#d8f4fc" stroke-width="1"/>
   <!-- Red brake lamps and rear-window silhouette. -->
   <path d="M 6 22 H 13 V 42 H 6Z" fill="#2b425c"/>
-  <rect x="2" y="14" width="7" height="10" rx="2.4" fill="#f64e68" stroke="#ffeddb" stroke-width=".9"/>
-  <rect x="2" y="40" width="7" height="10" rx="2.4" fill="#f64e68" stroke="#ffeddb" stroke-width=".9"/>
+  <rect x="2" y="14" width="7" height="10" rx="2.4" fill="#ff5969" stroke="#ffeddb" stroke-width=".9"/>
+  <rect x="2" y="40" width="7" height="10" rx="2.4" fill="#ff5969" stroke="#ffeddb" stroke-width=".9"/>
   <!-- Main readable roof sign, separate from glass. -->
   <g class="roof-direction" data-direction="${dir}">
    <rect x="42" y="18" width="55" height="29" rx="8" fill="#1b3454" stroke="#effbff" stroke-width="2.6"/>
@@ -3419,7 +3419,7 @@ if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&
  });
 }
 /* Visual layout only: all gameplay state and coins remain unaffected. */
-const LAYOUT_KEY="trafficTwistReferenceLayoutV2";
+const LAYOUT_KEY="trafficTwistArcadeLayoutV1";
 let visualLayout="arcade";
 try{visualLayout=localStorage.getItem(LAYOUT_KEY)==="classic"?"classic":"arcade"}catch(e){}
 function applyVisualLayout(mode){
