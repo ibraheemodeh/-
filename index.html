@@ -1351,6 +1351,17 @@ body[data-theme="night"][data-layout="arcade"] .toolbar .tool{
 .pick-bus .pick-arrow{display:grid;place-items:center;min-width:25px;min-height:25px;border-radius:8px;background:#174762;color:#fff;font-weight:1000;font-size:20px;line-height:1;text-shadow:0 1px #0008;box-shadow:inset 0 1px #ffffff52}
 body[data-theme="night"] .pick-bus .pick-arrow{background:#b7ebfc;color:#20465c}
 @media(max-width:355px){.pick-bus .pick-arrow{min-width:20px;min-height:22px;font-size:15px}}
+/* Lightweight collision impact and a compositor-only street-trip sprite. */
+.bus.illustrated.blocked{animation:impact-return .5s ease-out both}
+@keyframes impact-return{
+  0%,100%{transform:translate(0,0)}
+  37%{transform:translate(var(--bump-x,8px),var(--bump-y,0px))}
+  55%{transform:translate(calc(var(--bump-x,8px)*.6),calc(var(--bump-y,0px)*.6))}
+  72%{transform:translate(calc(var(--bump-x,8px)*-.12),calc(var(--bump-y,0px)*-.12))}
+}
+.travel-bus.illustrated{position:fixed!important;display:block!important;will-change:transform;opacity:1;z-index:500!important}
+.travel-bus.illustrated .vehicle-art{filter:drop-shadow(0 3px 4px #1d385675)}
+@media(prefers-reduced-motion:reduce){.bus.illustrated.blocked{animation:none!important}}
 </style>
 </head>
 <body data-layout="arcade">
@@ -1920,6 +1931,51 @@ function start(index){
  history=[];assistSpent=0;hintsTaken=0;
  hideModal();closeBusPicker();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
  render();beginEmergencyClock();scheduleBoarding();
+}
+/* Street route outside the puzzle board: start, exit arrow edge, follow
+   the perimeter lane and pull into the selected unoccupied parking bay. */
+function streetWaypoints(boardRect,fromRect,toRect,direction,vip=false){
+ const start={x:fromRect.left+fromRect.width/2,y:fromRect.top+fromRect.height/2};
+ const goal={x:toRect.left+toRect.width/2,y:toRect.top+toRect.height/2};
+ if(vip)return [start,{x:start.x,y:start.y-42},goal];
+ const pad=Math.max(12,Math.min(34,boardRect.width*.065));
+ const topLane=Math.min(boardRect.top-pad,toRect.top-pad);
+ const edge={
+  right:{x:boardRect.right+pad,y:start.y},
+  left:{x:boardRect.left-pad,y:start.y},
+  up:{x:start.x,y:boardRect.top-pad},
+  down:{x:start.x,y:boardRect.bottom+pad}
+ }[direction];
+ const path=[start,edge];
+ if(direction==="down"){
+  const side=goal.x>boardRect.left+boardRect.width/2?boardRect.right+pad:boardRect.left-pad;
+  path.push({x:side,y:edge.y},{x:side,y:topLane});
+ }else path.push({x:edge.x,y:topLane});
+ path.push({x:goal.x,y:topLane},{x:goal.x,y:toRect.top-6},goal);
+ return path.filter((p,i)=>i===0||Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y)>.5);
+}
+function streetKeyframes(path,rect,direction,targetWidth){
+ const angle0={right:0,left:180,down:90,up:-90}[direction];
+ const endScale=Math.max(.38,Math.min(.78,targetWidth/Math.max(1,rect.width)*.85));
+ const distance=path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0)||1;
+ let progress=0;
+ return path.map((p,i)=>{
+  if(i)progress+=Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y);
+  const toward=path[Math.min(i+1,path.length-1)],from=path[Math.max(0,i-1)];
+  const heading=i===0?angle0:i===path.length-1?0:Math.atan2(toward.y-from.y,toward.x-from.x)*180/Math.PI;
+  return {offset:i===path.length-1?1:progress/distance,
+   transform:`translate(${(p.x-path[0].x).toFixed(1)}px,${(p.y-path[0].y).toFixed(1)}px) rotate(${(heading-angle0).toFixed(1)}deg) scale(${(1+(endScale-1)*progress/distance).toFixed(3)})`,
+   opacity:1};
+ });
+}
+function boardVehicleRect(bus,button){
+ const dom=button.getBoundingClientRect(),world=trafficWorld3D;
+ if(!isWebGLWorld())return dom;
+ const screen=$("world3d").getBoundingClientRect();world.camera();
+ const [x,,z]=world.coordinates(bus),[px,py]=world.projection(x,.95,z);
+ const cell=Math.max(22,screen.width/(LEVELS[stage].size||5));
+ const width=cell*(bus[3]==="h"?1.55:.82),height=cell*(bus[3]==="v"?1.55:.82);
+ return {left:screen.left+px-width/2,top:screen.top+py-height/2,width,height,right:screen.left+px+width/2,bottom:screen.top+py+height/2};
 }
 function dispatch(bus,button){
  if(phase!=="play"||moving)return;
