@@ -63,6 +63,10 @@ function launch(initialCache=new Map()){
  };
  const exposed=`globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit,pending:tunnelPending.length,time:timeLeftMs,parkedSeats:parked.map(b=>b.capacity||16),queueSeats:waiting.map(g=>g.count)}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,advanceTimer:ms=>{const now=Date.now();lastClockTick=now-ms;tickEmergencyClock(now)},unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof,
  shuffle:shuffleBuses,
+ sort:sortQueue,
+ usefulSort:usefulSortIndex,
+ remember:recordHistory,
+ boardNext:scheduleBoarding,
  safeSwap:()=>findSafeShufflePair()?.map(b=>b[0])||null,
  attempt:id=>{const bus=remaining.find(b=>b[0]===id);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},
  check:checkState,
@@ -609,4 +613,66 @@ test("a jam remains recoverable if earned coins can buy a usable VIP tool",()=>{
  game.check();
  flush(1);
  assert.equal(game.state().phase,"lost","A truly unrecoverable blocked board eventually loses");
+});
+
+test("sorting a group already visible in the first two queue positions does not burn a booster",()=>{
+ const {game,document}=launch();
+ game.seed({stage:2,remaining:[["c",4,3,"h","right","amber"]],
+  waiting:[{route:"coral",count:16},{route:"sky",count:16}],
+  parked:[{route:"sky",need:16,capacity:16,vip:false,slot:0}],
+  tools:{sort:1}});
+ assert.equal(game.usefulSort(),-1);
+ const before=JSON.stringify(game.inspect().waiting);
+ game.sort();
+ assert.equal(game.inspect().tools.sort,1);
+ assert.equal(game.state().history,0);
+ assert.equal(JSON.stringify(game.inspect().waiting),before);
+ assert.match(document.getElementById("message").textContent,/لم تُستهلك الأداة/);
+});
+test("sorting a third matching group actually opens boarding and records one undoable decision",()=>{
+ const {game}=launch();
+ game.seed({stage:2,remaining:[["c",4,3,"h","right","amber"]],
+  waiting:[{route:"coral",count:16},{route:"sky",count:16},{route:"amber",count:16}],
+  parked:[{route:"amber",need:16,capacity:16,vip:false,slot:0}],
+  tools:{sort:1}});
+ assert.equal(game.usefulSort(),2);
+ game.sort();
+ assert.equal(game.inspect().tools.sort,0);
+ assert.equal(game.state().history,1);
+ assert.equal(game.inspect().waiting[0].route,"amber");
+ game.undo();
+ assert.equal(game.inspect().tools.sort,1);
+ assert.equal(game.inspect().waiting[0].route,"coral");
+});
+test("same-color groups respect FIFO while different routes still board simultaneously",()=>{
+ const {game,flush}=launch();
+ game.seed({stage:2,remaining:[["a",0,0,"h","right","sky"]],
+  waiting:[{route:"coral",count:6},{route:"coral",count:16}],
+  parked:[{route:"coral",need:16,capacity:16,vip:false,slot:0},
+          {route:"coral",need:6,capacity:6,vip:false,slot:1}]});
+ game.boardNext();flush(1);
+ assert.deepEqual([...game.inspect().waiting.map(g=>g.count)],[2,16],"The second same-color group must wait for the first");
+ // Both routes are distinct; with two parked buses each can receive up to four.
+ game.seed({stage:2,remaining:[["a",0,0,"h","right","amber"]],
+  waiting:[{route:"coral",count:16},{route:"sky",count:16}],
+  parked:[{route:"coral",need:16,capacity:16,vip:false,slot:0},
+          {route:"sky",need:16,capacity:16,vip:false,slot:1}]});
+ game.boardNext();flush(1);
+ assert.deepEqual([...game.inspect().waiting.map(g=>g.count)],[12,12]);
+});
+test("a genuinely stuck board stays playable while Undo can reverse the last decision",()=>{
+ const {game,flush,document}=launch();
+ game.seed({stage:2,remaining:[["a",2,0,"h","right","coral"],["b",2,2,"h","left","sky"]],
+  waiting:[{route:"coral",count:16}],tools:{sort:0,shuffle:0,vip:0},coins:0});
+ game.remember();
+ game.check();
+ flush(8);
+ assert.equal(game.state().phase,"play");
+ assert.equal(game.state().history,1);
+ assert.match(document.getElementById("message").textContent,/التراجع/);
+ game.undo();
+ assert.equal(game.state().history,0);
+ game.check();
+ flush(1);
+ assert.equal(game.state().phase,"lost","An unrecoverable first decision may still end after the normal jam timer");
 });
