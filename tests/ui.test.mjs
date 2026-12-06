@@ -161,7 +161,7 @@ test("street departure respects blocked buses, empty bays and motion preferences
  assert.match(js,/const fly=!!\(goal&&button\.animate&&!reduced\)/);
  assert.match(js,/travelDuration=reduced\?380:860/);
  assert.match(js,/trafficWorld3D\.moving\.ghost=true/);
- assert.match(js,/blockBump=\{id,start:now,duration:500\}/);
+ assert.match(js,/blockBump=\{id,start:now,duration,steps\}/);
 });
 
 test("reference-inspired parking row has four free slots and three real unlockable slots",()=>{
