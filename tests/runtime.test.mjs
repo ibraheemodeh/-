@@ -518,3 +518,27 @@ test("mixed-fleet shuffles preserve actual passenger demand and seating",()=>{
   assert.ok([...need.values()].every(n=>n===0),"Color demand must still match seats on stage "+(index+1));
  }
 });
+
+test("arcade/classic visual toggle persists independently and does not reset the active game",()=>{
+ const {game,document,cache}=launch();
+ const before=game.state(),toggle=document.getElementById("layoutToggle");
+ assert.equal(document.body.attributes["data-layout"],"arcade");
+ assert.equal(toggle.attributes["aria-pressed"],"true");
+ toggle.onclick();
+ assert.equal(document.body.attributes["data-layout"],"classic");
+ assert.equal(cache.get("trafficTwistArcadeLayoutV1"),"classic");
+ assert.equal(toggle.attributes["aria-pressed"],"false");
+ assert.deepEqual(game.state(),before);
+ toggle.onclick();
+ assert.equal(document.body.attributes["data-layout"],"arcade");
+ assert.equal(cache.get("trafficTwistArcadeLayoutV1"),"arcade");
+ assert.deepEqual(game.state(),before);
+});
+test("arcade/classic visual layout preference survives a real reload",()=>{
+ const old=launch();
+ old.document.getElementById("layoutToggle").onclick();
+ const restored=launch(new Map(old.cache));
+ assert.equal(restored.document.body.attributes["data-layout"],"classic");
+ assert.equal(restored.document.getElementById("layoutToggle").attributes["aria-pressed"],"false");
+ assert.equal(restored.game.state().stage,old.game.state().stage);
+});
