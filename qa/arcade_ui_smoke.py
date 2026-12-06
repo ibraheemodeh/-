@@ -21,7 +21,7 @@ with sync_playwright() as browser_api:
             return {layout:document.body.dataset.layout,
               overflow:document.documentElement.scrollWidth>innerWidth,
               terminal:rect('passengerArc'),bays:rect('bays'),
-              board:rect('boardWrap'),toolbar:rect('slotTool'),
+              board:rect('boardWrap'),toolbar:rect('feverShop'),
               buses:remaining.length,levels:LEVELS.length};
         }""")
         assert state["layout"]=="arcade" and state["levels"]==80,state
@@ -32,16 +32,18 @@ with sync_playwright() as browser_api:
             assert state["bays"]["top"]<state["board"]["top"],(width,state)
             assert state["toolbar"]["top"]>state["board"]["top"],(width,state)
         else:
-            assert state["board"]["left"]!=state["terminal"]["left"],(width,state)
+            assert state["bays"]["top"]<state["board"]["top"],(width,state)
         assert state["buses"]==3,state
+        assert page.locator(".fever-rider").count()==48
+        assert page.evaluate("document.body.dataset.design")=="fever"
         page.screenshot(path=str(OUT/f"arcade_{width}.png"),full_page=True)
         if width in (320,390,1180):
-            # The reference-style phone shell keeps menu controls inside settings.
-            if width<661:
-                page.locator("#compactSettings").click()
-                page.locator("#compactMore").click()
-            else:
-                page.locator("#extrasToggle").click()
+            # Real Pause → Settings → More, available on every viewport.
+            page.locator("#feverPause").click()
+            assert page.evaluate("manualPause")
+            page.locator("#modalSecondary").click()
+            assert not page.evaluate("manualPause")
+            page.locator("#compactMore").click()
             page.locator("#layoutToggle").click()
             assert page.evaluate("document.body.dataset.layout")=="classic"
             assert page.evaluate("remaining.length")==3
@@ -52,6 +54,7 @@ with sync_playwright() as browser_api:
             page.evaluate("start(72)")
             assert page.evaluate("tunnelPending.length")==2
             assert page.locator("#board .bus").count()>20
+            assert page.locator(".fever-rider").count()==210 # capped sprites for mobile performance
             assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
             # Roof directions belong to the vehicle art in both display modes.
             assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
@@ -59,13 +62,25 @@ with sync_playwright() as browser_api:
             page.screenshot(path=str(OUT/"arcade_390_mixed.png"),full_page=True)
             initial=page.evaluate("viewMode")
             # Mode switching remains available from mobile Settings, not a hidden toolbar.
-            page.locator("#compactSettings").click()
+            page.locator("#feverPause").click()
+            page.locator("#modalSecondary").click()
             page.locator("#compactMode").click()
             assert page.evaluate("viewMode")!=initial
-            page.locator("#compactSettings").click()
+            page.locator("#feverPause").click()
+            page.locator("#modalSecondary").click()
             page.locator("#compactMode").click()
             assert page.evaluate("viewMode")==initial
             assert page.locator("#board .bus .roof-direction").count()==page.locator("#board .bus").count()
+            # Real pause freezes a 210-second emergency clock (stage 77).
+            page.evaluate("start(76)")
+            page.locator("#feverPause").click()
+            assert page.evaluate("manualPause")
+            before=page.evaluate("timeLeftMs")
+            page.evaluate("tickEmergencyClock(Date.now()+12000)")
+            assert page.evaluate("timeLeftMs")==before
+            page.locator("#modalAction").click()
+            assert not page.evaluate("manualPause")
+            page.evaluate("start(72)")
             page.screenshot(path=str(OUT/"vehicle_roof_390_2d.png"),full_page=True)
             # A blocked impact returns to the exact puzzle cell without spending a move.
             page.evaluate("""() => {const b=remaining.find(b=>!clearExit(b));if(!b)throw Error('Missing blocker');
