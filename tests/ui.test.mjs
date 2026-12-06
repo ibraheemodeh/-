@@ -212,7 +212,7 @@ test("fleet types and tunnel/clock HUD are real gameplay controls rather than de
 });
 
 test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",()=>{
- assert.match(js,/const lengthScale=!bus\[6\]\?1:seats===6\?\.80/);
+ assert.match(js,/const compact=seats===6\?\.88:seats===24\?1\.02:\.96/);
  assert.match(js,/const len=!bus\[6\]\?1:seats===6\?\.78/);
  assert.match(js,/class="capacity-hull"/);
  assert.match(js,/function routeTotal\(queue\)/);
