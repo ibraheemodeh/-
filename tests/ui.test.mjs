@@ -95,7 +95,7 @@ test("four-button action bar retains the full set of accessible controls",()=>{
 
 test("SVG bus models, proper exiting motion and actual person count have regression guards",()=>{
  assert.match(js,/function renderBusRoof\(bus,covered=false\)/);
- assert.match(js,/viewBox="\$\{view\}"/);
+ assert.match(js,/const view=axis==="v"\?"0 0 80 160":"0 0 160 80"/);
  assert.match(js,/button\.innerHTML=renderBusRoof\(b,covered\)/);
  assert.match(css,/\.bus\.illustrated:before,\.bus\.illustrated:after\{display:none!important\}/);
  assert.match(css,/\.bus\.illustrated \.vehicle-art/);
