@@ -934,12 +934,24 @@ body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#4
 }
 @media(prefers-reduced-motion:reduce){.group.now .route-glyph{animation:none!important}}
 
+
+/* Variable fleets and a real timed rescue mode. */
+.timer-badge{background:linear-gradient(#e7faff,#b7f1ee)!important;color:#236475!important;font-weight:1000;min-width:78px;font-variant-numeric:tabular-nums}
+.timer-badge.urgent{background:linear-gradient(#ffe3b5,#ff9b8f)!important;color:#932e33!important;animation:emergencyPulse .75s ease-in-out infinite alternate}
+.tunnel-badge{background:linear-gradient(#ebd9ff,#c6c8f8)!important;color:#4b4380!important;font-weight:900}
+@keyframes emergencyPulse{to{transform:scale(1.045);box-shadow:0 0 0 2px #ffae93}}
+.bus .seat-badge{position:absolute;top:2px;right:2px;z-index:6;display:grid;place-items:center;padding:1px 3px;border-radius:8px;border:1px solid #ffffffc9;background:#f8fbffed;color:#173b5c;font:1000 clamp(9px,1.8vw,14px)/1.2 system-ui;box-shadow:0 2px 1px #20445b66;pointer-events:none}
+.bus .seat-badge.seat-6{background:#ccfaef}.bus .seat-badge.seat-24{background:#fff2b9}
+.board-wrap.webgl-active .bus .seat-badge{display:none}
+@media(max-width:520px){.timer-badge,.tunnel-badge{font-size:10px}.bus .seat-badge{font-size:9px;padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.timer-badge.urgent{animation:none}}
+
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div></header>
-  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
+  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
   <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
@@ -1088,6 +1100,19 @@ function rushChallenge(index){
  }
  throw Error("Failed to construct traffic rush stage "+index);
 }
+/* A new mixed-fleet series; existing 72 levels stay identical. */
+function mixedFleetChallenge(index){
+ const base=rushChallenge(index+32),seats=[6,16,24];
+ const buses=base.buses.map((b,j)=>[...b,seats[(j+index*2)%3]]);
+ const byId=new Map(buses.map(b=>[b[0],b]));
+ const reserve=index%2===0?base.solution.slice(-2):[];
+ return {...base,
+  name:["موقف الأحجام","حركة المحطة","اندفاع الحافلات","أنفاق المدينة","ساعة الذروة","تحدي الإخلاء","سباق الطوارئ","محطة النهاية"][index],
+  buses,queue:base.solution.map(id=>{const b=byId.get(id);return [b[5],b[6]]}),
+  tunnel:reserve.length?{ids:reserve,after:1}:null,
+  timeLimit:index>=4?[210,240,210,270][index-4]:null,fleet:"mixed",mystery:[]
+ };
+}
 const LEVELS = [
  ...BASE_LEVELS,
  ...["mirror","rotate"].flatMap(mode=>BASE_LEVELS.map(level=>({
@@ -1101,7 +1126,8 @@ const LEVELS = [
  }))),
  ...Array.from({length:16},(_,i)=>generatedChallenge(i)),
  ...Array.from({length:12},(_,i)=>denseChallenge(i)),
- ...Array.from({length:20},(_,i)=>rushChallenge(i))
+ ...Array.from({length:20},(_,i)=>rushChallenge(i)),
+ ...Array.from({length:8},(_,i)=>mixedFleetChallenge(i))
 ];
 const ROUTES={coral:{name:"مرجان",symbol:"◆",color:"#fb5d65"},sky:{name:"سماء",symbol:"●",color:"#369eea"},amber:{name:"عسل",symbol:"▲",color:"#ffca38"},leaf:{name:"ورق",symbol:"✦",color:"#55cc6d"},rose:{name:"ورد",symbol:"♥",color:"#f65bb4"},violet:{name:"ليل",symbol:"⬟",color:"#ae69e7"},mint:{name:"نعناع",symbol:"✚",color:"#28cdd2"},gold:{name:"شمس",symbol:"☀",color:"#ffc947"},pearl:{name:"لؤلؤ",symbol:"◇",color:"#eff7ff"}};
 const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
@@ -1110,8 +1136,13 @@ const ARROW={left:"←",right:"→",up:"↑",down:"↓"};
 "use strict";
 const $ = id => document.getElementById(id);
 const CAPACITY = 16;
+const ALLOWED_SEATS=[6,16,24];
+function busSeats(bus){return ALLOWED_SEATS.includes(bus?.[6])?bus[6]:CAPACITY}
+function queueGroup(entry){return typeof entry==="string"?{route:entry,count:CAPACITY}:{route:entry[0],count:entry[1]}}
+function routeTotal(queue){return queue.reduce((total,entry)=>total+queueGroup(entry).count,0)}
 let stage = 0, remaining = [], parked = [], waiting = [], phase = "play";
 const RUN_KEY = "trafficTwistRunV1";
+let tunnelPending=[],timeLeftMs=0,stageClock=null,lastClockTick=0,lastClockSave=0;
 let boardingTimer = null, jamTimer = null, travelTimer = null, travelGhost = null, moving = false, vipPicking = false, bayLimit = 4, slotUsed = false, moves = 0;
 let unlocked = 0, coins = 0, rewarded = [], tools = {sort:2,shuffle:2,vip:2};
 let bestStars = {}, assistSpent = 0, hintsTaken = 0, history = [];
@@ -1132,7 +1163,7 @@ function saveMeta(){
 function saveRun(){
  try {
   if(phase!=="play"){localStorage.removeItem(RUN_KEY);return}
-  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,bayLimit,slotUsed,moves,tools,assistSpent,hintsTaken}));
+  localStorage.setItem(RUN_KEY,JSON.stringify({v:1,stage,remaining,waiting,parked,tunnelPending,timeLeftMs:Math.ceil(timeLeftMs),bayLimit,slotUsed,moves,tools,assistSpent,hintsTaken}));
  } catch(e) {}
 }
 function resumeRun(){
@@ -1140,20 +1171,23 @@ function resumeRun(){
   const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null");
   if(!d||d.v!==1||!Number.isInteger(d.stage)||d.stage<0||d.stage>unlocked||d.stage>=LEVELS.length)return false;
   const source=LEVELS[d.stage],sourceIds=new Map(source.buses.map(b=>[b[0],b]));
-  const legalRoutes=new Set(source.queue),seenIds=new Set(),seenSlots=new Set();
+  const legalRoutes=new Set(source.buses.map(b=>b[5])),seenIds=new Set(),seenSlots=new Set();
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
   if(!Number.isInteger(d.bayLimit)||![4,5,6,7].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit>=5))return false;
   if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
-  if(d.remaining.some(b=>!Array.isArray(b)||b.length!==6||!sourceIds.has(b[0])||seenIds.has(b[0])||b.slice(1,5).some((v,i)=>v!==sourceIds.get(b[0])[i+1])||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
-  if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>CAPACITY))return false;
-  if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>CAPACITY||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
+  if(d.remaining.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
+  if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>24))return false;
+  if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>(b.capacity||CAPACITY)||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
   if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
+  if(d.tunnelPending!==undefined&&(!Array.isArray(d.tunnelPending)||d.tunnelPending.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||seenIds.has(b[0])||(seenIds.add(b[0]),false))))return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
+  tunnelPending=(d.tunnelPending||[]).map(b=>b.slice());
+  timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number.isFinite(d.timeLeftMs)?d.timeLeftMs:source.timeLimit*1000)):0;
   bayLimit=d.bayLimit;slotUsed=d.slotUsed;moves=d.moves;tools={...d.tools};phase="play";vipPicking=false;moving=false;
  assistSpent=Number.isInteger(d.assistSpent)&&d.assistSpent>=0?d.assistSpent:0;
  hintsTaken=Number.isInteger(d.hintsTaken)&&d.hintsTaken>=0?d.hintsTaken:0;
  history=[];
-  saveMeta();render();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
+  saveMeta();render();beginEmergencyClock();say("استُعيدت محاولتك من حيث توقفت.");scheduleBoarding();checkState();return true;
  }catch(e){return false}
 }
 function cells(bus){const [,r,c,axis]=bus;return axis==="h"?[[r,c],[r,c+1]]:[[r,c],[r+1,c]]}
@@ -1177,7 +1211,7 @@ function say(message){$("message").textContent=message}
 function normalBays(){return parked.filter(b=>!b.vip)}
 function recordHistory(){
  history.push({
-  remaining:remaining.map(b=>b.slice()),waiting:waiting.map(g=>({...g})),
+  remaining:remaining.map(b=>b.slice()),tunnelPending:tunnelPending.map(b=>b.slice()),waiting:waiting.map(g=>({...g})),
   parked:parked.map(b=>({...b})),bayLimit,slotUsed,moves,
   tools:{...tools},assistSpent,hintsTaken
  });
@@ -1189,7 +1223,7 @@ function undoMove(){
  document.querySelectorAll(".flying-rider").forEach(el=>el.remove());
  travelGhost?.remove();travelGhost=null;
  const previous=history.pop();
- remaining=previous.remaining;waiting=previous.waiting;parked=previous.parked;
+ remaining=previous.remaining;tunnelPending=previous.tunnelPending||[];waiting=previous.waiting;parked=previous.parked;
  bayLimit=previous.bayLimit;slotUsed=previous.slotUsed;moves=previous.moves;
  tools=previous.tools;assistSpent=previous.assistSpent;hintsTaken=previous.hintsTaken;
  vipPicking=false;
@@ -1241,11 +1275,13 @@ function renderPassengerArc(){
  }).join("");
 }
 function renderBusRoof(bus,covered=false){
- const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#414b67"}:ROUTES[route];
+ const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#414b67"}:ROUTES[route],seats=busSeats(bus);
  const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
  const view=axis==="v"?"0 0 64 120":"0 0 120 64";
+ const lengthScale=!bus[6]?1:seats===6?.78:seats===16?.91:1;
+ const hullTransform=lengthScale===1?"":`translate(${(120-120*lengthScale)/2} 0) scale(${lengthScale} 1)`;
  return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
- <g class="vehicle-model" transform="${transform}">
+ <g class="vehicle-model" transform="${transform}"><g class="capacity-hull" transform="${hullTransform}">
   <ellipse cx="61" cy="57" rx="52" ry="7" fill="#142839" opacity=".23"/>
   <rect x="18" y="1" width="19" height="10" rx="4" fill="#213149"/>
   <rect x="79" y="1" width="19" height="10" rx="4" fill="#213149"/>
@@ -1272,8 +1308,8 @@ function renderBusRoof(bus,covered=false){
   <path d="M 52 26 H 71 V 20 L 86 31 L 71 42 V 36 H 52 Z" fill="#fff" stroke="#29526a" stroke-width="1.8" stroke-linejoin="round"/>
   <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
   <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
-  ${covered?'<text x="55" y="43" font-size="35" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':""}
- </g></svg>`;
+  ${covered?'<text x="55" y="43" font-size="35" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':bus[6]?`<rect x="44" y="3" width="27" height="16" rx="6" fill="#faffffe0"/><text x="57" y="15" font-size="12" text-anchor="middle" font-weight="1000" fill="#26475f">${seats}</text>`:""}
+ </g></g></svg>`;
 }
 
 /* Larger, accessible targets for crowded screens; dispatch still uses the
@@ -1285,9 +1321,9 @@ function closeBusPicker(){
 function renderBusPicker(){
  const list=$("busPicker");
  list.innerHTML=remaining.map(bus=>{
-  const info=ROUTES[bus[5]],free=clearExit(bus),covered=!free&&LEVELS[stage].mystery?.includes(bus[0]);
+  const info=ROUTES[bus[5]],free=clearExit(bus),covered=!free&&LEVELS[stage].mystery?.includes(bus[0]),seats=busSeats(bus);
   return '<button type="button" class="pick-bus'+(free?'':' blocked')+'" data-bus-id="'+bus[0]+'" style="--route:'+(covered?"#414b67":info.color)+'" aria-label="حافلة '+(covered?"غامضة":info.name)+' اتجاه '+bus[4]+(free?' مخرج مفتوح':' طريق محجوب')+'">'+
-   '<span class="pick-swatch">'+(covered?"?":info.symbol)+'</span><span class="pick-name">'+(covered?"???":info.name)+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
+   '<span class="pick-swatch">'+(covered?"?":info.symbol)+'</span><span class="pick-name">'+(covered?"???":info.name)+' · '+seats+'</span><span class="pick-arrow">'+ARROW[bus[4]]+'</span><small>'+(free?'مفتوح':'محجوب')+'</small></button>';
  }).join("");
  for(const target of (list.querySelectorAll?.("button[data-bus-id]")||[])){
   target.onclick=()=>{
@@ -1327,7 +1363,8 @@ function renderStageNav(){
 }
 
 function render(){
- const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=level.queue.length*CAPACITY;
+ const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
+ updateScenarioBadges();
  $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
  $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
@@ -1353,11 +1390,11 @@ function render(){
   if(i>=bayLimit)return `<button type="button" class="bay locked" data-unlock-slot="${i}" aria-label="فتح الموقف ${i+1} ${i===4?"مجانًا":"بالعملات"}" ${phase!=="play"?"disabled":""}><span class="lock-mark">${i===4?"➕":"🔒"}</span><small>${i===4?"مجاني":(i===5?"35":"50")+" 🪙"}</small></button>`;
   const b=normal.find(parkedBus=>parkedBus.slot===i);if(!b)return `<div class="bay empty" aria-label="الموقف ${i+1} متاح"><small>موقف ${i+1}</small> متاح</div>`;
   const route=ROUTES[b.route];
-  return `<div class="bay filled ${b.need===CAPACITY?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus bay-bus-3d">${renderBusRoof(["park",0,0,"h","right",b.route])}<span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${CAPACITY}</span></div>`;
+  return `<div class="bay filled ${b.need===(b.capacity||CAPACITY)?"fresh":""}" style="--bus:${route.color}" aria-label="الموقف ${i+1}، حافلة ${route.name}، بقي ${b.need} ركاب"><div class="bay-bus bay-bus-3d">${renderBusRoof(["park",0,0,"h","right",b.route,b.capacity||CAPACITY])}<span class="symbol">${route.symbol}</span></div><span class="remain">${route.name} · ${b.need}/${b.capacity||CAPACITY}</span></div>`;
  }).join("");
  for(const locked of ($("bays").querySelectorAll?.("button[data-unlock-slot]")||[]))locked.onclick=unlockParkingBay;
  const vip=parked.find(b=>b.vip);
- $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${CAPACITY}`:"متاح بالأداة";
+ $("vipBay").textContent=vip?`${ROUTES[vip.route].name} · ${vip.need}/${vip.capacity||CAPACITY}`:"متاح بالأداة";
  $("boardCount").textContent=`${remaining.length} حافلة${level.difficulty==="hard"?" · تحدي مزدحم":""}`;
  $("board").innerHTML="";
  $("board").style.backgroundSize=cell+"% "+cell+"%, "+cell+"% "+cell+"%, auto";
@@ -1366,9 +1403,9 @@ function render(){
   const covered=!!(level.mystery?.includes(b[0])&&!clearExit(b));
   button.type="button";button.className="bus illustrated "+(axis==="v"?"vertical":"")+(clearExit(b)?"":" is-blocked")+(covered?" mystery":"");button.dataset.busId=b[0];
   button.style.cssText=`--bus:${info.color};top:calc(${r*cell}% + 3px);left:calc(${c*cell}% + 3px);width:calc(${(axis==="h"?2:1)*cell}% - 6px);height:calc(${(axis==="v"?2:1)*cell}% - 6px)`;
-  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
-  button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":clearExit(b)?`حافلة ${info.name} — مخرج مفتوح`:`حافلة ${info.name} — الطريق محجوب`;
-  button.innerHTML=renderBusRoof(b,covered)+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
+  button.setAttribute("aria-label",`حافلة ${covered?"غامضة":info.name} بسعة ${busSeats(b)} راكب تتجه ${dir}, ${clearExit(b)?"مخرج مفتوح":"مخرج محجوب"}`);
+  button.title=covered?"حافلة غامضة — افتح طريقها لتظهر وجهتها":`حافلة ${info.name} · ${busSeats(b)} راكب — ${clearExit(b)?"مخرج مفتوح":"الطريق محجوب"}`;
+  button.innerHTML=renderBusRoof(b,covered)+(level.fleet?`<span class="seat-badge seat-${busSeats(b)}">${busSeats(b)}</span>`:"")+'<span class="vehicle-depth depth-north"></span><span class="vehicle-depth depth-south"></span><span class="vehicle-depth depth-west"></span><span class="vehicle-depth depth-east"></span>'+(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route?'<span class="tap-cue" aria-hidden="true">👆</span>':"");
   if(stage===0&&moves===0&&clearExit(b)&&waiting[0]?.route===route)button.classList.add("tutorial");
   button.onclick=()=>dispatch(b,button);$("board").append(button);
  }
@@ -1383,17 +1420,75 @@ function render(){
  $("slotTool").disabled=slotUsed||phase!=="play";
  $("shop").disabled=phase!=="play";
  $("vipTool").style.outline=vipPicking?"3px solid #ffe697":"";
- if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[]);
+ if(trafficWorld3D)trafficWorld3D.setState(remaining,size,Object.fromEntries(Object.entries(ROUTES).map(([key,route])=>[key,route.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),level.mystery||[],!!level.tunnel);
  saveRun();
 }
+
+/* Real reserved vehicles are hidden until the first successful bus departure.
+   Their puzzle solution and required passengers are included from the start. */
+
+function stopEmergencyClock(){
+ if(stageClock!==null&&typeof clearInterval==="function")clearInterval(stageClock);
+ stageClock=null;
+}
+function updateScenarioBadges(){
+ const level=LEVELS[stage];
+ const timer=$("timerBadge"),tunnel=$("tunnelBadge");
+ timer.classList.toggle("hidden",!level.timeLimit);
+ tunnel.classList.toggle("hidden",!level.tunnel);
+ if(level.tunnel)tunnel.textContent=tunnelPending.length?"🚇 النفق: "+tunnelPending.length+" باص":"🚇 النفق مفتوح";
+ if(level.timeLimit){
+  const sec=Math.ceil(timeLeftMs/1000),min=Math.floor(sec/60);
+  timer.textContent="⏱ "+min+":"+String(sec%60).padStart(2,"0");
+  timer.classList.toggle("urgent",sec<=30);
+  timer.setAttribute("aria-label","الوقت المتبقي "+sec+" ثانية");
+ }
+}
+function tickEmergencyClock(now=Date.now()){
+ if(!LEVELS[stage].timeLimit||phase!=="play"){lastClockTick=now;return}
+ if(document.hidden){lastClockTick=now;return}
+ const elapsed=Math.max(0,now-lastClockTick);
+ timeLeftMs=Math.max(0,timeLeftMs-elapsed);
+ lastClockTick=now;updateScenarioBadges();
+ if(timeLeftMs<=0){
+  stopEmergencyClock();phase="lost";saveRun();render();playSound("lost");
+  showModal("⏱ انتهى الوقت","وصلت ساعة الطوارئ إلى الصفر. لم يكتمل إخلاء الركاب.","إعادة مرحلة الطوارئ",()=>start(stage));
+  return;
+ }
+ if(now-lastClockSave>=1000){lastClockSave=now;saveRun()}
+}
+function beginEmergencyClock(){
+ stopEmergencyClock();lastClockTick=Date.now();lastClockSave=lastClockTick;
+ if(LEVELS[stage].timeLimit&&typeof setInterval==="function"){
+  stageClock=setInterval(()=>tickEmergencyClock(Date.now()),250);
+ }
+ updateScenarioBadges();
+}
+document.addEventListener?.("visibilitychange",()=>{lastClockTick=Date.now()});
+
+function releaseTunnelWave(){
+ if(!tunnelPending.length)return 0;
+ const emerging=tunnelPending.map(b=>b[0]);
+ const ids=new Set(remaining.map(b=>b[0]));
+ for(const b of tunnelPending)if(!ids.has(b[0]))remaining.push(b.slice());
+ const count=tunnelPending.length;tunnelPending=[];
+ if(isWebGLWorld()&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)trafficWorld3D.spawnTunnel(emerging);
+ playSound("move");
+ return count;
+}
+
 function start(index){
- clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);travelGhost?.remove();travelGhost=null;moving=false;
- stage=index;remaining=LEVELS[index].buses.map(b=>b.slice());
- waiting=LEVELS[index].queue.map(route=>({route,count:CAPACITY}));
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;moving=false;
+ stage=index;
+ const scenario=LEVELS[index],held=new Set(scenario.tunnel?.ids||[]);
+ remaining=scenario.buses.filter(b=>!held.has(b[0])).map(b=>b.slice());
+ tunnelPending=scenario.buses.filter(b=>held.has(b[0])).map(b=>b.slice());
+ waiting=scenario.queue.map(queueGroup);
+ timeLeftMs=scenario.timeLimit?scenario.timeLimit*1000:0;
  parked=[];phase="play";bayLimit=4;slotUsed=false;moves=0;vipPicking=false;
  history=[];assistSpent=0;hintsTaken=0;
  hideModal();closeBusPicker();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
- render();scheduleBoarding();
+ render();beginEmergencyClock();scheduleBoarding();
 }
 function dispatch(bus,button){
  if(phase!=="play"||moving)return;
@@ -1450,10 +1545,11 @@ function dispatch(bus,button){
   travelGhost?.remove();travelGhost=null;destination?.classList.remove("receiving");
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
-  parked.push({route:bus[5],need:CAPACITY,vip,slot:vip?-1:firstOpenBay()});
+  parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot:vip?-1:firstOpenBay()});
+  const arrivedFromTunnel=releaseTunnelWave();
   if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
   moves++;moving=false;playSound("park");
-  say(vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+  say(arrivedFromTunnel?`🚇 وصلت الحافلة وخرج ${arrivedFromTunnel} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
   render();scheduleBoarding();checkState();
  },travelDuration);
 }
@@ -1509,8 +1605,8 @@ function scheduleBoarding(){
 function checkState(){
  if(phase!=="play")return;
  clearTimeout(jamTimer);
- if(!waiting.length&&!remaining.length&&!parked.length){
-  phase="won";unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
+ if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length){
+  phase="won";stopEmergencyClock();unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
   const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
   bestStars[stage]=Math.max(bestStars[stage]||0,stars);
   const firstWin=!rewarded.includes(stage);
@@ -1536,7 +1632,7 @@ function checkState(){
    if(phase!=="play"||moving)return;
    const canBoard=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
    if(canBoard)return;
-   phase="lost";render();playSound("lost");
+   phase="lost";stopEmergencyClock();render();playSound("lost");
    showModal("انتهت المحاولة","لا توجد حركة صالحة أو أداة تفتح الطريق. جرّب إعادة المرحلة.","إعادة المحاولة",()=>start(stage));
   },1000);
  }
@@ -1544,7 +1640,7 @@ function checkState(){
 function denseWinningPath(){
  const known=LEVELS[stage].solution;
  if(!known)return null;
- const board=remaining.map(bus=>bus.slice());
+ const board=[...remaining,...tunnelPending].map(bus=>bus.slice());
  const staged=parked.map(b=>({...b}));
  let line=waiting.map(g=>({...g}));
  const plan=known.filter(id=>board.some(b=>b[0]===id));
@@ -1576,7 +1672,7 @@ function denseWinningPath(){
    if(occupied.has(y+","+x))return null;
    y+=dy;x+=dx;
   }
-  staged.push({route:selected[5],need:CAPACITY,vip:false});
+  staged.push({route:selected[5],need:busSeats(selected),vip:false});
   board.splice(board.indexOf(selected),1);
   unload();
  }
@@ -1870,9 +1966,10 @@ class TrafficWebGLWorld {
  vehicle(bus,ox,up,oz){
   const angle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2}[bus[4]];
   const covered=this.mystery.has(bus[0])&&this.blocked.has(bus[0]);
-  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7";
-  const cube=(x,y,z,w,h,d,color)=>this.box(x,y+up,z,w,h,d,color,angle,ox,oz);
-  const curve=(x,y,z,w,h,d,r,color)=>this.software?this.box(x,y+up,z,w,h,d,color,angle,ox,oz):this.beveled(x,y+up,z,w,h,d,r,color,angle,ox,oz);
+  const paint=covered?"#414b67":this.palette[bus[5]]||"#57b8e7",seats=[6,16,24].includes(bus[6])?bus[6]:16;
+  const len=!bus[6]?1:seats===6?.78:seats===16?.91:1;
+  const cube=(x,y,z,w,h,d,color)=>this.box(x*len,y+up,z,w*len,h,d,color,angle,ox,oz);
+  const curve=(x,y,z,w,h,d,r,color)=>this.software?this.box(x*len,y+up,z,w*len,h,d,color,angle,ox,oz):this.beveled(x*len,y+up,z,w*len,h,d,r,color,angle,ox,oz);
   cube(.05,.005,.07,1.94,.014,1.01,"#365166");
   curve(0,.30,0,1.90,.48,.96,.17,"#263a4e");
   for(const axle of [-.62,.61])for(const side of [-.45,.45]){
@@ -1883,6 +1980,8 @@ class TrafficWebGLWorld {
   curve(0,.45,0,1.82,.59,.81,.135,paint);
   curve(-.16,.76,0,1.35,.15,.68,.105,paint);
   cube(-.17,.846,0,1.19,.018,.55,covered?"#566078":"#d5edf5");
+  cube(-.48,.879,0,.24,.018,.24,seats===6?"#6be9ac":seats===24?"#ffcc6a":"#ffffff");
+  if(seats===24)cube(.03,.881,0,.28,.018,.30,"#ffefad");
   cube(-.12,.867,0,.85,.014,.36,covered?"#64708c":"#e6f8fb");
   curve(.67,.72,0,.34,.09,.58,.065,"#acdcec");
   cube(.80,.73,0,.10,.028,.48,"#276780");
@@ -1932,6 +2031,15 @@ class TrafficWebGLWorld {
    this.box(0,0,v,n-.14,.014,.025,"#b1bfc7");
   }
   const edge=n/2+.075;
+  // The tunnel is real reserve state; this adds a 3D entrance without
+  // bypassing the game's collision or bus dispatch rules.
+  if(this.portal){
+   this.box(0,.015,-edge-.21,1.5,.12,.62,"#3b5369");
+   this.box(-.66,.43,-edge-.21,.23,.85,.62,"#5f7991");
+   this.box(.66,.43,-edge-.21,.23,.85,.62,"#5f7991");
+   this.box(0,.91,-edge-.21,1.56,.21,.62,"#80a4b8");
+   this.box(0,.49,-edge-.33,1.02,.72,.08,"#253f56");
+  }
   this.box(0,.025,-edge,n+.39,.16,.19,"#eee9d0");
   this.box(0,.025,edge,n+.39,.16,.19,"#eee9d0");
   this.box(-edge,.025,0,.19,.16,n+.4,"#eee9d0");
@@ -1958,7 +2066,8 @@ class TrafficWebGLWorld {
    const p=active?Math.min(1,(now-this.moving.start)/this.moving.duration):0;
    if(p>.94)continue;
    const [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
-   this.vehicle(bus,x,y,z);
+   const spawn=this.tunnelSpawn?.ids.has(bus[0])?Math.min(1,Math.max(0,(now-this.tunnelSpawn.start)/this.tunnelSpawn.duration)):1;
+   this.vehicle(bus,x,y-(1-spawn)*.66,z);
   }
  }
  projection(x,y,z){
@@ -1986,19 +2095,20 @@ class TrafficWebGLWorld {
   }
   return null;
  }
- setState(buses,size,palette,blocked,mystery=[]){
-  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);
+ setState(buses,size,palette,blocked,mystery=[],portal=false){
+  this.buses=buses.slice();this.size=size;this.palette=palette;this.blocked=new Set(blocked||[]);this.mystery=new Set(mystery);this.portal=portal;
   if(this.moving&&!this.buses.some(b=>b[0]===this.moving.id))this.moving=null;
   this.schedule();
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
+ spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
  pulseBlock(id,obstacle=null){this.blockFlash={id,obstacle,until:performance.now()+650};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
-  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until))this.schedule()});
+  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
  }
  drawSoftware(){
   const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;
@@ -2045,7 +2155,7 @@ class TrafficWebGLWorld {
   if(!this.active)return;
   const g=this.gl,c=this.canvas,r=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(c.clientWidth*r)),h=Math.max(1,Math.floor(c.clientHeight*r));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  if(this.software&&(this.moving||this.blockFlash)&&this.lastSoftwareTime&&now-this.lastSoftwareTime<34)return;
+  if(this.software&&(this.moving||this.blockFlash||this.tunnelSpawn)&&this.lastSoftwareTime&&now-this.lastSoftwareTime<34)return;
   this.lastSoftwareTime=now;
   this.camera();this.mesh(now);
   if(this.software){this.drawSoftware();return}
@@ -2076,7 +2186,7 @@ function syncWebGLMode(enabled){
  $("cameraQuick").disabled=!active;
  $("zoomQuick").disabled=!active;
  $("sceneTitle").textContent=active?(trafficWorld3D.software?"🟢 3D متوافق":"🟢 WebGL 3D"):"🟡 3D خفيف";
- if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[]);
+ if(active)trafficWorld3D.setState(remaining,LEVELS[stage].size||5,Object.fromEntries(Object.entries(ROUTES).map(([k,r])=>[k,r.color])),remaining.filter(bus=>!clearExit(bus)).map(bus=>bus[0]),LEVELS[stage].mystery||[],!!LEVELS[stage].tunnel);
 }
 $("cameraTurn").onclick=()=>trafficWorld3D?.turnCamera();
 $("cameraQuick").onclick=()=>trafficWorld3D?.turnCamera();

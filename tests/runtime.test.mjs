@@ -61,7 +61,7 @@ function launch(){
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
  };
- const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof};';
+ const exposed='globalThis.game={state:()=>({stage,phase,moves,remaining:remaining.length,parked:parked.length,waiting:waiting.length,history:history.length,coins,best:bestStars[stage]||0,slots:bayLimit,pending:tunnelPending.length,time:timeLeftMs,parkedSeats:parked.map(b=>b.capacity||16),queueSeats:waiting.map(g=>g.count)}),move:()=>{const bus=remaining.find(clearExit);if(!bus)return false;const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===bus[0]);dispatch(bus,el);return true},moveSuggested:()=>{const id=winningPath()?.[0];if(!id)return false;const bus=remaining.find(b=>b[0]===id);const el=[...document.getElementById("board").children].find(x=>x.dataset.busId===id);dispatch(bus,el);return true},undo:undoMove,extraBay:addSlot,advanceTimer:ms=>{const now=Date.now();lastClockTick=now-ms;tickEmergencyClock(now)},unlockBay:unlockParkingBay,buyTool:purchaseTool,credit:n=>{coins=n;saveMeta();render()},start,drawBus:renderBusRoof};';
  vm.runInNewContext(source+"\n"+exposed,context);
  const flush=(limit=100)=>{
   let count=0;
@@ -111,9 +111,9 @@ test("first stage can be completed, rewarded and starred",()=>{
  assert.equal(JSON.parse(cache.get("trafficTwistV2")).bestStars["0"],3);
 });
 
-test("all 72 stages play through the actual game state machine without tools",()=>{
+test("all 80 stages play through the actual game state machine without tools",()=>{
  const {game,flush}=launch();
- for(let stage=0;stage<72;stage++){
+ for(let stage=0;stage<80;stage++){
   game.start(stage);
   let count=0;
   while(game.state().phase==="play"&&count++<40){
@@ -349,7 +349,7 @@ test("largest 9x9 challenge starts and renders thirty buses without overlap",()=
  game.start(60);
  assert.equal(game.state().remaining,30);
  assert.equal(document.getElementById("board").children.length,30);
- assert.match(document.getElementById("levelLabel").textContent,/61 \/ 72/);
+ assert.match(document.getElementById("levelLabel").textContent,/61 \/ 80/);
  assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
  assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
  assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
@@ -421,4 +421,58 @@ test("passenger queue preview shows the next three real route counts",()=>{
  game.start(60);
  assert.equal((peek().match(/class="queue-peek-group/g)||[]).length,3);
  assert.match(peek(),/16/);
+});
+
+test("mixed capacity buses board groups of exactly 6, 16 and 24 people",()=>{
+ const {game,flush}=launch();
+ game.start(72);
+ const initial=game.state();
+ assert.equal(initial.stage,72);
+ assert.equal(initial.pending,2);
+ assert.deepEqual([...new Set(initial.queueSeats)].sort((a,b)=>a-b),[6,16,24]);
+ assert.equal(initial.queueSeats.length,initial.remaining+initial.pending);
+ assert.ok(game.moveSuggested());
+ flush(1);
+ assert.equal(game.state().pending,0,"The tunnel must actually spawn its reserved buses after the first arrival");
+ assert.equal(game.state().moves,1);
+ assert.ok(game.state().parkedSeats.every(n=>[6,16,24].includes(n)));
+});
+test("tunnel reserve is restored when undoing the first actual bus dispatch",()=>{
+ const {game,flush}=launch();
+ game.start(72);
+ const before=game.state();
+ assert.equal(before.pending,2);
+ assert.ok(game.moveSuggested());
+ flush(1);
+ assert.equal(game.state().pending,0);
+ game.undo();
+ assert.equal(game.state().pending,2);
+ assert.equal(game.state().remaining,before.remaining);
+ assert.equal(game.state().moves,0);
+});
+test("emergency clock counts down, fails at zero and resets on restart",()=>{
+ const {game,document}=launch();
+ game.start(76);
+ assert.equal(game.state().time,210000);
+ assert.match(document.getElementById("timerBadge").textContent,/3:30/);
+ game.advanceTimer(180000);
+ assert.equal(game.state().time,30000);
+ assert.equal(document.getElementById("timerBadge").classList.contains("urgent"),true);
+ game.advanceTimer(31000);
+ assert.equal(game.state().phase,"lost");
+ assert.match(document.getElementById("modalTitle").textContent,/انتهى الوقت/);
+ game.start(76);
+ assert.equal(game.state().time,210000);
+ assert.equal(game.state().phase,"play");
+});
+test("legacy levels retain original 16-seat boarding and no emergency clocks",()=>{
+ const {game,flush,document}=launch();
+ game.start(0);
+ assert.deepEqual([...game.state().queueSeats],[16,16,16]);
+ assert.equal(game.state().pending,0);
+ assert.equal(game.state().time,0);
+ assert.equal(document.getElementById("timerBadge").classList.contains("hidden"),true);
+ assert.ok(game.moveSuggested());
+ flush(1);
+ assert.deepEqual([...game.state().parkedSeats],[16]);
 });
