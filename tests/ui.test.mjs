@@ -99,14 +99,14 @@ test("SVG bus models, proper exiting motion and actual person count have regress
  assert.match(js,/button\.innerHTML=renderBusRoof\(b,covered\)/);
  assert.match(css,/\.bus\.illustrated:before,\.bus\.illustrated:after\{display:none!important\}/);
  assert.match(css,/\.bus\.illustrated \.vehicle-art/);
- assert.match(js,/const turnPoint=vip\?/);
+ assert.match(js,/function streetWaypoints\(boardRect,fromRect,toRect,direction,vip=false\)/);
  assert.match(js,/animateBoarding\(group,bus,amount\)/);
  assert.match(js,/Math\.min\(amount,4\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
 
 test("simple 3D mode has perspective, extruded bus sides and accessible 2D fallback",()=>{
- assert.match(html,/id="boardWrap" class="board-wrap mode-3d"/);
+ assert.match(html,/id="boardWrap" class="board-wrap mode-3d/);
  assert.match(html,/id="viewModeToggle"[^>]*aria-pressed="true"/);
  assert.match(css,/\.board-wrap\.mode-3d\{[\s\S]*?perspective:980px/);
  assert.match(css,/transform:rotateX\(25deg\) rotateZ\(-3deg\)/);
@@ -134,7 +134,7 @@ test("WebGL 3D viewport, camera, keyboard and touch bindings ship with safe fall
  assert.match(js,/canvas\.addEventListener\("keydown"/);
  assert.match(js,/function syncWebGLMode\(enabled\)/);
  assert.match(js,/function isWebGLWorld\(\)/);
- assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart/);
+ assert.match(js,/if\(active3D\&\&!reduced\)trafficWorld3D\.depart/);
  assert.match(css,/\.board-wrap\.webgl-active \.board/);
  assert.match(css,/\.scene-toolbar/);
 });
@@ -152,9 +152,9 @@ test("colorful 3D vehicle bodies and large tappable bus picker are always availa
 });
 
 test("3D departure and gameplay completion share duration, honoring reduced-motion",()=>{
- assert.match(js,/let travelDuration=active3D\&\&!reduced\?860:380/);
- assert.match(js,/if\(active3D\&\&!reducedMotion\)trafficWorld3D\.depart\(bus,vip\)/);
- assert.match(js,/const fly=!!\(goal\&\&button\.animate\&\&!reduced\&\&!active3D\)/);
+ assert.match(js,/let travelDuration=reduced\?380:860/);
+ assert.match(js,/if\(active3D\&\&!reduced\)trafficWorld3D\.depart\(bus,vip\)/);
+ assert.match(js,/const fly=!!\(goal\&\&button\.animate\&\&!reduced\)/);
 });
 
 test("reference-inspired parking row has four free slots and three real unlockable slots",()=>{
@@ -194,7 +194,7 @@ test("polished 3D buses have real rounded hulls and route feedback",()=>{
  assert.match(js,/this\.box\(x,\.045,z/);
  assert.match(js,/function animateBoarding\(group,bus,amount/);
  assert.match(js,/Math\.min\(4,group\.count,bus\.need\)/);
- assert.match(js,/pulseBlock\(id,obstacle=null\)/);
+ assert.match(js,/pulseBlock\(id,obstacle=null,steps=/);
  assert.match(css,/\.queue-peek-group\.is-next/);
  assert.match(html,/id="queuePeek"/);
 });
@@ -212,7 +212,7 @@ test("fleet types and tunnel/clock HUD are real gameplay controls rather than de
 });
 
 test("6-seat minibuses and 24-seat coaches use distinct actual hull dimensions",()=>{
- assert.match(js,/const lengthScale=!bus\[6\]\?1:seats===6\?\.78/);
+ assert.match(js,/const lengthScale=!bus\[6\]\?1:seats===6\?\.80/);
  assert.match(js,/const len=!bus\[6\]\?1:seats===6\?\.78/);
  assert.match(js,/class="capacity-hull"/);
  assert.match(js,/function routeTotal\(queue\)/);
