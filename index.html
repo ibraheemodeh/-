@@ -2586,7 +2586,8 @@ function pauseFeverGame(){
   manualPause=false;lastClockTick=Date.now();hideModal();scheduleBoarding();checkState();
  },{label:"⚙️ الإعدادات",run:()=>{
   manualPause=false;lastClockTick=Date.now();hideModal();scheduleBoarding();checkState();
-  $("compactSettings").click();
+  if(window.matchMedia?.("(min-width:661px)")?.matches)$("extrasToggle").click();
+  else $("compactSettings").click();
  }});
 }
 function say(message){$("message").textContent=message}
