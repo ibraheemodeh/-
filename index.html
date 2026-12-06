@@ -1182,7 +1182,7 @@ function resumeRun(){
   if(d.tunnelPending!==undefined&&(!Array.isArray(d.tunnelPending)||d.tunnelPending.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||seenIds.has(b[0])||(seenIds.add(b[0]),false))))return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
   tunnelPending=(d.tunnelPending||[]).map(b=>b.slice());
-  timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number(d.timeLeftMs)||source.timeLimit*1000)):0;
+  timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number.isFinite(d.timeLeftMs)?d.timeLeftMs:source.timeLimit*1000)):0;
   bayLimit=d.bayLimit;slotUsed=d.slotUsed;moves=d.moves;tools={...d.tools};phase="play";vipPicking=false;moving=false;
  assistSpent=Number.isInteger(d.assistSpent)&&d.assistSpent>=0?d.assistSpent:0;
  hintsTaken=Number.isInteger(d.hintsTaken)&&d.hintsTaken>=0?d.hintsTaken:0;
@@ -1445,7 +1445,7 @@ function updateScenarioBadges(){
 function tickEmergencyClock(now=Date.now()){
  if(!LEVELS[stage].timeLimit||phase!=="play"){lastClockTick=now;return}
  if(document.hidden){lastClockTick=now;return}
- const elapsed=Math.max(0,Math.min(60000,now-lastClockTick));
+ const elapsed=Math.max(0,now-lastClockTick);
  timeLeftMs=Math.max(0,timeLeftMs-elapsed);
  lastClockTick=now;updateScenarioBadges();
  if(timeLeftMs<=0){
