@@ -39,7 +39,9 @@ test("GitHub Pages uploads the complete generated installation bundle",()=>{
 test("generated icons are valid PNG with correct dimensions using only stdlib",()=>{
  const folder=mkdtempSync(join(tmpdir(),"traffic-twist-icons-"));
  try{
-  execFileSync("python3",["tools/generate_icons.py",folder],{cwd:root,stdio:"pipe"});
+  const python=process.platform==="win32"?"py":"python3";
+  const argumentsList=process.platform==="win32"?["-3","tools/generate_icons.py",folder]:["tools/generate_icons.py",folder];
+  execFileSync(python,argumentsList,{cwd:root,stdio:"pipe"});
   for(const size of [192,512]){
    const bytes=readFile(join(folder,"icons",`traffic-twist-${size}.png`));
    assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
