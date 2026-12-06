@@ -22,7 +22,8 @@ function solve(level){
   if(level.solution.length!==active.length)return false;
   for(let index=0;index<level.solution.length;index++){
    const bus=active.find(b=>b[0]===level.solution[index]);
-   if(!bus||bus[5]!==level.queue[index])return false;
+   const group=level.queue[index];
+   if(!bus||bus[5]!== (Array.isArray(group)?group[0]:group)|| (Array.isArray(group)&&bus[6]!==group[1]))return false;
    const occupied=new Set(active.filter(b=>b!==bus).flatMap(other=>cells(other).map(pair=>pair.join(","))));
    const [,r,c,axis,dir]=bus;
    const [dy,dx]=dirs[dir];
@@ -83,15 +84,16 @@ function solve(level){
 }
 
 test("inline JavaScript parses cleanly",()=>assert.doesNotThrow(()=>new vm.Script(code)));
-test("exactly 72 stages, and each bus has a matching passenger group",()=>{
- assert.equal(levels.length,72);
+test("exactly 80 stages, and each bus has a matching passenger group",()=>{
+ assert.equal(levels.length,80);
  for(const [index,level] of levels.entries()){
   assert.equal(level.buses.length,level.queue.length,"Stage "+(index+1));
   const busRoutes=level.buses.map(bus=>bus[5]).sort();
-  assert.deepEqual(busRoutes,level.queue.slice().sort(),"Stage "+(index+1)+" colors");
+  assert.deepEqual(busRoutes,level.queue.map(q=>Array.isArray(q)?q[0]:q).sort(),"Stage "+(index+1)+" colors");
   const ids=new Set(),occupied=new Set();
   for(const bus of level.buses){
-   assert.equal(bus.length,6);
+   assert.equal(bus.length,index<72?6:7);
+   if(index>=72)assert.ok([6,16,24].includes(bus[6]));
    assert.ok(!ids.has(bus[0]),"duplicate bus id");ids.add(bus[0]);
    assert.ok(["h","v"].includes(bus[3]));
    assert.ok(bus[3]==="h"?["left","right"].includes(bus[4]):["up","down"].includes(bus[4]));
@@ -104,7 +106,7 @@ test("exactly 72 stages, and each bus has a matching passenger group",()=>{
   }
  }
 });
-test("all 72 stages have a win path without paid tools",()=>{
+test("all 80 stages have a win path without paid tools",()=>{
  for(const [i,stage] of levels.entries())
   assert.equal(solve(stage),true,"Stage "+(i+1)+" should be solvable");
 });
@@ -145,7 +147,7 @@ test("twelve crowded 7x7 scenes are unique and have independently verified legal
 });
 
 test("20 original 9x9 rush puzzles have 22–30 buses and verified legal exit plans",()=>{
- const rush=levels.slice(52);
+ const rush=levels.slice(52,72);
  assert.equal(rush.length,20);
  const geometries=new Set();
  for(const [index,level] of rush.entries()){
@@ -170,4 +172,27 @@ test("mystery buses appear only in five later rush levels and use real bus ids",
   for(const id of l.mystery)assert.ok(ids.has(id));
   assert.equal(solve(l),true);
  }
+});
+
+test("eight new mixed-fleet levels preserve older puzzles and match every seat count",()=>{
+ const fleet=levels.slice(72);
+ assert.equal(fleet.length,8);
+ for(const [i,level] of fleet.entries()){
+  assert.equal(level.size,9);
+  assert.equal(level.fleet,"mixed");
+  assert.equal(level.buses.length,level.queue.length);
+  const capacitySet=new Set(level.buses.map(b=>b[6]));
+  assert.deepEqual([...capacitySet].sort((a,b)=>a-b),[6,16,24]);
+  assert.equal(level.queue.reduce((n,group)=>n+group[1],0),
+   level.buses.reduce((n,bus)=>n+bus[6],0));
+  assert.equal(solve(level),true,"Mixed-fleet level "+(i+73)+" not solvable");
+  if(i%2===0){
+   assert.equal(level.tunnel.ids.length,2);
+   assert.deepEqual(level.tunnel.ids,level.solution.slice(-2));
+  }else assert.equal(level.tunnel,null);
+  if(i>=4)assert.ok(level.timeLimit>=210);
+  else assert.equal(level.timeLimit,null);
+ }
+ const repeat=JSON.parse(JSON.stringify(vm.runInNewContext(code.slice(start,finish)+"\nLEVELS")));
+ assert.deepEqual(repeat.slice(72),fleet,"Mixed fleet generation must be deterministic");
 });
