@@ -411,3 +411,14 @@ test("mystery buses hide their real colors only while still blocked",()=>{
  assert.match(document.getElementById("board").innerHTML||document.getElementById("busPicker").innerHTML,/\?\?\?/);
  assert.ok(game.moveSuggested(),"Mystery stage must still have a safe legal solution");
 });
+
+test("passenger queue preview shows the next three real route counts",()=>{
+ const {game,document}=launch();
+ const peek=()=>document.getElementById("queuePeek").innerHTML;
+ assert.equal((peek().match(/class="queue-peek-group/g)||[]).length,3);
+ assert.match(peek(),/queue-peek-dot/);
+ assert.match(peek(),/is-next/);
+ game.start(60);
+ assert.equal((peek().match(/class="queue-peek-group/g)||[]).length,3);
+ assert.match(peek(),/16/);
+});
