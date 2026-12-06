@@ -2172,6 +2172,13 @@ function findSafeShufflePair(){
  }
  return null;
 }
+/* Queue sorting is meaningful only for a passenger group that is OUTSIDE
+   the two-group boarding window. Those first two groups are already eligible.
+   Picking an identical color to the first group is a no-op for route priority. */
+function usefulSortIndex(){
+ if(stage<1||waiting.length<3)return -1;
+ return waiting.findIndex((g,i)=>i>=2&&g.route!==waiting[0].route&&parked.some(b=>b.route===g.route&&b.need>0));
+}
 function firstOpenBay(){
  const used=new Set(normalBays().map(b=>b.slot));
  for(let i=0;i<bayLimit;i++)if(!used.has(i))return i;
@@ -2766,7 +2773,12 @@ function scheduleBoarding(){
  boardingTimer=setTimeout(()=>{
   if(phase!=="play")return;
   let boarding=0;
+  const boardingRoutes=new Set();
   for(const group of waiting.slice(0,2)){
+   // Different colors can board in parallel; passengers of the same route
+   // must finish their earlier group before the later group starts boarding.
+   if(boardingRoutes.has(group.route))continue;
+   boardingRoutes.add(group.route);
    const bus=parked.find(b=>b.route===group.route&&b.need>0);
    if(!bus)continue;
    const amount=Math.min(4,group.count,bus.need);
@@ -2798,14 +2810,14 @@ function checkState(){
  const boarding=waiting.slice(0,2).some(g=>parked.some(b=>b.route===g.route&&b.need>0));
  const full=normalBays().length>=bayLimit;
  const canDispatch=!full&&remaining.some(clearExit);
- const canSort=stage>=1&&tools.sort>0&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
+ const canSort=tools.sort>0&&usefulSortIndex()>=0;
  const swapPair=!full&&stage>=2?findSafeShufflePair():null;
  const canShuffle=tools.shuffle>0&&!!swapPair;
  const canVip=stage>=3&&tools.vip>0&&remaining.length>0&&!parked.some(b=>b.vip);
  const canSlot=full&&!slotUsed&&remaining.some(clearExit);
  // Coins earned from completed stages are legitimate ways out of a jam.
  // A level must not declare defeat while an applicable purchase is possible.
- const matchingLater=stage>=1&&waiting.some((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
+ const matchingLater=usefulSortIndex()>=0;
  const canBuySort=tools.sort<99&&coins>=SHOP_PRICES.sort&&matchingLater;
  const canBuyShuffle=tools.shuffle<99&&coins>=SHOP_PRICES.shuffle&&!!swapPair;
  const canBuyVip=stage>=3&&tools.vip<99&&coins>=SHOP_PRICES.vip&&remaining.length>0&&!parked.some(b=>b.vip);
@@ -2814,6 +2826,12 @@ function checkState(){
  if(waiting.length&&!boarding&&!canDispatch){
   if(canSort||canShuffle||canVip||canSlot||canBuyRescue){
    say(canSlot?"المواقف ممتلئة. أضف الموقف الخامس.":canBuyRescue&&!canSort&&!canShuffle&&!canVip?"يمكنك فتح المتجر وشراء أداة لإنقاذ المحاولة.":"الطريق متوقف مؤقتًا. استخدم الأداة المناسبة أو افتح المتجر.");
+   return;
+  }
+  // A player's last choice can still be reversed. Never force a loss
+  // while the Undo button offers a genuine escape from this deadlock.
+  if(history.length){
+   say("🚦 الطريق مسدود حاليًا. استخدم زر التراجع ↶ لتغيير آخر قرار بدل خسارة المرحلة.");
    return;
   }
   say("لا توجد حركة أو أداة تتيح التقدم. أعد المرحلة.");
@@ -2930,8 +2948,8 @@ function addSlot(){
 }
 function sortQueue(){
  if(stage<1||tools.sort<1||phase!=="play"||moving)return;
- const index=waiting.findIndex((g,i)=>i>0&&parked.some(b=>b.route===g.route&&b.need>0));
- if(index<0){say("لا توجد مجموعة ركاب في الخلف تطابق حافلة منتظرة.");return}
+ const index=usefulSortIndex();
+ if(index<0){say("لا توجد مجموعة مفيدة خارج أول مجموعتين يمكن تقديمها الآن. لم تُستهلك الأداة.");return}
  recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();
  playSound("tool");say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
