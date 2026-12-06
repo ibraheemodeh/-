@@ -19,6 +19,8 @@ jobs:
           node-version: '22'
       - name: Validate gameplay and all 80 solvable levels
         run: node --test tests/*.test.mjs
+      - name: Generate app icons from original source
+        run: python3 tools/generate_icons.py .
       - name: Bundle standalone HTML for offline testing
         uses: actions/upload-artifact@v4
         with:
@@ -26,5 +28,8 @@ jobs:
           path: |
             index.html
             README.md
+            manifest.webmanifest
+            sw.js
+            icons/*.png
           if-no-files-found: error
           retention-days: 30

@@ -7,7 +7,7 @@ const source=readFileSync(new URL("../index.html",import.meta.url),"utf8")
  .match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(source);
 
-function launch(){
+function launch(initialCache=new Map()){
  const nodes=new Map(),tasks=[];
  const makeClassList=(hidden=false)=>{
   const set=new Set(hidden?["hidden"]:[]);
@@ -48,7 +48,7 @@ function launch(){
   },
   body:{attributes:{},append(){},setAttribute(key,value){this.attributes[key]=String(value)}}
  };
- const cache=new Map();
+ const cache=new Map(initialCache);
  const localStorage={
   getItem:k=>cache.get(k)??null,
   setItem:(k,v)=>cache.set(k,v),
@@ -475,4 +475,46 @@ test("legacy levels retain original 16-seat boarding and no emergency clocks",()
  assert.ok(game.moveSuggested());
  flush(1);
  assert.deepEqual([...game.state().parkedSeats],[16]);
+});
+
+test("a real shuffle survives reload without losing the edited bus routes",()=>{
+ const {game,document,cache}=launch();
+ let chosen=-1,original=null,changed=null;
+ for(let index=2;index<72;index++){
+  game.start(index);
+  const before=JSON.parse(cache.get("trafficTwistRunV1"));
+  document.getElementById("shuffleTool").onclick();
+  const after=JSON.parse(cache.get("trafficTwistRunV1"));
+  if(JSON.stringify(before.remaining)!==JSON.stringify(after.remaining)){
+   chosen=index;original=before;changed=after;break;
+  }
+ }
+ assert.ok(chosen>=2,"At least one of the existing 70 stages must allow a shuffle");
+ assert.equal(changed.tools.shuffle,original.tools.shuffle-1);
+ const meta=JSON.parse(cache.get("trafficTwistV2"));
+ meta.unlocked=chosen;
+ cache.set("trafficTwistV2",JSON.stringify(meta));
+ const restored=launch(new Map(cache));
+ assert.equal(restored.game.state().stage,chosen);
+ assert.equal(restored.game.state().moves,changed.moves);
+ assert.deepEqual(JSON.parse(restored.cache.get("trafficTwistRunV1")).remaining,changed.remaining);
+ assert.equal(JSON.parse(restored.cache.get("trafficTwistRunV1")).tools.shuffle,changed.tools.shuffle);
+ assert.match(restored.document.getElementById("message").textContent,/استُعيدت محاولتك/);
+});
+
+test("mixed-fleet shuffles preserve actual passenger demand and seating",()=>{
+ const {game,document,cache}=launch();
+ for(let index=72;index<80;index++){
+  game.start(index);
+  const before=JSON.parse(cache.get("trafficTwistRunV1"));
+  document.getElementById("shuffleTool").onclick();
+  const after=JSON.parse(cache.get("trafficTwistRunV1"));
+  const oldById=new Map(before.remaining.map(b=>[b[0],b]));
+  for(const bus of after.remaining)assert.equal(bus[6],oldById.get(bus[0])[6]);
+  const need=new Map();
+  for(const bus of [...after.remaining,...after.tunnelPending])need.set(bus[5],(need.get(bus[5])||0)+bus[6]);
+  for(const bus of after.parked)need.set(bus.route,(need.get(bus.route)||0)+bus.need);
+  for(const group of after.waiting)need.set(group.route,(need.get(group.route)||0)-group.count);
+  assert.ok([...need.values()].every(n=>n===0),"Color demand must still match seats on stage "+(index+1));
+ }
 });

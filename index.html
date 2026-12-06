@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#092a37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/traffic-twist-192.png">
   <title>Traffic Twist | النموذج القابل للعب</title>
   <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#ecf8ff;background:#071625;--ink:#0b2632;--mint:#6bf0cd;--line:#4c7894}
@@ -946,6 +950,9 @@ body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#4
 @media(max-width:520px){.timer-badge,.tunnel-badge{font-size:10px}.bus .seat-badge{font-size:9px;padding:0 2px}}
 @media(prefers-reduced-motion:reduce){.timer-badge.urgent{animation:none}}
 
+/* Respect phone status bars when installed as a standalone application. */
+#installApp.hidden{display:none!important}
+@media(display-mode:standalone){body{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(32px,env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -954,7 +961,7 @@ body[data-theme="night"] #zoomQuick:not(:disabled){background:linear-gradient(#4
   <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
   <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
   <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="installApp" class="action hidden" type="button" aria-label="تثبيت Traffic Twist على هذا الجهاز">📲 تثبيت اللعبة</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
   <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
@@ -1175,11 +1182,26 @@ function resumeRun(){
   if(!Array.isArray(d.remaining)||!Array.isArray(d.waiting)||!Array.isArray(d.parked))return false;
   if(!Number.isInteger(d.bayLimit)||![4,5,6,7].includes(d.bayLimit)||typeof d.slotUsed!=="boolean"||d.slotUsed!==(d.bayLimit>=5))return false;
   if(!Number.isInteger(d.moves)||d.moves<0||d.moves>1000||!d.tools||["sort","shuffle","vip"].some(k=>!Number.isInteger(d.tools[k])||d.tools[k]<0||d.tools[k]>99))return false;
-  if(d.remaining.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||!legalRoutes.has(b[5])||(seenIds.add(b[0]),false)))return false;
+  // A shuffle booster can legitimately swap routes, but cannot alter a vehicle's
+  // identity, grid geometry or seating capacity.
+  if(d.remaining.some(b=>{
+   if(!Array.isArray(b)||!sourceIds.has(b[0])||seenIds.has(b[0]))return true;
+   const original=sourceIds.get(b[0]);
+   if(b.length!==original.length||b.slice(0,5).some((v,i)=>v!==original[i])||b[6]!==original[6]||!legalRoutes.has(b[5]))return true;
+   seenIds.add(b[0]);return false;
+  }))return false;
   if(d.waiting.some(g=>!g||!legalRoutes.has(g.route)||!Number.isInteger(g.count)||g.count<1||g.count>24))return false;
   if(d.parked.some(b=>!b||!legalRoutes.has(b.route)||!Number.isInteger(b.need)||b.need<1||b.need>(b.capacity||CAPACITY)||typeof b.vip!=="boolean"||!Number.isInteger(b.slot)||b.slot!==(b.vip?-1:b.slot)||(!b.vip&&(b.slot<0||b.slot>=d.bayLimit||seenSlots.has(b.slot)))||(seenSlots.add(b.slot),false)))return false;
   if(d.parked.filter(b=>b.vip).length>1||d.parked.filter(b=>!b.vip).length>d.bayLimit)return false;
   if(d.tunnelPending!==undefined&&(!Array.isArray(d.tunnelPending)||d.tunnelPending.some(b=>!Array.isArray(b)||!sourceIds.has(b[0])||JSON.stringify(b)!==JSON.stringify(sourceIds.get(b[0]))||seenIds.has(b[0])||(seenIds.add(b[0]),false))))return false;
+  // A valid saved board must still have exactly enough riders of each color to
+  // fill every active, parked and tunnel-reserved bus. This catches corrupted
+  // saves and impossible mixed-capacity shuffles before resuming the game.
+  const balance=new Map([...legalRoutes].map(route=>[route,0]));
+  for(const b of [...d.remaining,...(d.tunnelPending||[])])balance.set(b[5],balance.get(b[5])+busSeats(b));
+  for(const b of d.parked)balance.set(b.route,balance.get(b.route)+b.need);
+  for(const g of d.waiting)balance.set(g.route,balance.get(g.route)-g.count);
+  if([...balance.values()].some(count=>count!==0))return false;
   stage=d.stage;remaining=d.remaining.map(b=>b.slice());waiting=d.waiting.map(g=>({...g}));parked=d.parked.map(b=>({...b}));
   tunnelPending=(d.tunnelPending||[]).map(b=>b.slice());
   timeLeftMs=source.timeLimit?Math.max(0,Math.min(source.timeLimit*1000,Number.isFinite(d.timeLeftMs)?d.timeLeftMs:source.timeLimit*1000)):0;
@@ -1748,9 +1770,15 @@ function sortQueue(){
 }
 function shuffleBuses(){
  if(stage<2||tools.shuffle<1||phase!=="play"||moving)return;
- const target=remaining.find(b=>b[5]===waiting[0]?.route&&!clearExit(b));
- const free=remaining.find(b=>b!==target&&clearExit(b));
- if(!target||!free){say("لا توجد حافلة محجوبة باللون المطلوب لتبديلها الآن.");return}
+ // In mixed-fleet stages swapping different seat counts would leave the
+ // passenger queue mathematically impossible (e.g. 6 riders for a 24-seat bus).
+ const targetCandidates=remaining.filter(b=>b[5]===waiting[0]?.route&&!clearExit(b));
+ let target=null,free=null;
+ for(const candidate of targetCandidates){
+  const partner=remaining.find(b=>b!==candidate&&clearExit(b)&&busSeats(b)===busSeats(candidate));
+  if(partner){target=candidate;free=partner;break}
+ }
+ if(!target||!free){say("لا يوجد تبديل آمن الآن: يجب أن تكون الحافلتان بنفس سعة الركاب.");return}
  recordHistory();[target[5],free[5]]=[free[5],target[5]];tools.shuffle--;assistSpent++;saveMeta();
  playSound("tool");say("تبدّلت وجهتا حافلتين في الساحة، وبقي موضعهما واتجاههما.");render();checkState();
 }
@@ -1785,7 +1813,7 @@ document.addEventListener("keydown",event=>{
 });
 $("restart").onclick=()=>start(stage);
 $("newGame").onclick=()=>showModal("بدء من الصفر؟","سيُمسح تقدم المراحل والعملات واستعمالات الأدوات المحفوظة في هذا المتصفح.","ابدأ من الصفر",()=>{unlocked=0;coins=0;rewarded=[];bestStars={};tools={sort:2,shuffle:2,vip:2};saveMeta();start(0)},{label:"إلغاء",run:hideModal});
-$("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. غادرت الحافلة عند اكتمال 16 راكبًا. الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
+$("help").onclick=()=>showModal("كيف تلعب؟","المس حافلة يفتح سهمها طريقًا إلى حافة الساحة. اركنها في موقف، ويصعد الركاب المطابقون للون والرمز. تغادر الحافلة عند اكتمال سعتها (6 أو 16 أو 24 راكبًا بحسب نوعها). الترتيب يقدّم مجموعة من الطابور، والتبديل يغيّر وجهتي حافلتين، وVIP ينقل حافلة حتى لو كانت محجوبة.","ابدأ اللعب",hideModal);
 $("sortTool").onclick=sortQueue;$("shuffleTool").onclick=shuffleBuses;
 $("vipTool").onclick=()=>{if(stage<3||tools.vip<1||phase!=="play"||moving)return;vipPicking=!vipPicking;say(vipPicking?"اختر حافلة ليلتقطها VIP، حتى لو كانت محجوبة.":"أُلغِي اختيار VIP.");render()};
 $("slotTool").onclick=addSlot;
@@ -2237,6 +2265,32 @@ $("themeToggle").onclick=()=>{
  applyVisualTheme(visualTheme);
 };
 applyVisualTheme(visualTheme);
+/* Installation stays opt-in. A missing service worker or unsupported browser
+   cannot interrupt regular HTML/3D gameplay. */
+let pendingInstallPrompt=null;
+window.addEventListener?.("beforeinstallprompt",event=>{
+ event.preventDefault();
+ pendingInstallPrompt=event;
+ $("installApp").classList.remove("hidden");
+});
+$("installApp").onclick=async()=>{
+ if(!pendingInstallPrompt)return;
+ const offer=pendingInstallPrompt;
+ pendingInstallPrompt=null;
+ $("installApp").classList.add("hidden");
+ try{await offer.prompt();await offer.userChoice}catch(e){}
+};
+window.addEventListener?.("appinstalled",()=>{
+ pendingInstallPrompt=null;
+ $("installApp").classList.add("hidden");
+ say("تم تثبيت Traffic Twist على الجهاز.");
+});
+if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&
+   (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+ window.addEventListener?.("load",()=>{
+  navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{});
+ });
+}
 if(!resumeRun())start(unlocked);
 
 </script>
