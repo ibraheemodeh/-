@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/traffic-twist-192.png">
-  <title>Traffic Twist | النموذج القابل للعب</title>
+  <title>Traffic Twist | City Terminal 2026 — الواجهة الجديدة</title>
   <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#ecf8ff;background:#071625;--ink:#0b2632;--mint:#6bf0cd;--line:#4c7894}
 *{box-sizing:border-box}
@@ -1351,17 +1351,521 @@ body[data-theme="night"][data-layout="arcade"] .toolbar .tool{
 .pick-bus .pick-arrow{display:grid;place-items:center;min-width:25px;min-height:25px;border-radius:8px;background:#174762;color:#fff;font-weight:1000;font-size:20px;line-height:1;text-shadow:0 1px #0008;box-shadow:inset 0 1px #ffffff52}
 body[data-theme="night"] .pick-bus .pick-arrow{background:#b7ebfc;color:#20465c}
 @media(max-width:355px){.pick-bus .pick-arrow{min-width:20px;min-height:22px;font-size:15px}}
+/* Lightweight collision impact and a compositor-only street-trip sprite. */
+.bus.illustrated.blocked{animation:impact-return .5s ease-out both}
+@keyframes impact-return{
+  0%,100%{transform:translate(0,0)}
+  37%{transform:translate(var(--bump-x,8px),var(--bump-y,0px))}
+  55%{transform:translate(calc(var(--bump-x,8px)*.6),calc(var(--bump-y,0px)*.6))}
+  72%{transform:translate(calc(var(--bump-x,8px)*-.12),calc(var(--bump-y,0px)*-.12))}
+}
+.travel-bus.illustrated{position:fixed!important;display:block!important;will-change:transform;opacity:1;z-index:500!important}
+.travel-bus.illustrated .vehicle-art{filter:drop-shadow(0 3px 4px #1d385675)}
+@media(prefers-reduced-motion:reduce){.bus.illustrated.blocked{animation:none!important}}
+
+/* ===== Traffic Twist: CITY TERMINAL lightweight native skin, Dec 2026 =====
+   Works at 320px and desktop without image assets, textures or animation loops.
+   This stylesheet changes only appearance; 80 level definitions are untouched. */
+html{background:#8fc0ea}
+body[data-layout="arcade"]{
+ background:linear-gradient(180deg,#55bafa 0%,#9cdef9 18%,#e6f3f9 40%,#8bc3d9 100%);
+ color:#163d5b;
+}
+body[data-layout="arcade"] .shell{gap:7px}
+body[data-layout="arcade"] .top{
+ padding:9px 11px;border-radius:19px;
+ border:3px solid #eafaff;
+ background:linear-gradient(115deg,#196bb8 0%,#2797e4 50%,#5dbaf0 100%);
+ box-shadow:0 4px 0 #3767a3,0 9px 16px #21558858;
+}
+body[data-layout="arcade"] .brand{
+ color:#fff!important;font-weight:1000;font-style:italic;
+ font-size:clamp(22px,5.3vw,33px);letter-spacing:-1.1px;
+ -webkit-text-stroke:.45px #184172;
+ text-shadow:2px 3px 0 #204679,-1px -1px 0 #1b528d,0 4px 0 #1b4678;
+}
+body[data-layout="arcade"] .brand span{color:#ffcb3c;-webkit-text-stroke:.65px #924718;text-shadow:2px 3px 0 #824419,0 4px 0 #24477c}
+body[data-layout="arcade"] .tag{color:#dff5ff;font-size:9px;font-weight:1000;letter-spacing:.9px;text-transform:uppercase;margin:3px 0 0}
+body[data-layout="arcade"] .tag b{color:#ffe47e}
+body[data-layout="arcade"] .top-actions .level{
+ background:linear-gradient(#fff7b0 0%,#ffd453 51%,#f5ab2f 100%);
+ color:#754217;border:2px solid #fff4c5;border-radius:999px;
+ box-shadow:inset 0 2px 0 #fffad6,0 3px 0 #ba741d,0 5px 8px #28405f53;
+ font-weight:1000;text-align:center;
+}
+body[data-layout="arcade"] .top-actions .icon-toggle,
+body[data-layout="arcade"] .top-actions .sound-toggle,
+body[data-layout="arcade"] .top-actions .theme-toggle{
+ background:linear-gradient(#9ee2ff,#3a9de4 52%,#2263b7);color:#fff;
+ border:2px solid #d7f4ff;box-shadow:0 3px 0 #1b4c88,0 5px 8px #163c6151;
+ border-radius:50%;text-shadow:0 1px 2px #23517d;
+}
+body[data-layout="arcade"] .hud .chip{
+ background:linear-gradient(#f6ffff,#cbecfc);color:#1c517e;
+ border:2px solid #f8ffff;border-radius:999px;
+ box-shadow:0 3px 0 #8cb6d4;font-size:11px;font-weight:1000;
+}
+body[data-layout="arcade"] #coinCount{background:linear-gradient(#fff6c5,#ffda69);color:#855116;box-shadow:0 3px #c99436}
+body[data-layout="arcade"] #nextRoute{background:linear-gradient(#e1fff2,#a6f1d5);color:#28684d;box-shadow:0 3px #71bca0}
+body[data-layout="arcade"] #progressText{background:linear-gradient(#e4f4ff,#9dd5f6);color:#1f5b90}
+body[data-layout="arcade"] .progress{height:8px;background:#e7f7ff;border:2px solid #fff;border-radius:999px;box-shadow:0 2px #6799b6}
+body[data-layout="arcade"] .progress span{background:linear-gradient(90deg,#ffe470,#5ddf9d)}
+body[data-layout="arcade"] .terminal-scene{
+ background:linear-gradient(#62b8f0 0%,#d3f2ff 43%,#b6e0e0 66%,#c8dfe7 100%);
+ border:4px solid #f8ffff;border-radius:24px 24px 15px 15px;
+ box-shadow:0 4px 0 #6c9fc0,0 11px 19px #2d68984a;
+}
+body[data-layout="arcade"] .terminal-scene:before{
+ content:"";position:absolute;z-index:0;
+ left:0;right:0;top:0;height:45%;opacity:.55;
+ background:linear-gradient(90deg,transparent 0 4%,#86b8dd 4% 9%,transparent 9% 14%,#92bfdc 14% 20%,transparent 20% 78%,#79add6 78% 83%,transparent 83% 88%,#8cb8d6 88% 96%,transparent 96%);
+}
+body[data-layout="arcade"] .terminal-scene:after{display:none}
+body[data-layout="arcade"] #passengerArc{height:94%;filter:none}
+body[data-layout="arcade"] .terminal-building{filter:drop-shadow(0 3px 2px #456e8a65)}
+body[data-layout="arcade"] .queue-peek{top:7px}
+body[data-layout="arcade"] .queue-peek-group{
+ border:2px solid #fff;border-radius:999px;background:#e9faff;
+ color:#245780;box-shadow:0 2px #699fc5;
+}
+body[data-layout="arcade"] .queue-peek-group.is-next{background:#fff3ac;color:#805217;border-color:#fffbde;box-shadow:0 3px #d7ac54}
+body[data-layout="arcade"] .boarding-gate{
+ min-width:52%;bottom:0;background:linear-gradient(#fffab5,#ffcb46);
+ border:3px solid #fff8d1;border-bottom:0;border-radius:19px 19px 0 0;
+ color:#754514;box-shadow:0 -3px 0 #af9459b8;
+ font-weight:1000;
+}
+body[data-layout="arcade"] .bay-strip{
+ padding:9px 7px 13px;background:linear-gradient(#607896 0%,#8196b0 30%,#5e718a 100%);
+ border:3px solid #dce9f4;border-radius:16px;
+ box-shadow:0 5px #354e73,0 9px 12px #23426a66;
+ position:relative;
+}
+body[data-layout="arcade"] .bay-strip:after{
+ content:"";position:absolute;left:8px;right:8px;bottom:3px;height:5px;border-radius:3px;pointer-events:none;
+ background:repeating-linear-gradient(90deg,#ffda4b 0 19px,#4c5770 19px 28px);
+}
+body[data-layout="arcade"] .vipbay{
+ background:linear-gradient(150deg,#fff8a0,#ffcc3f 60%,#eda624);
+ border-color:#fff6bb;color:#784915;box-shadow:inset 0 2px #fffacd,0 3px #b07321;
+ border-radius:12px;
+}
+body[data-layout="arcade"] .bay{
+ border:2px solid #eff8ff;border-radius:11px;
+ background:linear-gradient(#e2ecf8,#b5c9e1);
+ box-shadow:inset 0 2px #fff,0 3px #425a74;
+}
+body[data-layout="arcade"] .bay.empty{background:linear-gradient(#d6e4f4,#c5d6eb);color:#35577d}
+body[data-layout="arcade"] .bay.locked{background:linear-gradient(#59708f,#3c526f);color:#fff2bc;border:2px dashed #dfeafa}
+body[data-layout="arcade"] .bay.filled{background:linear-gradient(#fffef4,#d9e8fa);border-color:#fff}
+body[data-layout="arcade"] .board-wrap{
+ position:relative;background:linear-gradient(160deg,#d1e5f4,#8bacc8);
+ border:4px solid #ecfaff;border-radius:24px;
+ box-shadow:0 5px #638eb0,0 12px 20px #3461876e;
+}
+body[data-layout="arcade"] .board-wrap.mode-3d.webgl-active{
+ background:linear-gradient(155deg,#d6e9f6,#90b4cf);border-color:#f5fbff;
+ box-shadow:0 5px #688fa9,0 13px 22px #2e658b70;
+}
+body[data-layout="arcade"] .board-wrap:after{
+ content:"";position:absolute;inset:8px;border:3px solid #d7eeff49;border-radius:15px;pointer-events:none;
+}
+body[data-layout="arcade"] .scene-toolbar{padding:4px 0;margin-bottom:5px;justify-content:center;gap:5px}
+body[data-layout="arcade"] .scene-shortcut{
+ background:linear-gradient(#f7ffff,#b8def8);color:#235884;
+ border:2px solid #fff;border-radius:18px;box-shadow:0 3px #7fa7c3;
+ font-weight:1000;
+}
+body[data-layout="arcade"] .scene-shortcut[aria-pressed="true"]{
+ background:linear-gradient(#fffaad,#ffc54d);color:#80451b;border-color:#fffbdb;box-shadow:0 3px #c38c29;
+}
+body[data-layout="arcade"] .hint{
+ background:linear-gradient(#f6fcff,#d7f0ff);border:2px solid #fff;
+ color:#205879;box-shadow:0 2px #87b4cd;border-radius:14px;
+}
+body[data-layout="arcade"] .toolbar{gap:11px;margin:13px auto 5px}
+body[data-layout="arcade"] .toolbar .tool{
+ width:clamp(66px,16vw,92px);min-height:76px;
+ border:3px solid #f6feff;border-radius:50%;color:white;
+ box-shadow:inset 0 3px #ffffff80,0 5px 0 #406b99,0 8px 11px #33516d6b;
+ text-shadow:0 2px #1c5a86;font-weight:1000;
+}
+body[data-layout="arcade"] #sortTool{background:linear-gradient(150deg,#e0acff,#914add 55%,#5b32a5);box-shadow:inset 0 2px #fff7,0 5px #573081,0 7px 9px #343b5a67}
+body[data-layout="arcade"] #shuffleTool{background:linear-gradient(145deg,#ffed92,#ffad29 62%,#e67717);box-shadow:inset 0 2px #fff8,0 5px #aa5c19,0 7px 9px #5341236e}
+body[data-layout="arcade"] #vipTool{background:linear-gradient(150deg,#b4edff,#369de8 60%,#1664c6);box-shadow:inset 0 2px #fff9,0 5px #1b5798,0 7px 9px #274e7378}
+body[data-layout="arcade"] #slotTool{background:linear-gradient(150deg,#c6ff91,#51c731 58%,#2a942c);box-shadow:inset 0 2px #fff9,0 5px #2b783a,0 7px 9px #31563770}
+body[data-layout="arcade"] .toolbar .tool strong{
+ background:#f34251;color:#fff;font-size:12px;border:1px solid #fff;
+ box-shadow:0 2px #a72d35;top:-5px;right:-4px;
+}
+body[data-layout="arcade"] .toolbar .tool:disabled{opacity:.65;filter:grayscale(.25)}
+body[data-layout="arcade"] .footer>.action{background:linear-gradient(#f3fcff,#bfe5fd);border:2px solid #f8ffff;border-radius:13px;color:#205981;box-shadow:0 3px #70a4c8}
+body[data-layout="arcade"] .footer>#extrasToggle{background:linear-gradient(#fff8bb,#ffc94e);color:#80511b;box-shadow:0 3px #b57a20}
+/* Rich yet economical visual signature, without continuous bloom or shadow animation. */
+@media(max-width:600px){
+ body[data-layout="arcade"]{padding:4px 4px max(10px,env(safe-area-inset-bottom))}
+ body[data-layout="arcade"] .shell{gap:6px}
+ body[data-layout="arcade"] .top{padding:6px 7px;border-width:2px;border-radius:14px}
+ body[data-layout="arcade"] .brand{font-size:clamp(17px,5.2vw,24px)}
+ body[data-layout="arcade"] .tag{font-size:7px;letter-spacing:.6px}
+ body[data-layout="arcade"] .top-actions .level{max-width:127px;font-size:10px;padding:4px 6px}
+ body[data-layout="arcade"] .terminal-scene{height:clamp(160px,43vw,198px);border-width:3px;border-radius:19px 19px 12px 12px}
+ body[data-layout="arcade"] .bay-strip{padding:6px 3px 10px;border-width:2px;gap:3px}
+ body[data-layout="arcade"] .vipbay{min-height:61px;border-radius:9px}
+ body[data-layout="arcade"] .bay{height:61px;min-height:61px;border-radius:7px}
+ body[data-layout="arcade"] .scene-shortcut{height:30px;min-height:30px;border-width:1px;font-size:10px}
+ body[data-layout="arcade"] .board-wrap{border-width:3px;border-radius:16px}
+ body[data-layout="arcade"] .toolbar{gap:7px;margin-top:11px}
+ body[data-layout="arcade"] .toolbar .tool{width:clamp(58px,17vw,76px);min-height:64px;font-size:11px}
+ body[data-layout="arcade"] .toolbar .tool .emoji{font-size:clamp(21px,6vw,28px)}
+}
+@media(max-width:355px){
+ body[data-layout="arcade"] .terminal-scene{height:148px}
+ body[data-layout="arcade"] .bay,body[data-layout="arcade"] .vipbay{height:54px;min-height:54px}
+ body[data-layout="arcade"] .toolbar .tool{width:58px;min-height:58px}
+}
+@media(min-width:950px){
+ body[data-layout="arcade"] .shell{gap:13px 23px}
+ body[data-layout="arcade"] .terminal-scene{height:clamp(205px,21vw,288px)}
+}
+body[data-theme="night"][data-layout="arcade"]{background:linear-gradient(#244366,#35597d 55%,#26465d)}
+body[data-theme="night"][data-layout="arcade"] .terminal-scene{background:linear-gradient(#315b7e,#7291a6)}
+body[data-theme="night"][data-layout="arcade"] .top{background:linear-gradient(120deg,#1d416e,#245f96)}
+@media(prefers-reduced-motion:reduce){body[data-layout="arcade"] *{scroll-behavior:auto!important}}
+
+/* === Traffic Twist / visual-match edition — user GIF reference (2026-12-06) ===
+  Native HTML + SVG 2.5D, no texture downloads, no lights/particles.
+  Mobile-first compact screen; 80 stages and their data are unchanged. */
+html{background:#81b8e6}
+body[data-layout="arcade"]{background:linear-gradient(180deg,#42aefa 0%,#8fcef1 26%,#9bc6ea 60%,#a3b9df 100%)}
+body[data-layout="arcade"] .brand{font-family:system-ui,sans-serif;letter-spacing:-1.2px;font-size:clamp(24px,4.8vw,39px);line-height:.85;font-style:italic;font-weight:1000;color:#fff;-webkit-text-stroke:1px #142e5c;text-shadow:2px 3px #142657,-1px -1px #163b75,0 4px #162c57}
+body[data-layout="arcade"] .brand span{display:block;color:#ffdb33;-webkit-text-stroke:1px #67311b;text-shadow:2px 3px #7b3c19,0 4px #102c61}
+body[data-layout="arcade"] .tag{display:none}
+body[data-layout="arcade"] .top-actions .level{background:linear-gradient(#fffeb6 0%,#ffe97a 24%,#ffc843 70%,#f1a12f 100%);color:#543814;border:2px solid #fffae1;border-radius:999px;box-shadow:0 3px #b67d22,inset 0 2px #ffffe7;font-weight:1000;font-size:clamp(13px,2.8vw,18px);line-height:1.1}
+body[data-layout="arcade"] #coinCount{background:linear-gradient(#fffde8,#f5cc73);border:2px solid #fff8da;color:#533918;font-weight:1000;border-radius:999px;box-shadow:0 2px #bd8833}
+#compactSettings{display:none;border:3px solid #d3edff;background:linear-gradient(#3596e9,#1669c5);color:white;font-size:22px;border-radius:50%;box-shadow:0 3px #13417c;cursor:pointer;text-shadow:0 2px #0d3c77;touch-action:manipulation}
+#hintBoost{display:none}
+.compact-drawer{display:none}
+/* Bus paint is deliberately bright while keeping roof arrows legible. */
+body[data-layout="arcade"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 2px 0 #2b455e) drop-shadow(0 4px 2px #2d426d88)}
+body[data-layout="arcade"] .bus.illustrated.suggested .vehicle-art{filter:drop-shadow(0 0 7px #ffe471) drop-shadow(0 3px 2px #3b526b)}
+body[data-layout="arcade"] .terminal-scene{background:linear-gradient(#68b8f7 0%,#bbdff7 44%,#8dc29b 85%);border:0;border-radius:0;box-shadow:none}
+body[data-layout="arcade"] .terminal-scene:before,body[data-layout="arcade"] .terminal-scene:after{display:none}
+body[data-layout="arcade"] .boarding-gate{height:27px;min-width:42%;bottom:1px;background:linear-gradient(#fffaba,#ffcf55);color:#58380f;border:2px solid #fff7b0;border-radius:18px 18px 0 0;box-shadow:0 -1px #c48e30;font-size:12px}
+body[data-layout="arcade"] .queue-peek{top:13%;left:50%;transform:translateX(-50%);width:auto;gap:3px}
+body[data-layout="arcade"] .queue-peek-group{background:linear-gradient(#e8fcff,#89ddf0);border:2px solid #fff;color:#22567c;box-shadow:0 2px #5ca4cd;font-weight:1000;border-radius:999px}
+body[data-layout="arcade"] .bay-strip{border-radius:7px;background:linear-gradient(#8292ae,#5d708e);border:2px solid #adbfdd;box-shadow:0 3px #33496b;align-items:stretch}
+body[data-layout="arcade"] .bay-strip:after{background:repeating-linear-gradient(110deg,#fbe054 0 13px,#344361 13px 22px);bottom:1px;height:5px}
+body[data-layout="arcade"] .vipbay{background:linear-gradient(#fff8b0,#ffc73c 52%,#d88818);border:2px solid #fff8cf;border-radius:9px;color:#62410e;box-shadow:inset 0 1px #fff,0 3px #a96b17}
+body[data-layout="arcade"] .bay{background:linear-gradient(#f7f9ff,#c4d0e7);border:2px solid #fff;box-shadow:inset 0 2px #fff,0 3px #455875;border-radius:9px;color:#23476b}
+body[data-layout="arcade"] .bay.locked{background:linear-gradient(#475a79,#2d4164);border:2px dashed #d3dcee;color:#ffe5a1}
+body[data-layout="arcade"] .board-wrap{border:3px solid #779db8;background:linear-gradient(90deg,#71c969 0 3%,#c4d4ec 3% 97%,#72ce6a 97%);border-radius:14px;box-shadow:0 3px #486c94;isolation:isolate}
+body[data-layout="arcade"] .board-wrap:not(.webgl-active) .board{background-color:#64738c;background-image:linear-gradient(to right,#deebff2a 1px,transparent 1px),linear-gradient(to bottom,#edf7ff2c 1px,transparent 1px),linear-gradient(#7c8ba4,#5e708c);box-shadow:inset 0 0 0 2px #d9e8f57d;border-radius:7px}
+body[data-layout="arcade"] .board-wrap:after{inset:4px;border-radius:8px;border:2px solid #f5f7ff80}
+body[data-layout="arcade"] .toolbar .tool{position:relative;color:#fff;text-shadow:0 2px #2e365882;border:3px solid #e9f7ff;box-shadow:0 4px #33548f,0 7px 8px #30436a75;font-size:12px;min-height:0;background:linear-gradient(#dfedff,#799ac7)}
+body[data-layout="arcade"] .toolbar .tool .emoji{font-size:clamp(24px,6vw,36px);filter:drop-shadow(0 2px #1d477c86)}
+body[data-layout="arcade"] .toolbar .tool strong{position:absolute;right:-3px;top:-5px;min-width:19px;min-height:19px;background:linear-gradient(#ff7275,#eb2431);border:2px solid #fff;color:white;border-radius:50%;box-shadow:0 1px #9d1e36;display:grid;place-items:center;padding:0 4px;font-size:11px}
+body[data-layout="arcade"] #slotTool{background:linear-gradient(#b7ff8f,#24d54b 58%,#138b37);border-color:#f2ffdc}
+body[data-layout="arcade"] #vipTool{background:linear-gradient(#9cdcff,#168ef0 58%,#1359b6);border-color:#e1f7ff}
+body[data-layout="arcade"] #shuffleTool{background:linear-gradient(#ffdfa0,#ff9624 58%,#d85715);border-color:#fff1d4}
+body[data-layout="arcade"] #hintBoost{background:linear-gradient(#eac5ff,#9747ec 55%,#632db8);border-color:#f5deff}
+body[data-layout="arcade"] .toolbar .tool:disabled{opacity:.65;filter:none}
+body[data-layout="arcade"] #hintBoost:not(:disabled){opacity:1;filter:none}
+body[data-layout="arcade"] .board-wrap.webgl-active .board{opacity:0}
+@media(max-width:660px){
+ html,body{width:100%;height:100%;overflow:hidden}
+ body[data-layout="arcade"]{height:100dvh;min-height:100dvh;padding:0;margin:0;overflow:hidden}
+ body[data-layout="arcade"] .shell{position:relative;box-sizing:border-box;width:100vw;height:100dvh;max-width:none;min-width:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "queue" "bays" "arena" "tools";grid-template-rows:clamp(42px,9dvh,59px) clamp(104px,23dvh,206px) clamp(55px,11dvh,83px) minmax(0,1fr) clamp(64px,13dvh,95px);align-items:stretch;gap:0;overflow:hidden}
+ body[data-layout="arcade"] .top{position:relative;grid-area:top;margin:0;padding:3px 6px 3px 12px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#77c6ff,#3da4ee);display:flex;justify-content:space-between;align-items:center;z-index:20}
+ body[data-layout="arcade"] .brand{font-size:clamp(19px,4.9vw,29px);min-width:80px;max-width:117px}
+ body[data-layout="arcade"] .top-actions{display:contents}
+ body[data-layout="arcade"] .top-actions .level{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:105px;max-width:132px;padding:5px 10px;text-align:center;cursor:pointer;box-sizing:border-box;white-space:nowrap;z-index:22}
+ body[data-layout="arcade"] .top-actions #stagePicker,body[data-layout="arcade"] .top-actions #soundToggle,body[data-layout="arcade"] .top-actions #themeToggle{display:none}
+ #compactSettings{position:absolute;display:grid;place-items:center;top:50%;right:6px;transform:translateY(-50%);width:clamp(32px,8dvh,41px);height:clamp(32px,8dvh,41px);padding:0;font-size:clamp(18px,4vw,23px);z-index:26}
+ body[data-layout="arcade"] .hud{position:absolute;top:0;left:auto;right:clamp(42px,9dvh,51px);width:auto;max-width:20%;height:clamp(42px,9dvh,59px);min-height:0;padding:0;margin:0;z-index:22;display:flex;align-items:center;gap:0;pointer-events:none}
+ body[data-layout="arcade"] .hud .chip{display:none}
+ body[data-layout="arcade"] .hud #coinCount{display:flex;align-items:center;min-height:27px;height:auto;padding:4px 5px;font-size:clamp(10px,2.1vw,13px);white-space:nowrap}
+ body[data-layout="arcade"] .hud #timerBadge:not(.hidden),body[data-layout="arcade"] .hud #tunnelBadge:not(.hidden){display:block;position:fixed;right:6px;top:42px;font-size:10px;z-index:24}
+ body[data-layout="arcade"] .hud #tunnelBadge:not(.hidden){top:66px}
+ body[data-layout="arcade"] .progress{display:none}
+ body[data-layout="arcade"] .stages{display:none;z-index:180}
+ body[data-layout="arcade"] .stages.is-open{display:flex;position:fixed;top:clamp(42px,9dvh,59px);left:6px;right:6px;max-height:42dvh;overflow:auto;background:#e5f5ffeF;border:3px solid #fff;border-radius:15px;box-shadow:0 8px 20px #204a7b66;gap:7px;padding:9px}
+ body[data-layout="arcade"] .queue-panel{grid-area:queue;position:relative;overflow:hidden;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+ body[data-layout="arcade"] .queue-panel .section,body[data-layout="arcade"] .bays-panel .section,body[data-layout="arcade"] .arena-panel .section{display:none}
+ body[data-layout="arcade"] .terminal-scene{width:100%;height:100%!important;min-height:0;border-radius:0!important;overflow:hidden}
+ body[data-layout="arcade"] #passengerArc{height:100%;width:100%;filter:none}
+ body[data-layout="arcade"] .queue-panel .queue,body[data-layout="arcade"] .queue-panel .queue-note{display:none}
+ body[data-layout="arcade"] .boarding-gate{height:22px;min-width:42%;padding:2px 7px;bottom:0;font-size:10px}
+ body[data-layout="arcade"] .queue-peek{top:29%;gap:4px;max-width:60%;overflow:hidden}
+ body[data-layout="arcade"] .queue-peek-group{padding:2px 5px;font-size:9px;min-width:0;white-space:nowrap}
+ body[data-layout="arcade"] .bays-panel{grid-area:bays;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+ body[data-layout="arcade"] .bay-strip{height:100%;box-sizing:border-box;margin:0;padding:4px 3px 7px;display:grid;grid-template-columns:minmax(50px,.96fr) minmax(0,5.18fr);gap:3px;border:2px solid #849fc2;border-radius:0;box-shadow:inset 0 3px #b2c2d7}
+ body[data-layout="arcade"] .vipbay{height:auto;min-height:0;padding:2px;font-size:clamp(8px,2vw,11px);border-width:2px;border-radius:8px}
+ body[data-layout="arcade"] .bays{height:100%;gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ body[data-layout="arcade"] .bay{height:auto!important;min-height:0!important;box-sizing:border-box;padding:2px 0;border-width:2px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+ body[data-layout="arcade"] .bay.empty:before{display:none}
+ body[data-layout="arcade"] .bay.empty{font-size:clamp(9px,2.8vw,18px);font-weight:1000}
+ body[data-layout="arcade"] .bay.empty small{font-size:clamp(8px,1.8vw,11px);font-weight:1000}
+ body[data-layout="arcade"] .bay.locked small{font-size:clamp(8px,1.75vw,10px)}
+ body[data-layout="arcade"] .bay.locked .lock-mark{font-size:clamp(15px,3vw,21px)}
+ body[data-layout="arcade"] .bay-bus.bay-bus-3d{height:clamp(14px,3.6vw,20px)}
+ body[data-layout="arcade"] .bay .remain{font-size:clamp(7px,1.65vw,9px);line-height:1.12}
+ body[data-layout="arcade"] .arena-panel{grid-area:arena;min-width:0;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0;border:0;box-shadow:none;position:relative;background:linear-gradient(90deg,#91acbf 0 3%,#798da9 3% 97%,#96b2c9 97%)}
+ body[data-layout="arcade"] .arena-panel .scene-toolbar{display:none}
+ body[data-layout="arcade"] .arena-panel .bus-picker:not(.hidden){position:absolute;z-index:50;left:6px;right:6px;top:6px;max-height:50%;overflow:auto}
+ body[data-layout="arcade"] .board-wrap{position:relative;box-sizing:border-box;flex:1;min-height:0!important;width:100%;height:100%;padding:5px!important;margin:0;overflow:hidden;border:3px solid #91bb93;border-radius:10px;box-shadow:none;display:flex;align-items:center;justify-content:center}
+ body[data-layout="arcade"] .board-wrap:not(.webgl-active) .board{position:relative;box-sizing:border-box;flex:none;width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:7px;transform:none!important;box-shadow:inset 0 0 0 2px #dce8f260}
+ body[data-layout="arcade"] .board-wrap.webgl-active{border:2px solid #90bba7;overflow:hidden}
+ body[data-layout="arcade"] .board-wrap.webgl-active .board{display:block}
+ body[data-layout="arcade"] .world3d{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+ body[data-layout="arcade"] .arena-panel .hint{position:absolute;left:7px;bottom:5px;z-index:9;pointer-events:none;min-height:0;margin:0;padding:3px 6px;max-width:calc(100% - 14px);max-height:32px;font-size:10px;line-height:1.1;border:1px solid #e9fcffb6;background:#133857b5;color:#efffff;box-shadow:none;border-radius:7px;overflow:hidden;text-align:center;opacity:.92}
+ body[data-layout="arcade"] .arena-panel .hint:before{display:none}
+ body[data-layout="arcade"] .footer{display:none!important}
+ body[data-layout="arcade"] .toolbar{grid-area:tools;align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-items:center;align-items:center;width:100%;max-width:none;min-width:0;height:100%;box-sizing:border-box;margin:0;padding:3px 10px 4px;background:linear-gradient(#a4c7f5,#7da8e8 68%,#7790c7);border-top:2px solid #c0d4f1}
+ body[data-layout="arcade"] .toolbar .tool{width:clamp(53px,17vw,78px);height:clamp(53px,12dvh,77px);min-height:0;max-width:100%;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-width:3px;border-radius:50%;font-size:clamp(10px,2vw,12px);font-weight:1000;line-height:1.0;box-shadow:0 3px #3b588b}
+ body[data-layout="arcade"] .toolbar .tool .emoji{font-size:clamp(21px,6vw,34px);margin:0;line-height:1}
+ body[data-layout="arcade"] #sortTool{display:none}
+ body[data-layout="arcade"] #hintBoost{display:flex;order:4}
+ body[data-layout="arcade"] #slotTool{order:1}
+ body[data-layout="arcade"] #vipTool{order:2}
+ body[data-layout="arcade"] #shuffleTool{order:3}
+ body[data-layout="arcade"] .guide{display:none}
+ .compact-drawer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:fixed;z-index:300;top:clamp(45px,9dvh,65px);right:6px;width:min(345px,calc(100vw - 12px));padding:11px;border:3px solid #fff;border-radius:16px;background:linear-gradient(#eaf8ff,#afd8f3);box-shadow:0 14px 35px #173d6788}
+ .compact-drawer.hidden{display:none}
+ .compact-drawer button{min-height:39px;border:2px solid white;border-radius:10px;background:linear-gradient(#fff,#d2eafa);box-shadow:0 2px #8ab5cf;color:#265675;font:900 11px system-ui;touch-action:manipulation}
+ .compact-drawer #compactClose{grid-column:1/-1;background:linear-gradient(#ffefb7,#ffd37c);color:#7b4c1f}
+ body[data-layout="arcade"] .extras-menu:not(.hidden){display:grid;position:fixed;z-index:350;top:clamp(50px,9dvh,68px);right:6px;left:6px}
+ body[data-layout="arcade"] .bus.illustrated{touch-action:manipulation}
+ body[data-layout="arcade"] .bus.illustrated .vehicle-art{filter:drop-shadow(0 2px #213a5b) drop-shadow(0 3px 2px #16335380)}
+ body[data-layout="arcade"] .bus.illustrated.tutorial .vehicle-art{filter:drop-shadow(0 0 6px #ffe158) drop-shadow(0 1px 2px #253650)}
+}
+@media(max-width:660px) and (max-height:635px){
+ body[data-layout="arcade"] .shell{grid-template-rows:clamp(35px,8.3dvh,46px) clamp(91px,21dvh,118px) clamp(48px,10.5dvh,62px) minmax(0,1fr) clamp(55px,12.6dvh,67px)}
+ body[data-layout="arcade"] .board-wrap:not(.webgl-active) .board{width:100%;height:100%;aspect-ratio:auto;transform:none!important}
+ body[data-layout="arcade"] .toolbar .tool{width:clamp(43px,12dvh,60px);height:clamp(43px,12dvh,60px);font-size:9px}
+ body[data-layout="arcade"] .toolbar .tool .emoji{font-size:22px}
+ body[data-layout="arcade"] .boarding-gate{height:18px;font-size:9px}
+ body[data-layout="arcade"] .queue-peek{top:25%}
+ body[data-layout="arcade"] .queue-peek-group{font-size:8px}
+ body[data-layout="arcade"] .arena-panel .hint{display:none}
+}
+@media(max-width:355px){
+ body[data-layout="arcade"] .top-actions .level{min-width:94px;max-width:104px;padding:4px 2px;font-size:12px}
+ body[data-layout="arcade"] .brand{font-size:18px;max-width:77px;min-width:73px}
+ body[data-layout="arcade"] .hud{right:37px}
+ body[data-layout="arcade"] .hud #coinCount{padding:2px 3px;font-size:9px}
+ #compactSettings{width:29px;height:29px;right:3px;font-size:17px}
+ body[data-layout="arcade"] .toolbar{gap:4px;padding:3px 5px}
+ body[data-layout="arcade"] .toolbar .tool{width:clamp(49px,16vw,65px)}
+}
+/* Bigger screens keep the established usable two-column desktop presentation. */
+@media(min-width:661px){#compactSettings{display:none}}
+@media(prefers-reduced-motion:reduce){body[data-layout="arcade"] .toolbar .tool{transition:none}}
+
+/* Precision pass for supplied GIF: left logo, four tools left-to-right,
+   empty street framing and reduced SVG crowd count. */
+@media(max-width:660px){
+ body[data-layout="arcade"] .top{direction:ltr}
+ body[data-layout="arcade"] .top>div:first-child{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:block;direction:ltr;text-align:left;z-index:23}
+ body[data-layout="arcade"] .top>div:first-child .brand{width:105px;max-width:105px;min-width:0;white-space:nowrap}
+ body[data-layout="arcade"] .toolbar{direction:ltr}
+ body[data-layout="arcade"] .board-wrap{background:linear-gradient(90deg,#6dcd6e 0 3%,#a9bfd0 3% 97%,#70cf6b 97%)!important}
+ body[data-layout="arcade"] .board-wrap:not(.webgl-active) .board{background-image:linear-gradient(to right,#d9e6f33f 1px,transparent 1px),linear-gradient(to bottom,#d9e6f33f 1px,transparent 1px),linear-gradient(#7f8da5,#5e718b)}
+ body[data-layout="arcade"] .board-wrap:before{content:"";position:absolute;top:12%;bottom:12%;left:0;width:8px;background:repeating-linear-gradient(180deg,#fff 0 10px,transparent 10px 17px);opacity:.85;z-index:2;pointer-events:none}
+ body[data-layout="arcade"] .board-wrap:after{content:"";position:absolute;top:12%;bottom:12%;right:0;left:auto;width:8px;background:repeating-linear-gradient(180deg,#fff 0 10px,transparent 10px 17px);opacity:.85;z-index:2;border:0;border-radius:0;pointer-events:none}
+ body[data-layout="arcade"] .terminal-scene{background:linear-gradient(#83cbf8,#bce3f9 36%,#a8d49a 85%)}
+ body[data-layout="arcade"] .terminal-scene svg .station-sign{filter:drop-shadow(0 1px 1px #224e7a55)}
+ body[data-layout="arcade"] .bay-strip .bay.empty{font-weight:1000}
+ body[data-layout="arcade"] .extras-menu:not(.hidden){position:fixed;display:grid;z-index:370;top:clamp(44px,9dvh,65px);left:7px;right:7px;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;max-height:50dvh;overflow:auto}
+}
+@media(max-width:355px){body[data-layout="arcade"] .top>div:first-child .brand{width:77px;max-width:77px}}
+/* Roads around the bus square and a visibly connected one-way departure lane.
+   Static CSS shapes (no image textures, no infinite background animation). */
+body[data-layout="arcade"] .board-wrap.street-ready{
+  --street-width:clamp(18px,5.7vw,30px);
+  padding:var(--street-width)!important;
+  border:3px solid #a6d19d;
+  background:#40546e!important;
+  overflow:hidden;
+  isolation:isolate;
+}
+body[data-layout="arcade"] .board-wrap.street-ready:not(.webgl-active) .board{
+  width:100%;height:100%;max-width:none;
+  box-sizing:border-box;position:relative;z-index:2;
+  border-radius:9px;outline:2px solid #9dbb8e;
+  box-shadow:0 0 0 4px #a9d7a0,inset 0 0 0 2px #c3d8ea8c;
+}
+body[data-layout="arcade"] .street-ring{
+  display:block;position:absolute;inset:0;z-index:1;pointer-events:none;
+  border-radius:12px;overflow:hidden;
+  background:
+    linear-gradient(90deg,#8acb6c 0 5px,transparent 5px calc(100% - 5px),#8acb6c calc(100% - 5px)),
+    linear-gradient(#43556f,#35475e);
+  box-shadow:inset 0 0 0 3px #b6cf9b;
+}
+body[data-layout="arcade"] .street-ring .street-mark{position:absolute;z-index:1;display:block;opacity:.95;pointer-events:none}
+body[data-layout="arcade"] .street-ring .north,body[data-layout="arcade"] .street-ring .south{
+ left:8%;right:8%;height:2px;
+ background:repeating-linear-gradient(90deg,#f6f5d5 0 11px,transparent 11px 21px);
+}
+body[data-layout="arcade"] .street-ring .north{top:calc(var(--street-width)/2)}
+body[data-layout="arcade"] .street-ring .south{bottom:calc(var(--street-width)/2)}
+body[data-layout="arcade"] .street-ring .east,body[data-layout="arcade"] .street-ring .west{
+ top:8%;bottom:8%;width:2px;
+ background:repeating-linear-gradient(180deg,#f6f5d5 0 11px,transparent 11px 21px);
+}
+body[data-layout="arcade"] .street-ring .west{left:calc(var(--street-width)/2)}
+body[data-layout="arcade"] .street-ring .east{right:calc(var(--street-width)/2)}
+body[data-layout="arcade"] .street-ring .street-corner{
+  width:12px;height:12px;border:2px solid #ffe48b;position:absolute;border-radius:4px;opacity:.87
+}
+body[data-layout="arcade"] .street-ring .tl{left:2px;top:2px;border-right:0;border-bottom:0}
+body[data-layout="arcade"] .street-ring .tr{right:2px;top:2px;border-left:0;border-bottom:0}
+body[data-layout="arcade"] .street-ring .br{right:2px;bottom:2px;border-left:0;border-top:0}
+body[data-layout="arcade"] .street-ring .bl{left:2px;bottom:2px;border-right:0;border-top:0}
+body[data-layout="arcade"] .board-wrap.street-ready:before,body[data-layout="arcade"] .board-wrap.street-ready:after{display:none!important}
+body[data-layout="arcade"] .parking-road{
+ height:23px;box-sizing:border-box;position:relative;z-index:4;overflow:hidden;
+ background:linear-gradient(#4a5d78,#354a64);border-top:2px solid #d2e0b5;
+ box-shadow:inset 0 -2px #9baec0;
+}
+body[data-layout="arcade"] .parking-road:before{
+ content:"";position:absolute;top:50%;left:0;right:0;height:2px;
+ background:repeating-linear-gradient(90deg,#fff3be 0 14px,transparent 14px 27px)
+}
+body[data-layout="arcade"] .parking-road:after{
+ content:"➜";position:absolute;right:7px;top:0;font-size:16px;line-height:20px;
+ font-weight:1000;color:#fffbc6;text-shadow:0 1px #1e334e
+}
+body[data-layout="arcade"] .road-exit-label{
+ position:absolute;left:7px;top:1px;font-size:9px;line-height:17px;color:#f2f5ec;
+ font-weight:900;background:#374d66e8;border-radius:4px;padding:0 4px;z-index:1;white-space:nowrap
+}
+body[data-layout="arcade"] .road-exit-label b{color:#ffe88b}
+body[data-layout="arcade"] .bay-exit-sprite{
+ position:fixed;display:block;pointer-events:none;z-index:520;
+ transform-origin:center;will-change:transform,opacity;border-radius:5px;
+ filter:drop-shadow(0 3px 3px #13283a77)
+}
+body[data-layout="arcade"] .bay-exit-sprite .vehicle-art{
+ position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible
+}
+body[data-layout="arcade"] .bay-exit-sprite .capacity-hull{transform-box:fill-box}
+@media(max-width:660px){
+ body[data-layout="arcade"] .bays-panel{display:flex;flex-direction:column;overflow:visible}
+ body[data-layout="arcade"] .bay-strip{height:calc(100% - 14px);min-height:0;padding-bottom:3px}
+ body[data-layout="arcade"] .parking-road{flex:none;height:14px;min-height:14px}
+ body[data-layout="arcade"] .parking-road:after{font-size:12px;line-height:11px}
+ body[data-layout="arcade"] .road-exit-label{font-size:7px;line-height:10px;top:0}
+ body[data-layout="arcade"] .board-wrap.street-ready{--street-width:clamp(17px,5.8vw,26px)}
+}
+@media(max-width:355px){body[data-layout="arcade"] .board-wrap.street-ready{--street-width:17px}}
+@media(min-width:661px){
+ body[data-layout="arcade"] .board-wrap.street-ready{min-height:360px;--street-width:27px}
+ body[data-layout="arcade"] .parking-road{height:22px}
+}
+@media(prefers-reduced-motion:reduce){body[data-layout="arcade"] .bay-exit-sprite{will-change:auto}}
+
+/* === TRAFFIC TWIST • approved CITY ROADS visual system, lightweight === */
+:root{--tt-blue:#246fce;--tt-gold:#ffe46b;--tt-grass:#8bc54d;--tt-street:#465777}
+body[data-layout="arcade"]{background:linear-gradient(180deg,#5cbcff 0%,#d3efff 43%,#97b7e2 100%)}
+@media(max-width:660px){
+ body[data-layout="arcade"] .shell{grid-template-rows:clamp(47px,8.4dvh,65px) clamp(145px,24dvh,225px) clamp(60px,10dvh,89px) minmax(0,1fr) clamp(80px,13.5dvh,115px)!important}
+ body[data-layout="arcade"] .top{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 3px!important;overflow:visible!important;position:relative}
+ body[data-layout="arcade"] .top>div:first-child{left:7px!important;top:50%}
+ body[data-layout="arcade"] .top>div:first-child .brand{font-size:clamp(19px,5.1vw,26px);line-height:.82;width:100px!important;max-width:100px!important;transform:rotate(-4deg);letter-spacing:-.8px;-webkit-text-stroke:.85px #071b57;text-shadow:2px 2px #24459c,3px 4px #173e82,0 0 2px #fff}
+ body[data-layout="arcade"] .top>div:first-child .brand span{display:block;margin-left:8px;font-size:1.13em;color:#ffdd30;-webkit-text-stroke:.65px #6c380a;text-shadow:2px 2px #ab6419,3px 3px #163f98}
+ body[data-layout="arcade"] .top-actions .level{position:absolute;left:38%;top:50%;transform:translate(-26%,-50%);height:clamp(33px,6.2dvh,50px);min-width:clamp(120px,31vw,172px);max-width:none!important;padding:5px 8px;border:3px solid #fff9ba;border-radius:999px;background:linear-gradient(#fff991,#ffdb23 56%,#ffb21c);font-size:clamp(15px,4vw,22px)!important;color:#302207;box-shadow:inset 0 3px #fff9,0 4px 0 #ce8c10,0 6px 9px #284d7b57;white-space:nowrap}
+ body[data-layout="arcade"] .coin-dock{position:absolute;right:45px;top:50%;transform:translateY(-50%);display:flex;gap:0;align-items:center;direction:ltr;height:33px;padding:2px 3px 2px 5px;border:2px solid white;border-radius:30px;box-shadow:0 3px #7597c1;background:linear-gradient(#fff,#d6e4fb)}
+ body[data-layout="arcade"] .coin-dock #coinCount{font-size:clamp(10px,2.6vw,14px);font-weight:1000;color:#233b55;padding:0 3px;background:transparent;border:0;box-shadow:none;white-space:nowrap;min-width:0}
+ body[data-layout="arcade"] #coinPlus{width:25px;height:25px;border:2px solid #d8ffd1;border-radius:50%;color:white;background:linear-gradient(#6af947,#1daf2d);font-size:21px;line-height:19px;font-weight:1000;text-shadow:0 1px #226b1c;box-shadow:0 1px #247a20}
+ body[data-layout="arcade"] #compactSettings{right:2px;top:50%;transform:translateY(-50%);width:37px;height:37px;font-size:22px;border:2px solid #e2f2ff;border-radius:50%;background:linear-gradient(#67b2ff,#2567d7 60%,#134a9f);box-shadow:inset 0 2px #d4efff,0 3px #0c448a}
+ body[data-layout="arcade"] .top-actions #stagePicker,body[data-layout="arcade"] .top-actions #soundToggle,body[data-layout="arcade"] .top-actions #themeToggle{display:none!important}
+ body[data-layout="arcade"] .hud{display:none!important}
+ body[data-layout="arcade"] .terminal-scene{border:0!important;border-bottom:4px solid #e8f0ff;border-radius:0!important;box-shadow:none;background:linear-gradient(#57b7ff 0%,#b9e2fa 52%,#bad5cb 100%)}
+ body[data-layout="arcade"] .queue-peek{top:38%;max-width:60%}
+ body[data-layout="arcade"] .queue-peek-group{font-size:9px;font-weight:900;padding:2px 5px;background:linear-gradient(#f9ffff,#c8e8ff);border-radius:99px}
+ body[data-layout="arcade"] .boarding-gate{bottom:0;min-width:37%;height:20px;font-size:9px;color:#734614;background:linear-gradient(#fff7aa,#fdd64b);box-shadow:0 -2px #ab8136;border:2px solid #fff4bb}
+ body[data-layout="arcade"] .bays-panel{background:linear-gradient(#dae6f8,#b0c6e7);border-bottom:5px solid #90acd2!important}
+ body[data-layout="arcade"] .bay-strip{height:calc(100% - 17px)!important;background:linear-gradient(#c5d0eb,#99afd7)!important;border:0!important;box-shadow:0 3px #6077a1!important;padding:4px 5px!important;gap:4px!important}
+ body[data-layout="arcade"] .vipbay{background:linear-gradient(#fff57b,#faba21 72%,#e59414);color:#5d3609;border:2px solid #fff9d0;box-shadow:inset 0 2px #ffffffa2,0 3px #a97321;border-radius:10px;font-weight:1000}
+ body[data-layout="arcade"] .bay{background:linear-gradient(#ecf1ff,#bcd0f0 68%,#9caed2);border:2px solid #f6fbff;box-shadow:inset 0 2px #fff,0 3px #6c84b8;color:#263e7c;border-radius:9px!important}
+ body[data-layout="arcade"] .bay.empty{color:#344d86;background:linear-gradient(#f2f5ff,#c7d7f2)}
+ body[data-layout="arcade"] .bay.filled{background:linear-gradient(#f9feff,#cadeeb);border-color:#e5f5ff}
+ body[data-layout="arcade"] .parking-road{height:17px!important;background:linear-gradient(#566782,#405270)!important;border-top:2px solid #c4cfe2;box-shadow:0 2px #213654}
+ body[data-layout="arcade"] .parking-road:before{top:45%;background:repeating-linear-gradient(90deg,#f8f1c7 0 12px,transparent 12px 25px)}
+ body[data-layout="arcade"] .parking-road:after{content:'➤';color:#ffe37f;top:0;line-height:14px}
+ body[data-layout="arcade"] .arena-panel{background:#7892b5!important}
+ body[data-layout="arcade"] .board-wrap.street-ready{--street-width:clamp(24px,7vw,39px)!important;background:linear-gradient(150deg,#4e617c,#40516b)!important;border:3px solid #e1e9ee!important;border-radius:25px!important;box-shadow:inset 0 0 0 4px #98c867,0 3px #668e6c!important;padding:var(--street-width)!important}
+ body[data-layout="arcade"] .board-wrap.street-ready:not(.webgl-active) .board{border-radius:9px;outline:4px solid #d3dcce;box-shadow:0 0 0 6px #8fc84f,inset 0 0 0 2px #e1efff85}
+ body[data-layout="arcade"] .board-wrap .street-ring{background:#435370;box-shadow:inset 0 0 0 2px #d5e7ef,inset 0 0 0 7px #8aba56;border-radius:22px}
+ body[data-layout="arcade"] .board-wrap .street-ring .street-mark.north,body[data-layout="arcade"] .board-wrap .street-ring .street-mark.south{height:3px;background:repeating-linear-gradient(90deg,#f9fbf2 0 13px,transparent 13px 23px)}
+ body[data-layout="arcade"] .board-wrap .street-ring .street-mark.east,body[data-layout="arcade"] .board-wrap .street-ring .street-mark.west{width:3px;background:repeating-linear-gradient(#f9fbf2 0 13px,transparent 13px 23px)}
+ body[data-layout="arcade"] .board-wrap:not(.webgl-active) .board{background-color:#64718d;background-image:linear-gradient(90deg,#d7ebff40 1px,transparent 1px),linear-gradient(#d7ebff40 1px,transparent 1px),linear-gradient(#7d8daa,#536682)!important}
+ body[data-layout="arcade"] .bus.illustrated{filter:drop-shadow(0 2px 1px #10254b6a);border-radius:8px}
+ body[data-layout="arcade"] .bus.illustrated .vehicle-art{filter:drop-shadow(1px 3px 2px #0c2148a0)}
+ body[data-layout="arcade"] .bus.illustrated.tutorial .vehicle-art{filter:drop-shadow(0 0 5px #ffda48) drop-shadow(0 2px 2px #324a73)}
+ body[data-layout="arcade"] .toolbar{background:linear-gradient(#d7e5ff,#93b4e6)!important;border-top:3px solid #e9f6ff;gap:7px;padding:8px 5px!important}
+ body[data-layout="arcade"] .toolbar .tool{width:clamp(56px,18vw,79px);height:clamp(56px,10dvh,79px);border:3px solid #f4f9ff;border-radius:50%;box-shadow:inset 0 2px #ffffffa9,0 5px #37649e,0 6px 8px #13375a7a;color:#fff;font-size:11px;font-weight:1000;text-shadow:0 1px #28466d}
+ body[data-layout="arcade"] .toolbar .tool .emoji{font-size:clamp(23px,6vw,32px)}
+ body[data-layout="arcade"] .toolbar .tool strong{display:grid;place-items:center;position:absolute;top:-8px;right:-7px;background:#ee3852;color:#fff;border:2px solid #fff;box-shadow:0 2px #a82b39;width:22px;height:22px;border-radius:50%;font-size:11px}
+ body[data-layout="arcade"] .toolbar .tool{position:relative}
+ body[data-layout="arcade"] #hintBoost{background:linear-gradient(#e69aff,#9146de 52%,#6b2fc6)}
+ body[data-layout="arcade"] #slotTool{background:linear-gradient(#b5ff88,#2cc33c 65%,#0b9336)}
+ body[data-layout="arcade"] #vipTool{background:linear-gradient(#8af2ff,#159add 55%,#1268c8)}
+ body[data-layout="arcade"] #shuffleTool{background:linear-gradient(#ffe977,#ffa020 60%,#ee7413)}
+ body[data-layout="arcade"] .arena-panel .hint{bottom:4px!important;background:#172e59cb;color:#f9feff;box-shadow:none;border:1px solid #daeaffb0;border-radius:8px;font-size:9px;max-height:18px;white-space:nowrap;text-overflow:ellipsis}
+ body[data-layout="arcade"] .street-ring .road-crossing{position:absolute;z-index:3;pointer-events:none;opacity:.9;display:block}
+ body[data-layout="arcade"] .street-ring .crossing-top,body[data-layout="arcade"] .street-ring .crossing-bottom{width:24px;height:18px;left:calc(100% - 62px);background:repeating-linear-gradient(90deg,white 0 3px,transparent 3px 6px);transform:rotate(0deg)}
+ body[data-layout="arcade"] .street-ring .crossing-top{top:11px}body[data-layout="arcade"] .street-ring .crossing-bottom{bottom:11px;left:22px}
+ body[data-layout="arcade"] .street-ring .crossing-left,body[data-layout="arcade"] .street-ring .crossing-right{width:16px;height:25px;top:28%;background:repeating-linear-gradient(0deg,white 0 3px,transparent 3px 6px)}
+ body[data-layout="arcade"] .street-ring .crossing-left{left:9px}body[data-layout="arcade"] .street-ring .crossing-right{right:9px;top:68%}
+ body[data-layout="arcade"] .street-ring .road-chevron{display:block;position:absolute;z-index:3;color:#f8edbb;font-size:11px;line-height:1;text-shadow:0 0 2px #fff;pointer-events:none}
+ body[data-layout="arcade"] .street-ring .arrow-east{top:6px;left:48%}body[data-layout="arcade"] .street-ring .arrow-south{top:50%;right:5px;transform:rotate(90deg)}body[data-layout="arcade"] .street-ring .arrow-west{bottom:6px;left:47%;transform:rotate(180deg)}body[data-layout="arcade"] .street-ring .arrow-north{top:50%;left:5px;transform:rotate(-90deg)}
+ body[data-layout="arcade"] .street-ring .flower-bed{display:block;position:absolute;z-index:2;line-height:1;font-size:17px;filter:drop-shadow(0 1px 2px #1c3b2c73);pointer-events:none}
+ body[data-layout="arcade"] .street-ring .flower-nw{top:0;left:0}body[data-layout="arcade"] .street-ring .flower-ne{top:0;right:0}body[data-layout="arcade"] .street-ring .flower-se{bottom:0;right:0}body[data-layout="arcade"] .street-ring .flower-sw{bottom:0;left:0}
+}
+@media(max-width:355px){body[data-layout="arcade"] .top-actions .level{min-width:97px;font-size:13px!important;left:38%}body[data-layout="arcade"] .coin-dock{right:40px;height:29px}body[data-layout="arcade"] #compactSettings{width:33px;height:33px}body[data-layout="arcade"] .toolbar .tool{width:54px;height:54px}}
+@media(min-width:661px){body[data-layout="arcade"] .coin-dock{position:absolute;top:12px;left:50%;right:auto;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:4px;background:linear-gradient(#fff,#d8e8ff);border:2px solid #fff;border-radius:99px;box-shadow:0 3px #679bd0;padding:4px 7px}body[data-layout="arcade"] #coinPlus{border:0;border-radius:50%;background:linear-gradient(#5ae95c,#1aad36);color:white;font-size:21px;font-weight:1000;min-width:29px}body[data-layout="arcade"] .hud #coinCount{display:none}body[data-layout="arcade"] .board-wrap.street-ready .street-ring .flower-bed{display:none}}
+
+
+/* Approved original-art terminal backdrop; the crowd on the walkway is STILL
+   drawn live from the actual queue and disappears as boarding completes. */
+@media(max-width:660px){
+ body[data-layout="arcade"] .terminal-scene{
+  background-color:#c3d2e5!important;
+  background-image:url("data:image/webp;base64,UklGRrpcAABXRUJQVlA4IK5cAADQOgGdASrLAp0APnkylEckoqIhLROOMJAPCWxmxFLb/1PZNw77O23uEePKlyD58/Zf4f0aONevf2b97/yP/M/wXzffy+vT5D/l+Yb7D/Jf9//P/lZ8wP9f+zPup/SP/p/zP7//QP/Vv8d/v/TX/Zj3t/47/seo/+df7H9wfeB/3v7U+8H/A/779u/gJ/tf+49N/2YP8x/4PYr/o//G9PD92/h//tH/e/cf2uf/f2bvM3w0+WX9Lw3/Ifsf97/f/3b9mDOn8F4Jfzn9Hf1v8t6feCfyy/5fUR/NP63/svT85NeO7w/+9/8PqL+6/2r/u/331SPsf+96W/wX+a/8XuCf3j+2f9v2r8Jz77/1fYP/nP+U9G/Tu+e/7v2Gf57/hER81BjPSHeULgcSNxllMa+fOGDk+rdIe4SabYLuAs1y4CoP7dzAetoVXh/h2etH6h7A8A4m8NacWP4XJ3pH0KD+C3WB/fBLFc5POuSFtol3HrlKpLxTSBO3MYf/+RCjyRNt7bFt59xZKH8oAvBkmTmHWheG9ZThCpqMzC29vMgbZxvJH3FwUHx7qqKD13ueJZFtPH7Sl+PGmS8tkFi7RiELR6zKbJEtEQaqVWvFEyPPmJuJkfjy5abvuWXqaMv5PJq7CgDB5yAoRKN1rYSBDqnHuB6FQX8Pc40LzVoRr9UEfN4N5mcUAIfRYtmIMxPQ3//hEd/+xX/y62f1wkdw5tBOg9eFY5djeACLujwPybkBiq9A3OGwl3g9raHRu2dqDrkyM/WH+zv/s//EXs8z62XWts06G5Bfj3TfegMJGAg5LtMFY6w0IzTXmcPnctYl7DB31v/9Gnf+c+ufpQ46Q+Y+vLqop48FTw8+Ifu7dq1DHFn2Av+xSbqFNqFz7Xupms7JqjYITKuEYwX2Rz2R6tLevbDmSajs717Bv+U2ML/wwGB2UK4UBG8xV3Kk/UgZKX/le0g/LJRKW6iAfX4vUhIzIsXte21J0AE//g2hOOyUjM6VPJ/V03bFf51UB9O9U14GBbwlJ2LW41+fRueEJZH+ocLD3sN4OxRv/LifBk2q81TSqSVJTltvrSULbhwi2Ms3+VIYhpT2Ucoj2sKDl4BGUjlzmZWxj+Z/7tEkJX0ZmK1A20fuR1oCyqjYQhkxx/HPV3jS/hC7vSEt2xODVRDvMHGQKipHTiKp58z0sbKR2p5FPZFOpWqfpkY1+TpjOP0lR/ENT6wTHCJjfikwPKBx1E8UqHqmd+GZy5i8jjyDzcJRYmxQ09zXsVcyDWmklsGJdeJV9A9X09dutZ2FNLj/o8AQ5exBX+6leZvQyXFPL1OlGqcSbOk7Hxc5dvB3Ld7t8P456XZMgImhb0iprWu+T0Rfl3wjlWn6/dXLD71kM4Ki/EeCjyFAhqt9X5LAN73PtXHiFqG1TrbBeaP4atzgOmmjVVIebxHtU+Ih13Bsw9wsWb0zioN3UOWPhiZYqC+oicZOEvDmrlTaQvzX0qp+vkeBA9vemJMP600yoWxKariaufovPRIhXAjQABqu3ziGWtY6fo716xfFpr0Y7tyCnIiwvSwz//5vcsf3/HR4eDXUZkJlY91v7Z7qVDW23haLZh+241lV55TKCkmrtViTii8qC1LAFPIwk9bIr60Erd1imjSWVGwadPZNVhIsmssLsW5zlyrlU4miQ5YzNf1vwzQrb5zBFTKSdMKAfMjBLp9wB3GIN8yu+95O6I6IqlpU+nZNoDrrM/Euri6DLPytyUd+7juhXY2xAgU6WKY1gLKHQTj7DeAJtNHj/O15cEgXKWBfzt2l2+wZaSdHH//6Wdb65z6YI/j77WMdow456lk6pxSNiPz5Ivb/Te3H1gwZ1xuVL85JtxYOm/G0nCca4g7TfDB1fqXc3OXn7RMSoahWpenNJWgIBKV0BQJGUSkOFMqr1wn5id3h2iRnDyAWl47+pGaRuzVOW2bgwtILTFSmwXn+9Nda0a6wjERFb6rlN3j+CKCRT7OOmUtdCUJUlJOF/Xz4fI1NVR+3P6HcU/MeoLtQOqyIrax64v/mehDpDwKUAf7PGbMvXgJPptiopDYYgy/POemhQGx3jHJKzoYslH6uUCSARnKRipEFMIjv88huq1F2/ZHlJT6YLRpVH87+rUP2u39heXz0lK3qU+c+XnwMU/NYonPOtre3mIL71y9mKqMIOG89QC8M5uf5sTqXFOrA746wZwNIleMvZm9ZVm3kWI+76DojObkGd0SvUgwTXIG7Zr89IPA2nwcdhBFd1skzL30GNBd5op2i593Z/5IjCgB8T3RWWpWGADfAocnCOt0ubB/v9SjG2d6suyOvA17/+xV6Q/SqYCydb5CczocNyjITCZLcwysfKflVugyzLujoBN9FcGLrpyjVgl4WddElU6VouVpmE0jojQb4qMzjDn7F+fxsz7NSy2hBx5PCnuq0QqLkSl9oXA6sAcscfL3njQCjZPigPw8m/QoPC/tyTpzWg3VDnh5JGGrqnKPtMsc/wn2r/ML6LMmKtC52ecK9GcelvAVOHajqcAV/e5kBVlOCXMkhzm7X3xxHgJy+W5tMsM9ZZMqOO0FAXeeIjFEvxFwWyOOWlSC/TzxFrLx3JlXtv2RjOnOmFH3Pbnxh+rzq6g2yrCfgL2KiuR87cS1eYbZQK4zhJqmcZ2QFzLFGtOtCGkT4M8L9VpE54p36ym/qlb32eIGvj0I4dAYljNBKD8O3UVLXrdh7JtwqOfTTTj7co6RI31WwQx/bcgjF3dFMItWWBIyLfVGN9tJ5XWywUhy/XO7LwSTdw/SjrwOUyg381/ET6dIi0iy266sIUwahaDOZFd8n4BSScPH6u/IS6au35EAbf+jKqCaJGHeP1HOTfjl3gq0YZClW3qWX5zcbYHMUF1TJem91XCpitRBBCx2vtOilPDX7zYE8aP+Y/wK1DRnT//Mpo2nP1zm3e+zm5B9gWFJcyMC3yJpSOnT3saYySViLBv8k+qk4/dg5fvQ8EZJlLelducL0cNZ16/SYKtp6t/3PXBsxgJqAJzGzJ30YkqxP4GS+MTdCM6QvZRhoC1UAUIwVj8D+o1vQ/i2/WtKUZYC1UCtnkn3JyIO6ubqBFqExBUUNaVWAIHe9Yc763x/yDi+f5tftCJnHAJBumXhwqa3KyZMLhD2lVs2G71zHORn5HsPKZ3PCX+rjIgfwQPv8sccLVIagk/vhHm/rw1y63ua8+GFLhdFIF+d6fBgUXaaXPnizXhGdqTOPbxh+mFMkPSdrgGZxmcXE2pHtUyG48nP2IB3FH/ZQAsb1B0BT1sx/PxPo5So6CE38c9cIoGoSf4Q48FSJN0S/IK5tSEzeWIGf2nQquDdHxSEWebN3HRmdl9QAAP7rUOg4JumpY8QB8JeswH7D9j+AXAZMf4QMv/+VOi0WYzf/kk9m9FLGirNS5cRi3ezYvkug+GK5N0uqlN1vZlCn+kQ/Jhy5rTRKdTsbj55wHjrW6upxbqFWw27dFVlbU22FfW077cZDBBS4jealY07yJ9BcKUBCkMQTBobEbAVdZAlCXV9hy0UbDZ2FP9W74QXBALdiyWhLIX31ABsQolVbr74ExXNHYLkqEyy4cyZhbWTTuye4BG+GYaCVRZzCwGOe8+37WO8AYkCCzYSiw5AJBgDtdrd27BTt2Gh3Z/bzUsSRHR79M/odEVbjyUx0FJGiezJRcNFs0es8CiPnELzn31j08xBmyGq/wVQ9DgvTysV6Ei4wWqIfoTzY2U9/4sGG5/ISWlWpoQeJnvVPYGnBTDzBhLwywag0w+KtdctARTudeI9TJqZdNOZPJ7y2JH9e0VsVTTsD6eZrgEfMhvElXaCzx2w8rECUAMON4cNIb6Nmkrnhc9+zdbHB0Lvgcluo91dfsIknJYpLUCsVpuQAUBttNKkD5EsbpiNebAlIHviWkGlrf+FhKY1ijVg45sYV8FFZbfrIvzuPCrlIzz+W/Own4DF8mnyp/HQ4CXIZBfSIlaigcHloGu0jrDmyyoWSJeM14BGTVpg71BQfBPUeAECM3BoI1hje8p3UbxM4YdE+U0V6rrMWYr9JUg8vV8h+trib4mkXrEXTZu7CZDRR8tjvpFMcw5sCtzW3vF19z84LHhZA7oWQdt4YVXSzv1N8HwQ/mD80D48KfCkG49OnhTA2YRuVeOGngkXYJaFeQJgYRfn3pPIq5mK+ZmbG/NMnv1BwcG++B2YShFGq6sW4Lh8xhY+54CdXywYNGL56+9RCpYUlkWSiUxwOMOQ1qLLxXaCXcxPOTotKfjyJtqCRmIoeEJYGyZuMnb7TRBVtEXreMQ9I7JnZVC3Z1j+Q7HI5D1IRFv6uGiTitSNtpa9vK7HPeJyLI/wLNQQOB0DX3/e4BVyOF7uZUjynqqmDun2dELvR68Jdbqw/G90HgvGywHkr7OLAtPs5G9LJ36g44v8TEx0m9GMLnZj4hlNlAIMbdejyUd+z/c3mi2QFyGjkByacS6+Ip+gE+ekpmcHry8G95ad1aWSx8rFa7RPTO0aJK6uG9uZTygpLHY1wyrQcD98XS77hpf+lBTaWbWQpXWAXU+5Vf4QacA3hC0KePNMH5kwFshqmuVa6dFIdtBnCAwdvedqCDfJPM9FaUUztYNsTRL95j3MPp/k+UYqo6l+qwhb2/vMQrBl53fgDGtSfO4ouorQmLDX7wlcx1x9wqbcSBW1nhXkVgQVvYTH2wiJLL5d2jfLx5szskzlX4FpXb7svSuQ42N3iy38LzgnF4M68Kl/XJaoiJEGyIDytFrMV/SybgYzWbJHheslQrCUt2J0xPxteREz4MBaQil1SDABm4afPRHhp2pqyD/vNB61CZcv/2WDrMVJqAUy77t1XgmISkjjZRENhlN+SJ3SszIFi2aok3iIeXQiSMMB+m4Ld+ebmBwdbmOEl2UQI0oB6nqXIK8rwuaJEjNWjwAolw4kKKY12s3vgDTtomqKSGI81kpCtARNqT2vBKdkSpeMxQLV7YpxyToejPRpbJdBCxXwIm5qYyvFIya+vrrE3g7wqhAzFzrFTIoe/H103LsdAoZbMFRj7g5yFSP+rlF8n2aTnuykH3ljPbpqilnS05bFheOIwlDuuevSJQ4B5tkWHJt+h+Fsp1w/ubO/UimaJGKKz1+Sb5xIAL34I4UKfCh37VdEs5MvJvll1rDMW6r8nVoX9I6r87zjpi7qFzNnI/ZGmmX0mJ9athmi6ABvk0VPP3YzceAgyW8Abc+CTsF3KPSX0HJKvAaB+zTquVYtul7JEj1Tj9gUfk1+o4VbsKUhu8ip3Zhjqbby4E7PFDwDgJhmWIlWOa5uEdw8HpAQPJzpdJFd57c4bz2OWTFJiUzZKaIMWofArWdfGkLYvN0pCaKIYrzvYyTBz5n7WwfA/Au2AgIdsYc2P2Im3SZLNmu7HIeIEMz9kgUHOaQ5PvgOVfNY19xPz7ZSIsgCrQVsai+u+Alj17Rowe30sjHZU9paSDCxQp7tg+mJ9W9KhoqJQjLJsKIA4FB8Nqs1A6CnHosBjAgCnbTsEmrsWxz5j65GTiDp5i5LHRiDiGZ5HKInMsk8Cy4NRa3JNvaz22It77yyhvbZAPnUsvWyGLlwQ64DkHQUG+5LSQFwFm1ICqRvaFoRVwibKCtdBGD+i6BW6YaCbEq+DyqOD9M+lPc9z/UtU5ZuIxoiyHqEWv9B0QkqpYlkYjAcCe1Uo05d300Y8VgWlslOyuZhg+uW8z9q5zbiTer41XbfINdxzl0mQ0MfAMGaa80g4zerLgsc0uyyNBg7XV7qb3R9oMBmgCyj5JA4gaWALcPaNBx1wxpJMjhAWnb4OVRYgMsq7E3/mc+XMWNHwe+EHpTpmNL/ohmf1QRFi9hp4UbOmXEV+fKlIhrYD9GNhfRyXCjjCuQ/5fJEhSF7Q6+0oV9ECGrYSPv4nUE1zJEedwW0epLj/WYe9reYocsGA4Xmah1Ktb73muS/O+n86aFuZsd7IVxBIm5GCyJz0xu75tXUAU/DdkglGtHDaxrdQXKkJRJMic31tZMFdL/7DkM3wRSPH/68czT/HzKoQx3cGeKy37eFAO+/JYTkfyIuTlqFKZwedbkVOX9vFe24BwpFyBOorB1MeDIshC6mlAwUFTdZiqh/1Q8tDpWRIPFkx/04Y0pdsaxiP2tRlf8ADJfq+hQfKGjLywSNupEeyrzdlnA0R6SkVMw0WT0z0bOaWKIs4UDEUcKyBsBAi1/+ixeRVE1AazqdgnqtBxspHpNxwhmP8tk+4HuKCt9y4uETqLfQ2Pyc4b+N9JMaizL1eg2g+6ho41BqaPSCLQyIIoAmTvaoeaGBFIAmulH2+++AwzeR8V9nb/RlNaemCkeqTAKdAlyBvHYjhDAxCoN/nbnTxIgY4ZDLr1lAUWOWxxSfN0fM2EXmKi9LixU+n65cahdCsT5U+d11zPq4bLHbqiz71KWDa1+U7UAjG/9y+qDuTk87Zilz8VB4Fs34Jjb/mXXGnfNGd4WPsvpk7sFgqfTDs06lXJ9VKAQ38APUTtgn3fGtxFiq61Q+slsnQ/DKbM22R/Oc3/+HYwTwuilNWEvnbx9PlySkgY99PO8MLC1xFx6W4YLZTtm4WH6LTl3mHUExPInxPVemEpGg9NpRbzOvIILM7Ty4IGYnDU5I+FGN+uw0sv/w9uZFENqLMSHcBk33hNFd+GmKwM/OT37M1rJHUz39oTKEq3uEjv4VGZPENCwBVcriQ2Li6qn7cnSFOpFlHGGXTQeKeS5/BzeQYw61e9wwkdFE/YdNg0iTTyCQGkYvoa3Dh7HmZ6IDfvCif7qU9N64giBkWBgOxm9t6BP82lkbbqetQ1k0QLqL9lAkWtbbPy0jih+xQjK/3c1IiQDI0nAFY5zUifltwl2o8zeGFZH7jcQFzV46CzCht0j+4n4kEqAYD14YE9uHgAYovg4COEWZQsRoKll0Ah+s2U8KYrgz7+JbHyf6F/cLhsvu47cWLb2UTTquhzq4OiKHxR7qYM0ayTH3f1LuT4OHzgS6zK3ZuuL8tviG5S7YpWnox9SRDHJxsi4TgbzQQT0AlXYnijqLmV5dBXjItlzCoxlBd3NwB3+1u2NyAaZ7a/aUejIhn9XWVt89igJKP+6K/mmFoY+QXBRlWjbVhAZkMBKdHDXCwwF6Bk/VGyG/s0DuGJ7WPTPuJTg2zoCvdRDHeCKoOAGLFN5BoYCljwkBM2Zek5dBUOubpZvLhMGlth2UzYgtVW1x0P9GNBgL286jOK0jZUcNO9MbInKJHNQukOtWDaugLrmCExKLxnwVApWZ65T00B14yJFCwtAR9cdU/A75nt35xIajA45SPmgcTejhk9QrSkDlaVvBUNUu9lhRnVcsgrMnSaj9THPe+O2nKmb7B8jEujVDsYKStcxk8Fv9eihmOG2Eh+GMQ+9ZbNykUZig4mCI0m/UQILhCgB+bA+IMAMyUHCtTppQeqPXM9AhS+8tswGf2oyPknCqzXez47sg8msK70J4K5cj3LXo+n7gnSu5xs5xHneI6hWCe3GABZyLRcPz08UW1YjxQuXiwZ+4tNW1T9/gC7GaSVDf21YrXNG3wA8xJglnlxbuYFCxa4vg952Cz229v1yR+s7MkKmYXYiEC9qM7tZtjh+41ye5cK+BCUpf+PS8XDH5UQqw9VDWurxvtkvgE1pKo2scQUZJkcMUGs1vaiIYMEGOP6ACGqeriHuJ7E2L0AEGqh4UcdnW41ZkiUOexrGp5aKkzYRU0oc572EQss6wv3wD9xCJrQ/2dGgLk7PJpWiAW6G2MPJkGS5cgP059wfymPlAtYFzBhFXvIns81KGG/Ymg9AwqeQdoHDZZRHHvwyQlAQMVL3WggQyjVwv1xTG4aVJGECwO174mOdeq3r92/kH4JOd3ig8GyAfUywo3zGiWyIeQ4w9lilTQG2ObQDTWFSqd4Z+hlSc/XOMVjXCl2ee+V2lDpBB43k35hzeUzfiDj7YDPZUj4qCIhD/cfqEQJbYJtv0sJp++1uOnvG/iXyz0TlKCB3eget1LtGMIrB/qrVyOB5kCbzNUKfa7/Ow/jq0Sj0V930HUvHeaC/Q7339WP7viFuEpMsrPlDee5KGi3JWdAlIVCkVzW34UnwjbioejsZj67AO6HfQhpQWYHK4+TwYE86UsnIi1a4rsOFAgjB7h9sKEz5JPk5w/O/o5g7OhLEk9g+h1A7yusNz5n1uYEg+MyYUVL6KuHje8Jiqi9b84xpgurNiilOTk8fluAdXzGtAPVTgi82hLG1VrMuG2zzOnRqcCRNAuJ7fexOU1Fmuh9nACDmWPWIzIXoETEoT2opV9zq+4zHeHLKSPGkgoM6tGTO9U3vvSsaPIZtbHJ3KKCSg0XT0T0uGen3lPSCLLJmQWS9cm38X+vmEDuEmjLDGmDhMevKHRBCsZir48ntxWAnapU1Wjgw/QEWxyBCPolJ7QcQDFgUs8DEtoFwp3rgvknQQZ9tErGCxbZYTcSSHfhBuwuryJ1MqMw9fy5d8MUMj3bKVNoB5zS9Min838j87kfQehTxHxkELR6O8rMQVdgU7yUxvy+pWM/iKJOGKmZrMAeCHT84UCQ+Ynm9zFgDqi3vosQiy+gHUsur08njOZHp7dCccoafsIdu+r4v8x9EllSZE0c5nNX3fE8P5LwgTtuOvegGmAs9/Fq12d/QNs3tTZl8P2YxmAtY6pwPBF41qqXg7wgcd/El0h0nHDBilnBe+ByBsRUimPEQn+3qkpVIgR68QjFh3GgPR86PIDsPFnz9jPwwOKWcXUoR3YGI44e3YS9EGkJJR6juOkbDCnp140D6jR3L0Y0FdMec2RrdbL+WPG1yiXKz8cRhcWOrxjEz9hUQoBjz8lQf5kvxsATa0pqG6F3AZw0M2LAUBCmzwPjijfAoL1icoU32OOhdOXVaqftOmEOpruY529uV+P4fAXEZFN6GSlfxK3DrfiDMenUxZ3aulXLyPq4KOndaFn1D7aStudsvfY+o3G2vnfYMR3opGPMlCHCI18U2CP1eujDNTZVcVlx2EyP77MRRGmOXBsHNiczhtBt7BwCqNR+2l4Fp2LWtvcJd4lUlNy3HlmoxD2VKhiUBgMgcJ27IDL87FjbDUkqBvb0GttGzIM5JI1UkRvKxQXYeYfHvUQWME8Y9Wdq9CgeftQP6aK20S5kOITLCMDSKR5ILQAKybeAgcMmblC8YQvBmMfY//hx6Ci3CFG/CKVTik2A0VEXh1ljEDQeLTQbGJ2+Z5WJql6plaoxnRrXQCfgR/jr0hHFdtEamRDtCPap8SdQKa1koh4kox/oe/4jv8QBg22I1Nl4FD+jz/lIc7Arrsno18oBwGZ35oDG5pLXx7RAr9wPMwozcHCSkCgoWWwTAEtNpcC12FN4K1lam9/K6AL1VSIwHPKtZ6fytt16on0VPCzsCnBiJ2cGl9Y7duA8rWR1teX5RWIeZnt3mD8+a2jxCvt+fuIGchLDGqMdlGbrCBjv4uGQMKPheQNm6aju0DYcOxVReyYK+yTKwecrdnp5ysRHPAlub4Uls5SnBprTCY6F5JliDI7m2K2ObjHJIAR21W7gK3PheepxGMkRXAgcgsIEAQlm8p0V+TLFPW4qtq7ofqOiy7duCF2XNe4aJMoaNsUHxd6XZgzQTw3RYgG5S/70k3xerR8cInyXYl8bpVbCX+WYUUyxO9n56wxYu66TO3eR/YYS8XTXfMVJ5i9oyHyQGNYz6Wxa/wIX8MIgTnmz/y5ifbkLwT+ZL3I4VIdIEV5fPfFLYDC1ALyg1snKWyRcRdAk9hk0bq5xmrweeRS5C4itRyBmJeiMkF7CDa4vh2JaMdxffQDsR5i/L884kWA7YIlbm4IPYlqsMkCrcBsZCOhyv5jVUE29u1LZbqAvRKK0BUnYrUBeJz5yZjhxfvH4RkyY/wAvaCYjIRk4OPv4SJyhw1kpUaGCtA2Ql3o56/QIHzWrOxjmprUjJRrDAQ2lTK66YGyN3DIzbyyApTeyPSOCDoQizRSJNoTeKUhuQL8yhchEGMfg+QHCT4vq0UQG07n+rx9oBog7P5ftiBUoq5GzUn+YU6mnBhqmuRH8R9QV9TlzyZt9W9Qa6e7Q7Q+rJSD8I+pLtlFHJwKTvl42SwC8ZAUhH09X4Uo1Xry1RbRmQcd9G9YMG6jEPvFsfRT2NLav7z7KIrxjfkyfzU6PtaQuDR9UXuh6JBpFUfYXjH3DWgg6v4QcnfjF9TBqsbx/FS7Tf/4wLMLzW+b4u/vWStzwh7teePU4YQ9hrI9CSZJ2weCPQ3DdvHYpbIkr8I4zQEfk2TtkzUem0mqsaMafQehQMe1+7EL9/j3jyRHMjgJh8tSnMSB72sAhnN1QwPkS3923BmIUVXf5rKt9yvmiBi5moQRNPQ2rziqc+Tqbhh0j78LIl7uLq+bxE1kEak0DzGERIr96GCI/Pj8nToucC1HZ3RSNqgfDiGhSJz1qTyA/l5F+SuGH9Ujulp6TekXyNiE4n6/jnhFrE8EfL81E3ifBpIL945g7Q70MTKlEqaC0GRbGIMM4dUuOxuazxqYUOEjVRpf6BpI2v0qEz9Wgzm1TyaEDns4VEL+dedLaXVm7d2C8fHouB0eDL6z7mFyKCQ7A7c8etc0Rte+gbSZTrKIN0/3iYpRIzztow8/RjTZbPR0/Te7tqmXbfRp4Cjr23BxTaMhguwReXh+4nB1zZwBy9ks1uAG29lRHNG5wIxSKQ33Y82z9eaDcw+WBEisvodmp4ZYypIuCBNM5tXTrMxCPJI0KZ84DC+Ea5FRFwgmnDiK2JFh+GUpRX6XaQGUR2FiLmTaUPsbFpUeIiL8ktpHoqZeU+NpT99+tpmBTr4pH3J3XPiuzcb6g1kiep5OiyUa8KlV0T39q6OLSY5hS/8W30/gf0cWKEg4v3qdHtIPeLlMkJOE8KCu8T++VVnIep1FqDTcYuuaDZIJkG3PR01bHwbheo/GLkowZZcsemjUadw1BaaR1cCbEegPBs5R7A7DJi9pcBpmfCH+OTwiO/hzViQqFq2M3mwT2pd/yX0t6LOyT7UJ9VdWMBNnCvoW5oma/es7eZJ4/hlLTOu4c2RF0hk0xU2L9k2DJ4d70ATUQBa6aSz3YHmf8KXNHwqB2pR5JXv/WbHVfYF5vW0QovNUmrrZBoWWR4Mnt8gkDnzufuZIPhm/IgBJasfWuXt9X4oUDeyj5ehlMnLcb7Y+8S4Ws5MnUhfcp2KmfC7ZNCbp4hFLXOFJReYdr2z86Q7MzEUK8JkIh6sd1ammc5k+W2CI0FsCyCyE92+NL0coA2co9i1LC+/2Q77PBMWceTLHDogMxJfZFEHMWgCxaqQibU46LGFVSRxH5ZVjQENheY59c/PiEy0BDqmKR38xnPb6hJ3RoDQH1RuQ496pRvPB8wtSV+iaUOJr6y80LY5hmz23wkTAjTyQlacvhvAhO2iU2lt9BDs+kw3U43juzqx1RuV2aK1YjiPSHusxL+5YNoi82DWeVFHWleDMBoUkSks8TlSNjy3ViZoNDJE3Sb3lY02+ovQc46as1ZYTA6cA0W37/7wdBQ3CWy41Xd/uryXKQwtvEyQC7Py5w09R1w8EaKzIWdtxXYqJVzxmppCGeUmBTphPDzmBuS/zTCE2jt+V6CcaubHEbcN7H7wLDQQbhHGhb2Qrzyxnpbqz8XbRdvjvif3N6kl3GX/weUuYkjYAY2ELgcX7ordt3L9+dar4TQrrCX8Yr/fa2Z8dn+yl/yKZ3dti1/Yp9ihmbIb2lU6B/hIQQGxp7ymy5KwRcKxnuW75ZHWfefaGzoCEdQst2HbJKYSx/4Al7M+d0fc/uru2EbYzdVrM9k62kSCPaBNTVvS39ygQYWqxOX5rJqRgNxy5tQBQ6ysfx1Ge4wKk1s/5VN3aHL9eT0HBw6n+IzhmpYlGgCgHGsyvMWCcT+sf4/Y0Q8/3M0yRY/9AbE9hevsKuzLYkKehZx+6jmThidKQQWbpgygVpMPF5OcoNvU45kwnobTP7m1wwVmYYcxNstHQYmWMxdNzEr/mmvE5taL29JNVOAtXUmdzaXtXjCkETK+2hNUVET98I26YnFgT7o9RtHVu3SRwhRL5p5PcFFUGkJWP0dPYgkxamBm5qFMSeoLoaNZPbNWdtnS6dVw10dWNXrYFLm8xBxMJwMrrFjt4P1NvZZ8nexnW2sVY3nBQPAbsDy5xsxyV5f7tKs0+2VAsJot3kIT4JUWfHPxdjXfUrU7X5H9lRk52tfsIyRog/+Pq4PlGap4j1DrAoXXpN4nrJfjwaCaeASaVkcAAApn88OuHELwioIWZW8CO+NmvR5U/VxguT4gCwWD9PvZb6xLS397BbvCXnIE7LKfHICDQFHL/9/4p8Lfy0bzbF3VT0M+hebeTGLYGzIVmZYJv7XTw5z5P13rwrHqvjTyXhUo/e72iGzx6FP0VeLJpUVi5Edm1fF4XLYomSzNhH3QnhmT7qmc2oRgtDkhzjj9mdIsLlrvdCS7K6W/29Fct5NdP7SPdZI/kU7wIMm1+/OXWNsfGVJvZMSO3gWaKgO79rhdsbTDU4OcRrZ+AuNAxuS3EVax2HiNTfbOY3otCdSuenqeQR72wna9jHvEkP50xPRrrHIunx3V/HpOlve3x4Im2H/mUqCx2wavcGZRJHcnjbzDISCtl609KadxHquLz8r0Tzo5nN1wi/0YBhpVwRdWFar0J9c0mzt8EvfMxmh0vYVdvwYJorZlAzTFKN0xYeFIIXZjAEYCeUcAbA0Z68KpJ+YPE4A5W/PVtd3T43we946CkDWYCK20UrNYMiGop6sNk9/ByzlZyclla5GXi3Efvk1qwiIzhoniFy2V58EUlbVfsMDj6betxyY1I0pqyT/g7eVl+uXgk8nloCGuEBoqiqNBgoojgYoZDZtHrIgyn/T0NdNZpbMn4noL1mFK9eqZZoQReBC/kJQUSk02Vo2yqEleJbuRdevLFS113swqKVQbUGYhhmzCfg5/v9JIZ7ALoEVupxsTj57rRFMzOLz+JIaKLe7yx+5Xx/xM0lsErAZ29fjgMStVjIWSGhIyP/65rCPMqvfQy/Az1ivolVXfuzTpdYW+HZpiIRkGAHYGicjuOF08kPslPgE77CZZtr5mh4r1OoMgHCLv4AB0lnSqU2gHBtPyzelGl1rDR8eD5tucWgZVx/l4SjlH3FouQQ5/WKi9diofEQTJSXCyryS+DO3s/n+kHMImQ6AMDMN+RvG52nf2/zgBwPiCfYzRx+PLgTUmVk8M3cbaF+ARUe8tJk4l1YQvjXBwj/yTMAnsafJEsa/cDNdmQAOzUNXn0NVCCZXaVz6biTuRaB07cQYNqv4sdU/1qkOVovnQFy9GEuO3hS0AeOf7g7vi6J43e7hP+jT5F88Op5crOrulky1Oytpuzqoxh+zj9LsVsGwn2TAKYH5EYMmqMSRy5kJ8jj1GmypDRf8goSwoeXM5XuPkZuxl46UgCNWHIj36v2uczZNThgQ4OAjg3xWqs2jrbNO4EsjRyr9mUZkdDZvC+/yPARXVfSjJWGkVBT0FF4YHXiYe7zAW5T9O2iBmt2/xjmp3M2k2qYIBTXaFJB/EKvreckwvGWPgzbBNtIzTDHsTFKhbObiI0gpvazrE8gXu5TIwMV0wsj3tXNfBFrfvFl1mIvrw0ISvAmvKG6k2vTHeeKVBvO4fmx1s1P+0L2JnmKQ5YPLRa8+hUkhGKr6g2C99o1+dJdodSmVOie/aOluXoPIe3KWquQGqiTI/g/TxQl0X8TaVelu992DDt+Pgtb35vJcKCpqYnMKnW8sSk1YO2TsSHwJrUFLj2i/S9Au5eSENnMOBl6x+OYbuS4bj84QFf/x0gOIbn9R3sEezu44zqU30oue0o9ANSMaGYgRz+dg3W114AvDRXwxuyajPQ7vjqt0no0iNd6SBHsO63nIw0ZAbxqul/IbwvGzw2SVSp3EbFXh5ibjy7FDrt9PctreMt2lVk0Rz31mMNDB48WTKWPcrORniimm7WapvI/OlCeWw6NoXOtO8tXIxT6PofxL0BR+eOlQx1E7VPbl/r5lRlWpsO7TbN1Ba+ZN7qDjdi+DCtLo+NKz/BjVqkPt4r3S1SLp3LDCAQvz89PjvoNZOT7pc8jSmWYu6yOSRFR9wFAPlS5WJBLvpa+KHfA1haRgn2j/JMvmOmvqkrMc58x6FF87XO+HeFI5ved2kSsZ2EfwPVrjiAUQBT/iaE3P2X7+rvdokqEVj8G1HAmRYsDkUGzKRef/TmCdl1kV6j0OlwHKF/bf+ei/uHBa6yZqhQE2jMtDvxY3psY0MYqXsChNcq9S2qFqk8Mja4z53lJgAi+OEZ9ilf03ZVWd7G0XlLmcFw/lRvbphNCgKmzDlXqTLwCa5Yr7YHfBHyOGHaw5VgjWTPpOf/hJ9YTc1dgj+fxJ1LxEkphDpbri82MbTH4/F2mTEBON+h3Q5BXoFZZSq/eAscNe4bTHmeUvtdECHNEz9poAXZ00NcBARpjdFqZNdGI0YCsYgJ8tyHdBJ4YYs9ZyALIQASF7ZGtxmaFAE7/n+HoI3DFsU5ENgw+cjdY2PX5R9npSHUsIJR6GqieLDEkhaGbgZ4TM8HAWU6luMC8upidAtNJboYhdNLyeTgCEuFD7s+aEIYo3PC2JT1eTRi9gR9860GZOmATyMZ/WSG42IRCyDw+pdeUGvYb7IXzRoBBKwnwHAPBL5AdS/13ucnjDDKfEDput2I4LBrEkKTe/uv/iauqbgDdY40tjUGdW0W9n+sRbJCuoiucoEHjiSdYEtSJzi70JvwCKhrIsBlg9WsVAku6r7QrMVVM2PW+KJ7vs8S9RQrR1KLFDOyDluujXVL8ZkwO3MKFRk7srzkWZ6Kpie7DldjTbB7KkXv940Lq1aTLPtmNOjIKJbYhD5hLKzNYIuF5OgqEQCHzMKgqAF5fHJIsvvY3FmR6clOXBCqGZ+hFFWjkLYFRD/KTIGqD7RZeyjcbPkVLOOK6Pmo2BDe2m7wlcAeD+87tjTTL/G9vi78cg6qhkCjfxDDzH0gjOZjIqIgDnQeE+KpddHsx6u8O22/+dhzdqR5BiTI6IdYsOCtP+/0WUPB7i0BRO+kMwNaJN/ZXhgi9J+3AQFHqczljL0iDA36dsGSV5XRYWXpJGD3TJDYDkOxQw6qAf53Pawmpy4qxPnpvevdHPoB4X3QC/V9fChLliza+P4Rucf1lfzze/zw7mlr943k12RFW8b68TEuAIVxuPgWGsbbSLmxEP3csql5Wr4QyTtZxGajhsydmiuthXs0YGEBVSbRTg6T5buDxtVdoCkXVLvdfDkKAbfzq90HLT4r3bYQqnW0o6Zh5eiFiFeUl7o+4TBU2g1ZKwTKh0Go0keLiPsqyi6CQ++tQB4XMr90G2jEb0dFShcPGkzyp2zXRO2fuTjydCOn+mRiy8lnLDfNmBqJ4GzBzMAWefYO1XNCxvvKt9WGJtbMaQlrfimHjjozWfGO4mehXelnPeVDVoCXqQQGBgcA0Xl+X4rSVb6YM7N1u6XCgYsLqXErw/6mOBrczLGNADs8ZQHO2cckGO1oreg9cmZfOnMtZq60NG94iv53+kWdkk6ccsk/puzxNjbB94BeKiSCpwaFeac+fbZELG/hjcvQwcypEmdzlNkqhVzWqxVL24vahk5om4xwCNnfgDYV7+Qe/ZBeFISoHmj4DD8g/dmKGacaIpcwzw5UHJXXrfT7AHavQDs2LpisQdFO7o04+edI5DSOsjDvxTm0bTSMwuFT7SA5ORaiU/DpZo7pT81QsFmPa80f5ed7Udu9oqAcbU70jOYagg9V3thGD976s8vOXstwIHF2rwIMc1qfha+UpGwPHiIzBhpstLFQM8EJjwlfOF5obxHn9oWipT5uG/AfnztxDVhlTMxHfPVk/F0/Ts+1icVcHCaGAlifclprm6xuzwps4c9erTbwxpaCqFFOjrCjjX/AjzRSai4ML+PO+jqMFjjDt3xQu51iKiXD2bgfM2W2FECHLLiPsh4mP71wUFP4YpRkoEL2t3L2bCiR9Ibwuxj0IqnInAISyspPi5tcRM9K1QF0AWuSZ9oDg3yW1yXNAcxjmuFTuup6h8TCj3PL70j91yn9YCYPZlUkbIXAz9Z1eoCC1WEqtP9Ox4b6/fwNAQfI1nsiZOMMM9UUdtpPkLt6t1DZMHsLI/qDZBhYpvFbeqz3/xcjHw/ivJho0XhJvbXOfn7PQaJ1/f78kgyPrrFrbFrAEtPNUwm3SOvpLH8aUlrZ6GQggaqY6QWDaoZ8DEbDfm229e7pr6iQ1i2xRyS6FYfMwjbBlf6t7WfGDQNJFiQOuMwInHYGb7Vxa0x+IIfSOIzfiBCLHcaX4THyrbJ4ioQm2PCUVBQDzuKLkYqIUPKc+PWajKhJKIyyR4gy/T8pdDYMhVbp3aIpiNr0O+f31uC4TG0OOvy5/iGZ7BredKQOmWnz0pQk0T8DJ5Xsvfrr76H8vRuqWxdW94qfMiDgw2HzEYgiKORf9u6/4OxuSENN9p1zYz0XWXmqUtmkF8FwHLf1fenTUnMZsl6lBVi4BjQQu0ekfHIq6eTmgn1N4PJ0H/y5xDHmXOb9LDQpefy3FHZCvwNLuiw0zsbBKGP1JZPfrVHITWI1HgX9gVaDjZcnau/Q+LsWdctToWX6lLCJ/aR87kFvL/k4X18N3AmnycDC45wwkNQWbLqN1JGibKryK2pVHDYgtvqsma1ZGHrgJnMY2Qf52qgUYuUHGewCkYuNXMupO5Wgfc4yGI4bZbK1c4baEa3BEJ/AigJjvOKy+B+GUxsiTp2QpzWLpLLkINUF//Majn1mAM/i2dJNLqATsOdnyVZHa4H2PvhRK1rrLqtDXEMG3rboJLxjcRgrNpzyw3MWyNKQadsLufOELmvGhv94y33P/Ke4CiQVjLeoHmrgssDbb3BlN0qLqKfy+k+c5tX5F7bbVHbFBIdeAM/E8x456IueWTwvtuC+O8/7tJMw2qNUgoRFDOrothhfFTYB3c/Y1E+6p1SDjJJbCmXyX46NfqGJSG9e4uelhdcryBvygqPToKrzaQaTX3AZX4Pw6L1BYdylj2EsUKcyN0SPLx//wEzqE6MhJ5Y2HMb4YDbHWZMOYLH5n96xxIIU/Fxib/f9KMXO3gNFAIWYMTxWxC0NVevcQAzAEvq5DhIuYnFQb6+3rDWpJ8Ovv5vmuqntnzXITiWVd6H16a2Jjk+qbL5Pc7+HYX5nx6NiS4pzf/dFTPJfplUYBf+ORBaRY92Kqih91mvWmlpNUNnYWqFhzoVbn+Lzy55RwV9QF6hz0gMD9kd/zwIqn/eSzGbj6qZ21PxdmBWSZqhTJe99F7Q+BfZT8cT+xvyW/GX8msQuJscg/IlNrd2WByO2fYOlY+uc5SeeGNnyRmAm3yGf41UEnSO4Mo3/Hf8B+t7+J8/f2Dy1rQQhIpOiUfexZcnwcOx71DGX/ThnsT0/GzP6vTj5fISRJ3MgbZ1MeFcWi5mq8WKsywJCcToGL1iuU9XbBoWlErmb+2PAtRvkZXOB2aCa2ohyuPt85LUmpc02WUuNNWIqZdZma822Yn2IPtZDaFR3P1CPbbOPfPChf6vv6odS/uPSP44e/XSGK1I4jjxpBhDh/n1evawtQs6Ok0ZZIOJhhSsDZRvLucTPXrURCPduy6qf0MjZizmQk5EDyudyXuScis7aTcVl7RVk77rE98veOdXwpS8lIX4u1IaHeeJ83Ik9oiGfky7jkRNdwDvu7UbAaYL8Y0sao9IWN4iQlXBw6Ak2aE5l12ggX0WTNs8xMEIjIoWqLnfkxtBiw9IUolqAa39+zrLW3YPCH8YvBynDj8d/sgrAb2xcDmjLlNzoJ9z3zlrxLQ39Uc3KYLOBZwirusmhVVyh0Ahggtuk+e9dEDaEka9b10TYzDisWneTis1peZ9x2XPlAHC1pqW5P3wJ+4JVzc2wgpS2X43IxciHY5Gb/jEkHuGUNYA9eo1YosZlY5/+gyH7NHTlkuMRB2qbDvdfxT+InDgWibuloHrV+mKsD60TY8JPX9i1Hig2yiOzdUaYZABrsbNYe7OrJRNfkZ8e5p1bGKLZGmfaYfYTIVftyFeEsB4kIZ4OTYkZE3oLqAyQQ9bLOqQdtpeoUlpP9UOrywfCepBlFjGj/tqOMP44j3ZTvFZgvKehcy0FsfTvEhN9xgMqB9BxBCwTcSf4VS20WTmr76Urx+l/R9INoGzwjILHY+m7dU23HdWwZppG/iczu2CeDGCOtYBze+2HJiGP0+xWlosavKwRGX6jW+xuVrmQ5s0sIXfP3H2zzhdrhNvw9OUd7FK+fEZnOoIuMbptbN0TCft0yjRBrEMUVDZMkD11I59BALnxkaP+q0usoHEXydwad3e7tku5yjSuJvI9gtcTehOoZkLalLsYhZaSYGP3ZxBR1pLwkqx97oHhv8IpCiUu1fDzBh4REuzGCqnMQ5xqmDxel2mQtywGcNyZCQIgBK9eJCg1moABVm9e5a4PzA8LRyuGBR0lBiGaDC3Lc8yNjjxNRKywMHaPXSPvq99t88L6OERDYINrBHaM6CWc3/3zvs3vQoU88BgAGe20LybvdCf09Ny5NvNQGXa5UTS5I6b+x6HICz89Nz3TjX/kDUxBbkMDLcu6qw5vVjPa5WqKCoekS7CuNwWNd9OktdrVY8V18sqXBzXMTqkrXZJLHdzVdXPB25GHxd+AXo7Uk5a7Wgdy9/IluoGuMM94GeQRmul05r5QK+1gsSqq2Aq3d2JG5+DpGmSHKXF2F0rdUE9BamG9HXS5o8UEyrVeujaLCa3vsEb2GvbqutrLRjs/LMlYIcH0MR9mmuv/W/6UYCGkp1wpVr1aumICHNOGxbucJfJinybSjZRqYmLY2zD+qi8GXiT0L9MozGgF+vYi5L8QEl+V7IbxVj/H+aiAm0ZF0o/JAyp4kk2C/UjmIUjcwnfbDaoJSfmqHFLffnpdLxvnKHF3DtCr3YG06zSFATFv+v3+9Rt/3pXISBy5KSa5K+pu4jStYMWLMkkx/fmKGxLcicxrbYlA/yUV/JqoWDNv9YR3at57Vfrsk8B3ftzK3IdGJ0wMHDNwTZJFdmGy+OfK97hje2pPcNLsOT4HpBy8t8wbL7D8l1acH4fe4SSQ+v0w9P/W8iTjGV/n7sxI6XXNU95+O2vH8Btl7ARAL7UnlWYqys0zVmbDVASTQpNlvZgE5GO5w7d22zGt/SjnzB1b72DPhj6Z1bWueM9Q6XuoZ4chc2/FpeAtw9AG3j7v6g7uLjfuyqyLS0aRzs9m/isxGL2oSIey3RdUIq8+2E14PGoAyiknMxWHM1oL/oeC575XCfiAm1xzi4um3yMag7vbVI6IgQMOnhFGYIwWWPP4SS6l7Yfvglqak+kauw6jW0Xsc8OPScukrdyEPZcn0FKfxFn8Nb7frdrTZbyyAsuRCRHcFSjTKBiY1j5jAvMZxyXLLrpClsrY0OBl5Ldr9qjhUAP/ww0SvA3hnlyw6uSX89edE/JCJ6lE+IQM5MobSQz0IyRctbMXtKtLHtmGxC4CpDa11CgXiOU4llrscTRQR2bhrDTu7aoZNNRVj2PQeRg8NyCTld4+2xAnU+AxahsmDSZ/WyTFKXfOjiyiYWQDUCMelFV+2rdgJX4thsufeGJi5arU0ftFKOu4o+MRPBuiuhDlAHumTT1mng2eBy9dcCk963krhl4zeuQRSmWCqfQciP/pHXfrFzCmZVRuz/6+ltc9hcTI8FQM15pSQ8AHPEW5l96XC561V71Kz2JCZNmPMHZvb2Gbh6BWNmoCsY/zY4hFSqzGVKkDWT0fnOElocxKSYILbSLu7kLaGoQa8fPf5egUtLwUOligTMnaVJN+/zRFOsvh0CFwZ9BcwaojNnF2PYpcxZ/XOiJOhqXXJ1PoRzwIDLBBX0VFLcyYqBwPJDQZlWmDRD0iiG9cEHDsFYNQu2SshPFdjDizeWAup0znPJW27+JYc+WSsG83hkYTYb96aIS6Xo0jDaxqmhDR+FPf7PDkFluaShRdsZRTqYlGiaBOSrAWYPhBpGJGm7PABFAPBWEs38CjhVpWG6NVGJvMPafYg+VqbQGebUs/SGAgH9rUCZ+gjtWZbyWxmxFjol661ZMySiwUG+GkjPfScvcly/YvmaEZgAUS6wTxV2Sv+W1MjhrdMprPaxyILAmS/privdY2hjxL4lWK8huT+rvoABK7bIqkDF9JzSXufol7Yna/OYO84I5TCrWsJQ7nWWlh/SUvSvAgGI6lue8cff++7RM0ftkL22cTV3hChuxuC65YpKITU176O450MLehvChU1m5X+Kuiay2ZN565ob3bGIMuk53UfnvxxiAeCOZKOWlaQFir/ibdYZjRW6LnyesptOfZiw8jxwMm9Vk37uBdPIW0Jb+HJ5SQ49OKYJc3Kke9f9/7fxSLupmsY0/Fjx2+klbv/AEM/qqwGMShujfGoDIFT1Jzv4X/a/SisgdZTja64fX3RgLzNw0zAFEBfZqf8K+CVywkGm5UBiWph+u6kzWvamK7DlXB+pn3x8tm9j5Eh8Zd7MMTZ2bkhp6hmin+emBxBk+v3yLCjKfyh5oN7G+OvFlv3wzzg3nUEWTF7QWjkP2l0h68rQgooXG86Ohar08IBXSPqkoLc87oqp4KilIOg8oew0PeVWazHnWQEN7k6oYhgitFULly0liDB21xb7paRJ/D3G4pt6Q1FPBM1/oYdubYHueWhpeJAWtd81BjxLhvUET6i6sYRSOns8y6xvw8q03ObyT4u1/BBR981Sc4G/pUthfBTyPIJykJxmi7EXtTvdjX+HJvUlXT9T65IHIMAo9/V3Wl0Rk2yisCv/89U1/XYMpDXChgsdoLYn/Gd2Dox4a+K60+NNyXC6ERc1egwq36A0+R40MHOugcvgGM62xJzAdHkBILpzWdRmY/Vv+Tr8O4W9emQD9TzWsiQqYYlvWoG9inaRP4WnL8loDKoy0jYI66Kr/ZmA9NHPS3CflLkJHqBEYYi5Mf0Iv+EcvcFgHdGFMAGZtLBNmrbOl+poGLeeHOHGW8AbM2pHHfj33pYfzvUbU6itKEF5GIk55LKq+kuDCp4ntfPTWpwTjdVo+AIJ5Df096Mlmylz8i4mTHJi7wYkETA4q2s4ycVkj5PgbAPdY/3vVCjt7QnwE4sisXNeiQmrLa8GfH3lAwqcilveF65/ME9Rjfm6ZSRH+E/AmuiinkVajRmuRoq4Xh8P7mQX1VhomrzlLH2KrnvPOVAcM+ac0dIXCtkQEAoYJ1mzw4oGIl6Il10Dj3XRooGIhqP883YFG/vEuOHie377oewgZdF/hbVjfbPVXu4ugmOL8+etO9FkrxXrQFw/dQ79XMzuR3JPrprFmkyf4hVv1RvIR34qjCjr9EfagRnshlqLxm7r4S5NTT48ufR/dRmhDQM6g2q6GpLTa78SfSknK61r6DgkhnIGbok4IkW1UXjLtTkDAx6ypnQm786ee0Yk298rrDuTW/2yYuOlZWtprSeY3JOQZCr05BQDqMqWPUSQ0nyeJfAH3/7xF1yQYPCZjSx9hd7J2zRNLzziOQmP4CnLnv1sCEbhtTq2l/S0SZ8rPQcZRhjL1Mu5J7fDPryJvinRibRMABJdyyZ356X28IOch0oK0hFm9WYEMwQk5QKPOSwNo+fKX35pL6y3EiHNv8WHio87H+Phe/vEzOMvi1knsYnLikX829IEaW41GJpDbVH+P0fulb8AwvwluZPKq4mTyxG29s2DmlPHhY/ksCJy8JP9XD9UEunKvFLeYZzkEC/LpFQa7pFRsVF/mInBL35jHX2XSPHTySd81Xai0RtcoM8miU0Z56F/B+HxmiiD8Qcdfgczwl56yf/bYBJb+z1yNLe/d4002hfIi0yL7V/yMwxmiJmNnJmmmuF0Ld4FrAMVSQaxAo7t8fzpk+xvQ8lU7qY+AWqULGzaA7IJ2v5SLkJNbAm/NHdJUZKmCEqL/6dqlE+V/psunr+2q3NryV1FQP39i6oSotSUSOEzyMGwwdsJCizjDrrDN5EGwRpFaQjxi56VBo6hJnUZR9UpUpi7mLFvFWACUFyAqzogwS0F2tdEpp7olm44tBio8ZkbUDYSZN8ePBXDDLlKw9v1bA5dWZ3A6wIcF9gnOwUYbQMKT/WaxMAa1v1Kpxi5feiSPINz/U5IdD6ZvhaBfBCZInhQ1TxY0Ec+F56GTv662eeFel8iANDq1gCNpwh5+ByDjVK8uMPld5aTnevsjbvWWsc1RDmHkm48Erx83KdJhOILyTB5GPmV6juxSfO4jpBVJGPIQXE2dA+jZ3KlZWL9cgWQ4Kc0b9xVhYIYYjO5lfjHun85+IL2Qw2OMp/FNfDVzWRfrgAWS+IDI01DN5KFYCwuoWHuEBjcOyvjM4HSDol9LNVQ2neDP/fzw3b5ex0R8wluuwtNqoBu8eDhBk+llgDwjyvMZdBOHYnKSNcPjdvv9PvYxx1eNZCSzHwkM1VyYDKMfsP3NJ1K6BYBPpiXsPFxoJJLRlfH3MzI5YAta8uuNJZXpUy+jbVD0ZB1YBm0ALrjE5u3F/AiP2SpUgX6WZxk1Hv4ISwgAt7AlpM3nBCfV0R5adM6ad/q7dzpByi9ORycjTFXmnHDcXGs56s7mSPjF6i5/+suOFr1O+Txu3xl5JkGCUsOBd/w/+2s/VoufUpF0+Pq2q32r+6oPRyXm/u1my3XNBxCgGWEjngG8N72zRppz3tUAJ2UB83UnS+UElyQ83vyPYtDPyiqtksyiNr7xm1/FhOZRZghajQ2UqEYP9AQ/giJ7Hc1/t2RsB6Oxvch2rINFuS+39HXzNrtkwxhP3W0AyhHpFX1uB7efhTMM6Hs/6GdA5evPi+LPurf1dTFfu8RHdZ4FoRBLy/KLQdhyCVef1c4kGnIEJdDY+abNFd2/AnhN+FcdIighTTARA2kncJtDgevc5+zhb8nLU6lHGIKH52aVv8chMUfIGE86EzkQtLPQeeugv7i5veqni8edhcmmq5ejvS17fyzf7UHw/qIgk01patPCbhP2jqBTDLNAE+zDiLVlZ3+LK8AsThOLdyUBhIjAEUeMvJKyIjSgp20ph1I40VKNqLzxheQeuMHuP47ka3lzaVxMRsr48aPpO1rn2eE68Hil889nxweJXnhjKWOyN/EfeSJNGVJ6D72GolXJ/6rqtHjlGdoTKA0Cpps87cZzGpE8eMwe+oCpnF3Ty1Yda5xKwXs3l+d3ubDGzSmjsnD5sNz2t52f495eUSG9U1U2O5AB3yYQ75lSFa9cnF9MFHdhh9DG4ZPmwVcpKZSolcr1MAYELpvAzy6PjQpY8hb4DCZPD9BEYumo7qrnlS9n0v1hmG2etC8cym/Orvey0L4oc4u4TZngSeu5dOxceePWsg1suqeljrZnIzOJxRDVX+KhhZyUD/5jFLXGOzn4l1XNbeKWkj3IZeXfwSxgjnJjT5366fFX8E2g7Ml3MDAuKiOPUASlrijOWm5+yIlgxahckaByMJDWAifQT3S7nC5bw0+azP9pwK0iNhYQzZ7gM1NMQ5nLERBozzMSvKV89jlgdpqtMQIysvJIWQUMKSzXqKiJkv8XA27ye3oaoHebvHtnNknSAc612/dJISrdAqWx0eShvLyPx6Zq8rc1d3vEQdxVDZB81OG2ly0YYP184PrO++rCjKQtgs2mpLbJcEP1OHCE9nCzzlHvipVBgNY+Ihton0mdPVMWvoK7pO2hBI3H77FL/zTTNuHXh60qXLB52uz+k3I/dMMm4s96c3qIXRDrUEC+TLKoBdig9BPeGJq18dc5yfRZLnn15dOJ9P50I7zyOkDGXI63ckLDPCi4/SYqpPD3D/D2kpoC8wOZFpKfioBa1fFts1q8P1D3Btj4hF5R5Sw2o7c/2DBOf2ZVgSggDl+mgX58N3M+w7ZmnFb7o1bm7dHAMCkuegD9gVty3Yi32W4VhlfIIvfbMlxrMB8lkA1YvfJ0boEB5uNUkNmeEr5mBzNBq/HEgHWDTdjGBteVEqUhlzLx1dYzSiU9iwtFc1O1WnYk6+yFFKocv1A6hpl9WhiHQXBqotBqrlBnupNvCVLQWlKUQpeaIp8ebedJideWceXW5G8ZlVfCbaHweUcPLvYCXxbtt5o+PQgHNH+ABXfOGwBio2ncR2JN+ubeGOWCf9kKDOkbKplPIpGWLORv87w5LR0rR7EtZ7ofA/3DNf6DhfQaQzglwvA+OnahV1+sEl1cqGq8TK5Vp3wtQzjhXLURNE0tJU2+WkQxxno5tQ3K3kB2fyv1nLWPdHlKbrx4ZDh6Jz82YQ64dqv5ww4PWvKC8TEYljvN68AfEGZ0Pzk4ifwhY+bSacFCx15dV7ywL48JEY+e2Wgk3zyYAzfhwfPj/xlPm6SGxjb8q29AgaegU6l06HTJoXiv3L7f6B5LK0zmGPsPkpu4y1FlTzhIHXIoQSmlf/d9EihbFowBtJwfoo7aEI7XSu7AvKfqDcQUF8KLlGa7NyjYkELAqC8LUXrUxxMH2xqtQds1mycHy6TK8oZ2V6xZpGS+sIYAIukd3BGKvnMxuLpPsPE1jtvNpiNd4aDRdWSYxlGU07MdxxFPis9lh6FLp805aRucurzcqpEApGlxTxXjlr9UAM8cGOSLOJLpMJFHR7UPSGgnsm8FYYHzQ/y+jt9+bw+CSoXk3nqOSCoG5Tz2RY+O3tlLjQI4bnFx1Gvu0iFHLIAPeBcLRM0DucGb0795ifWmmXk6iZsGRzmeFAANU3R9Cm+JTFoGalRBfbxmmRiqn2BZo1FDJWj287v48jbbv1kGiu2xIBR0tXFv+LnCfX9dBtWFHBIep9+kMfz1NSVyXLhaLxOMJHQaFve8W0VdPA4zhSCCJ181K5LjhaCJYjK0mqdFBTWKL3xbc11ik+k91owMIfJe6cSGTQ5/8smQEk+agiNRUZqN3oWPM9O26+loEphSwgP3FXEP7mpFqxx8DZuFLw1c1Y6VjxR68aeGhUvuzdFQNjcRBoXMnTO19coVYQ/CLd9K+0gTioJuErvDOgmOfak134h6h3jcdgD3smo00s7+N+aHfujSqYybBpZkBmzzxX/gKeigqFCIvAyatw3fMMpZGZ2RlCz09Ma5GH7xs8yPGJGVXikRdyvsPdfyr2gXl2Zva58QpFYN5A8LiYF9LHuedogWD9lnZEYQWIs5M7IlK7vy78wJWpKNSCVudmNhMvX6heceMdELMAlf6O0NFTzDHFX8AZLutCzYs/ueVxHgiVOPtVymduQUb1AJ3fF5MWo0fIXX9cJS3GhMXwDWxPjThcCOr8fTUGm/Z+GrjvPZzgB3Yp8Xj8EkcJi18VF0Y6zPnauph8nGnLDjAIIyCG2pxKoKSw8lCxK9xY7E28JgUtY8NuMXKx2iqmd4SsAEC89s/IAfc/zXGZl8jdDeIn9CAvrvCg06mF/WdSEshYmivqaWgZTAPKRVwUwLANRDOMiOnmFi2iWrjsQZM8k41WvMHukLLsSYPnPyODrAOQ/wdaA3bGnu6zMkAbyRzsPpI9RY60pzdsmqb6fxCkKr12uCz8SOjMjGA9mGEaNp77bCxEDcQs2/YKXsJwcZhtwLbJFqZByoW9v2rzhfVNcXouGWKg3URY2Mj5r8w4Q7fB5XrPOh/qdtu4ARhAyPI9FbqfnZ+icd3YdEAHlEvMT4KHkBHZvx0gec3MZA13shb87QCq4SjxFfea3/17UxeOnsYd9WJrkM4a+J7Hd3FpFUnybtGZQouiZ+jUa11ekrrvbyy8SE3rbtmUm++j1mATjAbChBGXE7Vaoo9T/3Znu/uwm8EqGEilGvPLrWNPU62sbR4viHvcDn+DDYlEYtZVbn+5UiwzKEPIUo5vLe4LRxbqYmsMt3TeFly5QJRbaGLOnRkZnqxdr1CoI53sMAa3wwseaM26TVjFincDzFuk501j9ODyV8pyURAymrBG29uEd/mdXK2HZT6qGjuigYC3XBgrNB/HT2mld6dRcLWlIWdlDobcuwfcByYo3CBr4eLOnbI8G+UFUaDT9SNViq42n/M44vADHYl/SKRFlhe3+OeEWgh/3nzjio+vzg7lSt1qKYkp/8kkMc05bAROUlYviQAZXCMZXBxQS9IGyM4DNlfxEhiHEt9kQ7CCyFkcKQl7wp8cMKAoqrT7VC2gebEUxFm5fFFKwqHDTTjh3elefIRjGrS/lRuUyOyV9gWL8ze9ujeroqOmAdB9BveeFR9PiLttkxmswvGugdvHCfXvVW3EBKfE85TnUSYq+NXTjykQgbAjRQzAGfjwYpHQdtc9FVQmbyHVz6xenko4M8GAIjIbdPSB6GyAO6p1E2s6Eu7yFtluOsqnlFAW9MIPiSKztQvTqc7h9l3ZPK1KCCkJ1codwIe0YXtxLcoGV43Vi4t7zKnoWFHeWliEdUVn1c2iYMbl/hPe+VO4IdKz8HujjzDalRqO5P1StTFGnMbFyvbLCDtCuJy/XrLB2ITshUYzb678zoSoK2Y4YbRuSpyI1/KggKtwjFBUyiIwt96ziNXQoZvKmMwTqaCp464VoqkaMfsGMixHRgfKrsbZrsoJtD1t0kh/iXMw9DUM6U0e1jxe7yNDosdtOiWWAPWw1dNGU7LewuFjZx6UmgMZ5dEBWEuAo0c3XCrOkjVhOzoom0FaLa/L0pjfEknQtIgkXaoBuHH7TrC8LugQUdICuN5D/V7bvUlQmUcl/H5fgSyOsrDXeWn0Bw3ran0+gx3bjtiDUOggu5QDzWPUEkUetgSTKZL9SlWwxqw2PnweYL6Hw0H2PHKaqlE9Bo8UlNO292KUYsNR9okrC53jki71EEZ214s9ZyMso+fZgU8TCqwFd9CiVeBorjhYWWjnmFnkQ++TcIsSe1nZZ1WJkz873Z3Qds1aXKvHipLAHt95AtMdCR7yGNCqpDO2bDEYdaJi9uQdiyCCgTP3/eLmHIHotO8vFrujkMZshh6JLKIYhxOO8BFvUD5Ltt5hNspe5JZH1Whj0R8D8Rp3q4h+Xnp37s33snTZXPvctS5oYKFKOdTBNOuMpEoKERm221UFEh9C4MmJhXMPQmRK8V9PSR88M81y+IP8jlPUHI9S0siOKzX9XGtM/yhdxDa7DlXIkvVqivByVgxxV6bx/cBm4yB1oF4tTsQ3cJ6B5I7eZtMjjR5nKPsVjQSb5x0NBzeKSQXbPUPJQl3JR6YEFauYCWkt4vjUB4km2/qYhq6QusxZlGr9oW3Cmz6Gi6prBDyuZzu6JX22ZPmI31y5/EQQatHrWBmNJ4oolObeeIwLxst5WcXUr6d7pw1s2XjVMQcCN8Tlcfu3sF0e/Mrq392W7IhE4ngqTLfgoNXrHmzMKSeaJcSoAgTA3EOANWSGnE78WfE2zVsxuEG+0MZbgOE7OaVbJFeZpKOeq3SewWYLpv5M9V/JKNM4Y3h2EUSEuG63GsFhST6Wt1P3rs129t7sBd2tfTKew7ZSxCSy1PGUFHg1XJLZNOoka7ARC+uKlWNb7lH7xOY9Es8Rd/3EwVD/yiUxAoMPYVmwXzxQ+ZNsZQpF/83S7fpP9yck0sBF+jgUrGLB2zU9YMbjslIrgRCqvaWIluOQagaukLH7nmDemtkbFxhIJrh3ajRNfIOSnH3yayL/fzzXLCHSUjwHFrHArIMDu19MoR8RaKyC0bX231myJw7FwQwij0Ekfd5k7uPTllnKI3C1TKpiDA3wmGZ9VOfr0AXc87A94fWvt/E/rBPTQ9ioFTj/7omSMBT/JcW7I+wEt1gnyXmVGLBA8pq7LonxjTYrxIP+oMOVc/UVBH4FrpA9mTx4DMlprJZGxkXAAETZN/CupSSIVPG/fQO4HO3hI2df/kNnumsxPTr+Zj7QGip4rWhoU3GltbPeA57J2dghekeBakN0WZIoOs5eyLJd24hU9YUI4/mpoh0BvDt5fcyUvsPE+1GDtLjiVG0DeiYdcoRQqqGkf4PlqnHpLvI0CKw3CcqETguMKMB3ojdPqxcHAisBHS5wAnE4EZVxMhDvcSwF0FzbMWi/ePqMg/SOp+bl9kzPtEtj8xgGefInLc+jTp6kIPcMa8I9Pq3mXwPuNwwG1c+IhoxgDbgaGWkTJYGjXSilkumu4oCyXovF2Oy9EZwig1GAHilXF8Zdc0gghhA4qsHxYEaE/25BBjUSo9cG+VSG9qhnpE5M/EKhIbctrI4fHimChZQC6FmVgZXjoP0pd9vKn6G66NGxLVeYzMhkS22Ekox3Mk1ltczG9LdeRcVU2Bs8fIhOPaDPujxLWae1QWY6ZykrqeUw+Eh00XbN8rfFBAnyqYuOxMDNd3j0zTGelwTVYFFjai2JJhph8+CO+KmgO19iOsUF/k0prcAuHrJsR6kBYYPrpsYjksvvxkeWvDEUbhA1xW0vgBofpc4C024Q8C5pK9hEVTj6Czt5E0htajTRR2VFcqqBnvGb3of3rSH558jF1Fud9KbPpqiHSoRqrKa6u8igV0GaeRiuSP9PgRPeTRGyN16L9CPbExqix14wwevmW9rBY58ZiT+E25DzXXrcD+kRtCnEC+7uA4D2JPVU1SQ7F6N8FZAJ3jLnKI2aE7bgwU+Ih8J8qRY1wL9JC3tAqS5CM6orinZxhBUYmAqN8qKtFx23g81Djq3EPYFvtpy33FunWzkGBXxqaHKxyN9t3O9iZla+vLxS9sUuDYdm0+L5twopTTp60noB7dsNI+Y7/yw78BCV70ktyxXzLhSxn8e8uQrol+tEfLR+0dDGEu038OI9fg79XMFs9D4hr9mO+BtfQktYkNXJGEXXr+bOnVau1a5il0z7IrNipMCYezzAtyQNFIXheLL/nGzsEqCbArs0XLuJT0fozsLJbgZVdDV+pJ5YY/PH+QPiSvLlyKs120A2iKNa8rtjPNLK4rdArka40Q1sAf66aw9U1/N8lMchvI4x5AIkrhjeydvB4BZD3ah6YA/OGORv3RCcwgyoq4T8FK2UMoiSi97LO4CmtLWIJ1/i/DsrKsXMnJZn/ip8AUCha0GMYc6yje40wY12Y+6SMPpTVjmn0Z+8w7IUTApiDbzQinezSOq13FezrsF3/gaNNQPR+ACWmogMWoVW8oftwwAKe4ED69zitEXGrTweLpqlXCl34i3vXuN5yd5fsQ6mdxvpDsBXNfcR7su2zkWM8FLZFfKMghfAllNaQQPuj1+Mlkitvh3/itP8+cU4LZ8IPKMs4KTXKfJd1BfY/YxktjDMKtDT2zT3BiTcwGvZ1GB6TL+mTJS7Mf2mmaDLehUnu2n3HsxTYO3a0PoBspZivYQhPuuL/Cm3sjZSp9pkMvFVtP+KA669u5m+mII2/cLMQjJSf+lSuy9+tmyxor3Nenq5AeXr/6whn5+ag2AHHxu0/n+Oof2SfHdytV+zBuB8byTsY1jlkT832pM/OuWVsq+hB43jX8u+Ghd2JXkJQRL99hpFkbo2LwAhlwM45uKogVZy1/63qjOc0oVFnCyEdT0QeCufbyoRVVYOEjZ2MCtCJFu2BS+26aXwbcTzpRMyMXc/m96r3mKGWqOTZX+LawqL/kTZ0QoJCQFnqJQfyRb165kGe8zWmaDcsewuqPhcUBwwgC409561qkMgMyjD9rgGgq/6T1ffQZMZzGyHU+cUqR+k/npSJup3/V5KcEifZrxFz/BBfuTomcaiEPwMAplKUhfa24k99iGs8rlhr5yPIWOHSXisEyHv6kFp1KOyjKJ5MfCn1CHlsX16uug60v3EjiRrsmsfYo30Pw0nXfxOmAvoFzkWf5vXcPMQsA7Eky6yNxLTA2E/PIP6gG+3Fhg7WMhDR0YADBfG8WhXAaZZQfrgVkY3xFVNnYDNrNeOe/ACGTJjEQY470L42Nd70GUN7orQ4Srf5zD4yWkdeBOjxUyET3Xq0wsc5u7l0yOYCsw3IveHIPa2cS+yflDHp6D8KrSqqVD2j6CoGQjeidoBvz9HlbTtCCd9XllcDENrOFIAG98sFTyG7MVOGYO8nNNQOJizGSrFSeLFgnBS+VOH6cpzK0amn9A+nmFLXx7MRuE95tp3OjZbSeBaWjIsxrULyW+oL+nEHZjQAVprVWrpk1NBTaNzjDuv9DwienRYfIub5xouQOTIz5bb1R2aiUxmkjlx/iMxVVux9dZa+RSSY3+MIthKM8Ny0n2/fQj/cG9Xl4rihC593SkxCD+P/2gObr+w5A7cumkO31xw5A+fOilXI2wHWVtWlkVpxnFGMic0WBLEU/TtBdHJxkhOrlBxPq2KYCDjd+1iN97RuQLaGRFMQGGeF45kNuWQqTreaa/EPEivs4jTcXgkmlUioGmNo1jphAsp0xYia8JFrvd8rD608Bicff44/SSdOhnMuSGhZuqyZ7pcCNdLJc3XK6UWkxK/4slWzYmf8Q8PyvgEnumvn5rHvdtg+6ZganaiztCI2wPglULip5ggNH596GzZXZ3SpwJ6opOTAysEwMpw0eYNcQMg2eOxCjBi1zKM4VgeZGEUPJIxGVjZfGb4R+3G/ciu8ROTlVdaTVjhPaMOb5wgFnpqrvQcZdL7OXaKc7EP7i3bNluBeLNjAiiwZ8VvpchKMvpZQXYWh7y3Af+RuHfdM+cQ3jQkE+GoFGlscQeTAZR3YvZgAccjADxu5Mmx8c1Ti3VeaPHe4Dpy81kN3ctothVGi8CWnXZnkcDWdE4SRGixKQVWH7sTcPwi08OkXVPPXzWx2zuGT2PEzd2mFy5+3C9iXlXX3tyvp2sImQUsUBIM/p3Hkabq4XkYM2xxYKK+f2B4WRfo4Zh6SqB1xLTkB4wVKigKdIgUn6wkxy02MfYQnbQgU7rbw8cS6SwAwwpteNzIsNdDqSCqsEuSZFYdq0FVYWJ/hOZjTV58N111fvdVNtSMnnE6Lpzcm91QVGyFgYWAIkwYCqZMc+8EmJ5Oga4ExgoFD0g18fHDbY0UOL93zIGbpFHz9c/YU5yX2FVAE8mymn7y5K1TpTR58Kc346XgwGlJ9sT2UmC4Lg0835RERgogNZXI00qLt/8Ss50/1sANnDBE1X8wTVuwGFprmvK3s6rQM6mHKg5E0M+/4WqAdIPDSCoDSjKshDyqwp2/66exhzAEhsUqiW+fldBlyUqhdLMQu8GKIoVEieBfcq9+RJ8OIq1RWcvJrKWYIlIRb5l5xJXDIDi3aMdhqgptuvmCWncpGc9kZ66pZAWW9yUpcUroTKO9w7ZYr8x0NmE10WA5xVTacOH+VvH0VOZV3QKfWDQgiF1LJr4D7uiXxgg3uuY5GQj+Qqr6ICzwC6dPPjdfKMSnN5xCwbmnmzuU8SLFhTXOE1Hcl8kjZ2w3L4ASwnUPc3eqmwHsINzbrpPTHd1dAuH8UGCInGioDCxbH5VCZW7BG5DRs3SLBd9/ae82XZebpcTcLUDlDdk753TPTfU+Te0SP1HKjPSEe6z3d0DQzfICL5z7evv9G6IE6/syfkUSpsLguOGB+mUKmrVrvFtw4+mNLrO7zxk3CGJdvjL7E1AXKXdw9AoMKzeejpFP8oO7fIAiEi4nXcEdiv6iH/40cOsJkoAVs3sdKzKpcyPYL0k/6a0AA==")!important;
+  background-size:100% 67%!important;background-repeat:no-repeat!important;
+  background-position:center top!important;
+ }
+ body[data-layout="arcade"] #passengerArc>.station-skyline,
+ body[data-layout="arcade"] #passengerArc>.station-tree,
+ body[data-layout="arcade"] #passengerArc>.station-sign,
+ body[data-layout="arcade"] #passengerArc>.terminal-building{display:none}
+ body[data-layout="arcade"] #passengerArc>rect:first-of-type{opacity:0}
+}
 </style>
 </head>
 <body data-layout="arcade">
 <main class="shell">
-  <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">🚌 تحدّي المحطة • حركة كل باص تفتح طريقًا جديدًا</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div></header>
-  <div class="hud"><div class="chip" id="coinCount">🪙 0</div><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
-  <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
-  <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div></section>
-  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d"><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="layoutToggle" class="action" type="button" aria-pressed="true" aria-label="العودة إلى تصميم الواجهة السابق">🕹️ الشكل الكلاسيكي</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="installApp" class="action hidden" type="button" aria-label="تثبيت Traffic Twist على هذا الجهاز">📲 تثبيت اللعبة</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
-  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">🔀</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">🚁</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">➕</span>موقف <strong id="slotCount"></strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
+  <header class="top"><div><div class="brand">TRAFFIC <span>TWIST</span></div><div class="tag">CITY TERMINAL <b>·</b> إصدار الواجهة الجديدة</div></div><div class="top-actions"><button id="stagePicker" class="icon-toggle" type="button" aria-controls="stageNav" aria-expanded="false" title="اختيار المرحلة">🗺️</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="تشغيل المؤثرات الصوتية">🔇</button><button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="تفعيل الثيم الليلي">🌙 ثيم ليلي</button><div id="levelLabel" class="level"></div></div><div class="coin-dock"><div class="chip" id="coinCount">🪙 0</div><button type="button" id="coinPlus" aria-label="متجر العملات والأدوات">+</button></div><button id="compactSettings" type="button" aria-label="إعدادات اللعبة" aria-expanded="false" aria-controls="compactDrawer">⚙️</button></header>
+  <div class="hud"><div class="chip" id="moveCount">حركات 0</div><div class="chip" id="bestScore">أفضل نتيجة: —</div><div class="chip" id="nextRoute">الدور: مرجان</div><div id="timerBadge" class="chip timer-badge hidden" role="timer" aria-live="off"></div><div id="tunnelBadge" class="chip tunnel-badge hidden"></div><div class="chip" id="progressText">الإنجاز 0%</div></div><div class="progress" id="progressTrack" role="progressbar" aria-label="نسبة إنجاز المرحلة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div><nav class="stages" id="stageNav" aria-label="اختيار المرحلة"></nav>
+  <section class="panel queue-panel" aria-label="محطة الركاب"><div class="section"><h2>🚶 محطة الركاب</h2><span id="queueCount" class="count"></span></div><div class="terminal-scene" role="img" aria-label="طريق الركاب الدائري المتحرك، يتغير وفق الركاب الباقين"><svg id="passengerArc" viewBox="0 0 600 215" preserveAspectRatio="none" aria-hidden="true"></svg><div id="queuePeek" class="queue-peek" aria-label="مجموعات الركاب التالية"></div><div class="boarding-gate"><span class="gate-bus" aria-hidden="true">🚏</span><span id="boardingGate">بوابة الصعود</span><span class="gate-chevron" aria-hidden="true">↓</span></div></div><div id="queue" class="queue"></div><p class="queue-note">المجموعات الملوّنة حسب ترتيب الصعود؛ الحافلات تنتظر الركاب المطابقين.</p></section>
+  <section class="panel bays-panel" aria-label="صف مواقف الحافلات"><div class="section"><h2>🅿️ المواقف</h2><span id="bayCount" class="count"></span></div><div class="bay-strip"><div class="vipbay"><span>⭐ VIP</span><span id="vipBay">متاح بالأداة</span></div><div id="bays" class="bays"></div></div><div id="parkingRoad" class="parking-road" aria-label="شارع خروج الحافلات"><span class="road-exit-label">مخرج الحافلات <b>➜</b></span></div></section>
+  <section class="panel arena-panel"><div class="section"><h2>🚌 ساحة الحافلات</h2><span id="boardCount" class="count"></span></div><div class="scene-toolbar" role="group" aria-label="خيارات العرض"><span id="sceneTitle" class="scene-title">🟢 ساحة 3D</span><button id="viewQuick" class="scene-shortcut" type="button" aria-pressed="true">▦ 2D</button><button id="cameraQuick" class="scene-shortcut" type="button" aria-label="تغيير زاوية الكاميرا">🎥 زاوية</button><button id="zoomQuick" class="scene-shortcut" type="button" aria-label="تكبير منظور الساحة">🔎 1×</button><button id="busPickToggle" class="scene-shortcut" type="button" aria-expanded="false" aria-controls="busPicker">🚌 اختيار</button></div><div id="busPicker" class="bus-picker hidden" role="region" aria-label="اختيار حافلة من قائمة كبيرة واضحة"></div><div id="boardWrap" class="board-wrap mode-3d street-ready"><div class="street-ring" aria-hidden="true"><span class="street-mark north"></span><span class="street-mark east"></span><span class="street-mark south"></span><span class="street-mark west"></span><span class="street-corner tl"></span><span class="street-corner tr"></span><span class="street-corner br"></span><span class="street-corner bl"></span><span class="road-crossing crossing-top"></span><span class="road-crossing crossing-left"></span><span class="road-crossing crossing-right"></span><span class="road-crossing crossing-bottom"></span><span class="road-chevron arrow-east">➤</span><span class="road-chevron arrow-south">➤</span><span class="road-chevron arrow-west">➤</span><span class="road-chevron arrow-north">➤</span><span class="flower-bed flower-nw">🌳</span><span class="flower-bed flower-ne">🌿</span><span class="flower-bed flower-se">🌳</span><span class="flower-bed flower-sw">🌺</span></div><canvas id="world3d" class="world3d" tabindex="0" role="application" aria-label="ساحة حافلات ثلاثية الأبعاد. استخدم الأسهم لاختيار حافلة، ثم Enter لتحريكها"></canvas><div id="board" class="board" aria-label="انقر حافلة لها طريق مفتوح باتجاه السهم"></div></div><p id="message" class="hint" role="status"></p><div class="footer" aria-label="التحكم باللعبة"><button id="undo" class="action" type="button" disabled>↶ تراجع</button><button id="hint" class="action" type="button">💡 تلميح</button><button id="restart" class="action" type="button">↻ إعادة</button><button id="extrasToggle" class="action primary" type="button" aria-expanded="false" aria-controls="extrasMenu">☰ المزيد</button><div id="extrasMenu" class="extras-menu hidden"><button id="cameraTurn" class="action" type="button" aria-label="تغيير زاوية كاميرا اللعب">🎥 زاوية الكاميرا</button><button id="viewModeToggle" class="action" type="button" aria-pressed="true" aria-label="التحويل إلى منظور ثنائي الأبعاد">🧊 3D شغّال</button><button id="help" class="action" type="button">طريقة اللعب</button><button id="layoutToggle" class="action" type="button" aria-pressed="true" aria-label="العودة إلى تصميم الواجهة السابق">🕹️ الشكل الكلاسيكي</button><button id="shop" class="action" type="button">🪙 متجر الأدوات</button><button id="installApp" class="action hidden" type="button" aria-label="تثبيت Traffic Twist على هذا الجهاز">📲 تثبيت اللعبة</button><button id="newGame" class="action" type="button">بدء من الصفر</button></div></div></section>
+  <div class="toolbar" aria-label="الأدوات"><button id="sortTool" class="tool" type="button"><span class="emoji">↕️</span>ترتيب <strong id="sortCount"></strong></button><button id="shuffleTool" class="tool" type="button"><span class="emoji">⇄</span>تبديل <strong id="shuffleCount"></strong></button><button id="vipTool" class="tool" type="button"><span class="emoji">♛</span>VIP <strong id="vipCount"></strong></button><button id="slotTool" class="tool" type="button"><span class="emoji">✚</span>موقف إضافي <strong id="slotCount"></strong></button><button id="hintBoost" class="tool" type="button" aria-label="تلميح لمسار الحل"><span class="emoji">💡</span>تلميح <strong>!</strong></button></div><p class="guide">Traffic Twist · لعبة مستقلة بتجربة ركن حافلات ومطابقة ألوان. التقدم محفوظ على هذا الجهاز؛ المتجر يستخدم عملات اللعب فقط.</p>
 </main>
+<div id="compactDrawer" class="compact-drawer hidden" role="group" aria-label="خيارات اللعبة">
+<button id="compactStage" type="button">🗺️ اختيار المرحلة</button>
+<button id="compactUndo" type="button">↶ تراجع</button>
+<button id="compactRestart" type="button">↻ إعادة المرحلة</button>
+<button id="compactSort" type="button">↕️ ترتيب الركاب</button>
+<button id="compactMode" type="button">▦ تغيير العرض 2D / 3D</button>
+<button id="compactSound" type="button">🔊 الصوت</button>
+<button id="compactTheme" type="button">🌙 الوضع الليلي</button>
+<button id="compactMore" type="button">☰ خيارات إضافية</button>
+<button id="compactClose" type="button">✕ إغلاق</button>
+</div>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText"><div class="modal"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="shopPanel" class="shop-panel hidden"><div id="shopBalance" class="shop-balance"></div><button id="buySort" class="shop-option" type="button">↕️ ترتيب · 20 🪙</button><button id="buyShuffle" class="shop-option" type="button">🔀 تبديل · 25 🪙</button><button id="buyVip" class="shop-option" type="button">🚁 VIP · 30 🪙</button></div><button id="modalAction" class="action primary"></button><button id="modalSecondary" class="action hidden"></button></div></div>
 <script>
 const BASE_LEVELS = [
@@ -1621,6 +2125,18 @@ function blockerFor(bus){
  while(y>=0&&y<size&&x>=0&&x<size){if(occupied.has(y+","+x))return occupied.get(y+","+x);y+=dy;x+=dx}
  return null;
 }
+/* Distance to the FIRST vehicle in the same exit lane, in grid cells.
+   Animate across empty cells before contact, then return without moving state. */
+function collisionApproach(bus,obstacle){
+ if(!obstacle)return .2;
+ const [,r,c,axis,dir]=bus,occupied=cells(obstacle);
+ let gap=0;
+ if(dir==="right")gap=Math.min(...occupied.map(v=>v[1]))-(c+(axis==="h"?2:1));
+ if(dir==="left")gap=(c-1)-Math.max(...occupied.map(v=>v[1]));
+ if(dir==="down")gap=Math.min(...occupied.map(v=>v[0]))-(r+(axis==="v"?2:1));
+ if(dir==="up")gap=(r-1)-Math.max(...occupied.map(v=>v[0]));
+ return Math.max(.2,Math.min(LEVELS[stage].size||5,Math.max(0,gap)+.20));
+}
 function clearExit(bus){return !blockerFor(bus)}
 function firstOpenBay(){
  const used=new Set(normalBays().map(b=>b.slot));
@@ -1639,7 +2155,7 @@ function recordHistory(){
 }
 function undoMove(){
  if(phase!=="play"||moving||!history.length)return;
- clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);clearDepartingEffects();
  document.querySelectorAll(".flying-rider").forEach(el=>el.remove());
  travelGhost?.remove();travelGhost=null;
  const previous=history.pop();
@@ -1661,14 +2177,18 @@ function showModal(title,body,action,callback,secondary){
 }
 function hideModal(){$("overlay").classList.add("hidden")}
 function renderPassengerArc(){
- const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,160);
+ // Draw an illustrative crowd without hundreds of DOM/SVG people on low-end phones;
+ // the exact queue is still retained for boarding, calculations and the HUD.
+ const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body?.dataset?.layout==="arcade"?23:160);
  const road="M 48 -12 C 30 245 570 245 552 -12";
  const crowd=visible.map((route,i)=>{
   const lane=i%4,column=Math.floor(i/4),columns=Math.ceil(visible.length/4);
   const t=(column+.5)/columns*Math.PI,radX=267-lane*18,radY=161-lane*14;
-  const x=300-radX*Math.cos(t),y=7+radY*Math.sin(t);
+  const arcade=document.body?.dataset?.layout==="arcade";
+  const x=arcade?75+450*(i+.5)/Math.max(1,Math.min(23,visible.length)):300-radX*Math.cos(t);
+  const y=arcade?161+(i%2)*3:7+radY*Math.sin(t);
   const color=ROUTES[route].color;
-  return '<g class="arc-passenger arc-person" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="walker-bob" style="--step:'+((i%7)*-.13)+'s">'+
+  return '<g class="arc-passenger arc-person" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+(arcade?'1.65':'1')+')"><g class="walker-bob" style="--step:'+((i%7)*-.13)+'s">'+
    '<ellipse class="tree-shadow" cx="1.5" cy="9" rx="5.7" ry="2"/>'+
    '<path class="person-shoes" d="M -3 5 L -3 9 L -1 9 L -1 6 Z M 1 5 L 1 9 L 3 9 L 3 6 Z"/>'+
    '<path class="person-shirt" fill="'+color+'" d="M -3.5 -1 L 3.5 -1 Q 5.4 -1 5.4 1 L 4.2 7 L -4.2 7 L -5.4 1 Q -5.4 -1 -3.5 -1 Z"/>'+
@@ -1678,16 +2198,53 @@ function renderPassengerArc(){
    '</g></g>';
  }).join("");
  $("passengerArc").innerHTML='<defs><linearGradient id="twistGrass" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#b4efa0"/><stop offset="1" stop-color="#59b77b"/></linearGradient></defs>'+
-  '<rect width="600" height="215" fill="url(#twistGrass)" opacity=".46"/>'+
-  '<path class="road-verge" d="'+road+'"/><path class="road-main" d="'+road+'"/><path class="road-inner" d="'+road+'"/>'+
-  '<path class="arc-lane road-markings" d="'+road+'"/>'+
-  '<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 79 -12 C 69 202 531 202 521 -12"/>'+
-  '<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 15 -12 C 8 274 592 274 585 -12"/>'+
-  '<ellipse class="terminal-plant" cx="303" cy="49" rx="99" ry="37"/>'+
-  '<circle class="tree-shadow" cx="278" cy="40" r="22"/>'+
-  '<circle class="tree-crown" cx="276" cy="33" r="20"/>'+
-  '<circle class="tree-crown" cx="328" cy="52" r="14"/>'+
-  '<circle class="tree-crown" cx="230" cy="76" r="11"/>'+crowd;
+   '<rect width="600" height="215" fill="url(#twistGrass)" opacity=".46"/>'+
+   '<g class="station-skyline" aria-hidden="true" opacity=".48">'+
+  '<rect x="6" y="4" width="45" height="82" rx="3" fill="#9bc5ea"/><rect x="54" y="22" width="31" height="65" fill="#b8d6eb"/>'+
+  '<rect x="498" y="4" width="40" height="81" rx="3" fill="#9ac5e7"/><rect x="543" y="20" width="41" height="67" fill="#b5d6ec"/>'+
+  '<path d="M 16 18 H 38 M 16 32 H 38 M 16 47 H 38 M 510 18 H 529 M 510 32 H 529 M 510 47 H 529" stroke="#e9f8ff" stroke-width="5" stroke-dasharray="5 7"/>'+
+  '</g>'+
+  '<g class="station-tree" aria-hidden="true">'+
+  '<path d="M 22 110 V 52 M 579 110 V 52" stroke="#765d52" stroke-width="11"/>'+
+  '<circle cx="21" cy="46" r="27" fill="#4bad53" stroke="#317e47" stroke-width="3"/><circle cx="7" cy="37" r="23" fill="#79d65e"/><circle cx="42" cy="37" r="19" fill="#8cde6e"/>'+
+  '<circle cx="577" cy="46" r="27" fill="#4cad54" stroke="#347d47" stroke-width="3"/><circle cx="558" cy="38" r="24" fill="#80d964"/><circle cx="589" cy="36" r="20" fill="#93e676"/>'+
+  '</g>'+
+  '<g class="station-sign" aria-hidden="true">'+
+  '<path d="M 65 74 V 155 M 535 74 V 155" stroke="#f4ffff" stroke-width="5"/>'+
+  '<rect x="46" y="60" width="38" height="53" rx="7" fill="#2c6fb1" stroke="#f6ffff" stroke-width="4"/>'+
+  '<rect x="516" y="60" width="38" height="53" rx="7" fill="#2c6fb1" stroke="#f6ffff" stroke-width="4"/>'+
+  '<rect x="55" y="76" width="20" height="17" rx="4" fill="#f6ffff"/><rect x="525" y="76" width="20" height="17" rx="4" fill="#f6ffff"/>'+
+  '<circle cx="59" cy="94" r="2.5" fill="#1d5594"/><circle cx="71" cy="94" r="2.5" fill="#1d5594"/>'+
+  '<circle cx="529" cy="94" r="2.5" fill="#1d5594"/><circle cx="541" cy="94" r="2.5" fill="#1d5594"/>'+
+  '</g>'+
+  '<g class="terminal-building" aria-hidden="true">'+
+   '<rect x="146" y="13" width="310" height="105" rx="16" fill="#7398b6" opacity=".45"/>'+
+   '<path d="M 138 47 Q 172 8 222 12 H 374 Q 429 11 462 47 L 458 61 Q 423 39 394 40 H 204 Q 175 39 141 61 Z" fill="#eefbff" stroke="#97a8c9" stroke-width="5"/>'+
+   '<path d="M 175 53 H 424 L 411 110 H 190 Z" fill="#5293bf" stroke="#e0f5ff" stroke-width="4"/>'+
+   '<path d="M 182 55 H 417 L 405 103 H 195 Z" fill="#c1ebff"/>'+
+   '<path d="M 205 57 L 198 102 M 242 57 L 239 102 M 280 57 V 102 M 320 57 V 102 M 358 57 L 361 102 M 394 57 L 402 102" stroke="#6294b9" stroke-width="6"/>'+
+   '<path d="M 181 53 Q 300 29 419 53" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>'+
+   '<path d="M 190 66 H 406" stroke="#fff8b2" stroke-width="3" stroke-opacity=".67"/>'+
+   '<path d="M 168 51 Q 188 22 226 24" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'+
+   '<path d="M 438 51 Q 418 22 380 24" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".7"/>'+
+   '<rect x="226" y="104" width="148" height="13" rx="6" fill="#d5e2ed" opacity=".8"/>'+
+   '<circle cx="210" cy="111" r="8" fill="#5cb45d"/><circle cx="392" cy="111" r="8" fill="#5cb45d"/>'+
+   '<path d="M 248 25 Q 300 7 352 25 L 353 66 H 247 Z" fill="#193d67" stroke="#fff4bc" stroke-width="4"/>'+
+   '<rect x="271" y="34" width="58" height="23" rx="8" fill="#ffd85d"/>'+
+   '<rect x="278" y="38" width="43" height="11" rx="4" fill="#274e73"/>'+
+   '<circle cx="283" cy="53" r="4" fill="#244261"/><circle cx="317" cy="53" r="4" fill="#244261"/>'+
+   '<rect x="176" y="102" width="249" height="13" rx="4" fill="#f3faff" stroke="#94a6b9" stroke-width="3"/>'+ 
+   '<rect x="252" y="70" width="36" height="27" rx="4" fill="#235b8d" stroke="#d3fbff" stroke-width="3"/><rect x="312" y="70" width="36" height="27" rx="4" fill="#d46ac4" stroke="#f8f4ff" stroke-width="3"/>'+ 
+   '<path d="M 261 85 h 17 M 270 77 v 16 M 320 85 h 19" stroke="#e8f9ff" stroke-width="4" stroke-linecap="round"/>'+
+   '</g>'+
+  (document.body?.dataset?.layout==="arcade"?'<rect x="0" y="130" width="600" height="85" fill="#c3d2e5"/><path d="M 0 144 H 600 M 0 194 H 600" stroke="#ffffff" stroke-width="4"/><path d="M 0 208 H 600" stroke="#6383aa" stroke-width="3"/><path d="M 0 176 H 600" stroke="#a8bfd8" stroke-dasharray="20 8" stroke-width="1.7"/>':'<path class="road-verge" d="'+road+'"/><path class="road-main" d="'+road+'"/><path class="road-inner" d="'+road+'"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path class="arc-lane road-markings" d="'+road+'"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 79 -12 C 69 202 531 202 521 -12"/>')+
+  (document.body?.dataset?.layout==="arcade"?'':'<path fill="none" stroke="#e5ecf48c" stroke-width="2" stroke-dasharray="9 11" d="M 15 -12 C 8 274 592 274 585 -12"/>')+
+  '<ellipse cx="178" cy="110" rx="28" ry="12" fill="#6eb56f" opacity=".8"/>'+
+  '<ellipse cx="423" cy="110" rx="29" ry="12" fill="#6eb56f" opacity=".8"/>'+
+  '<circle cx="178" cy="99" r="11" fill="#72be75"/>'+
+  '<circle cx="423" cy="99" r="11" fill="#72be75"/>'+crowd;
  $("boardingGate").textContent=waiting[0]?"التالي: "+ROUTES[waiting[0].route].name:"اكتمل الصعود ✓";
  $("queuePeek").innerHTML=waiting.slice(0,3).map((g,i)=>{
   const route=ROUTES[g.route];
@@ -1695,51 +2252,58 @@ function renderPassengerArc(){
  }).join("");
 }
 function renderBusRoof(bus,covered=false){
- const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#414b67"}:ROUTES[route],seats=busSeats(bus);
+ const axis=bus[3],dir=bus[4],route=bus[5],paint=covered?{color:"#536583"}:ROUTES[route],seats=busSeats(bus);
  const transform={right:"",left:"translate(120 64) rotate(180)",down:"translate(64 0) rotate(90)",up:"translate(0 120) rotate(-90)"}[dir];
  const view=axis==="v"?"0 0 64 120":"0 0 120 64";
- const lengthScale=!bus[6]?1:seats===6?.78:seats===16?.91:1;
+ const lengthScale=!bus[6]?1:seats===6?.80:seats===16?.93:1;
  const hullTransform=lengthScale===1?"":`translate(${(120-120*lengthScale)/2} 0) scale(${lengthScale} 1)`;
+ const color=paint.color;
  return `<svg class="vehicle-art" viewBox="${view}" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
  <g class="vehicle-model" transform="${transform}"><g class="capacity-hull" transform="${hullTransform}">
-  <ellipse cx="61" cy="57" rx="52" ry="7" fill="#142839" opacity=".23"/>
-  <rect x="18" y="1" width="19" height="10" rx="4" fill="#213149"/>
-  <rect x="79" y="1" width="19" height="10" rx="4" fill="#213149"/>
-  <rect x="18" y="53" width="19" height="10" rx="4" fill="#213149"/>
-  <rect x="79" y="53" width="19" height="10" rx="4" fill="#213149"/>
-  <rect x="3" y="7" width="114" height="53" rx="12" fill="#263c53" opacity=".8"/>
-  <rect x="5" y="4" width="110" height="53" rx="11" fill="${paint.color}" stroke="#fff9ea" stroke-width="2.5"/>
-  <path d="M 13 7 H 105 Q 112 7 112 14 V 17 H 8 V 14 Q 8 7 13 7" fill="#ffffff" opacity=".29"/>
-  <rect x="12" y="13" width="77" height="37" rx="8" fill="#ffffff" opacity=".14" stroke="#ffffff" stroke-opacity=".4" stroke-width="1.1"/>
-  <rect x="18" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <rect x="40" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <rect x="62" y="9" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <rect x="18" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <rect x="40" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <rect x="62" y="42" width="17" height="9" rx="3.2" fill="#215474" stroke="#c4eaff" stroke-width="1.3"/>
-  <path d="M 20 11 h 13 M 42 11 h 13 M 64 11 h 13 M 20 44 h 13 M 42 44 h 13 M 64 44 h 13" stroke="#eeffff" stroke-width="1.25" opacity=".7"/>
-  <path d="M 92 10 Q 107 8 110 18 L 110 44 Q 107 54 92 51 Z" fill="#255b7d" stroke="#dbf7ff" stroke-width="2"/>
-  <path d="M 94 14 Q 103 11 106 19 V 42 Q 103 48 94 47" fill="#b5effc" opacity=".87"/>
-  <path d="M 94 18 Q 101 16 104 20" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.1" fill="none"/>
-  <path d="M 3 21 Q 9 18 14 21 V 44 Q 8 48 3 44 Z" fill="#28445f" stroke="#d8e9fb" stroke-width="1.1"/>
-  <rect x="110" y="23" width="4" height="15" rx="2" fill="#203a50"/>
-  <rect x="112" y="13" width="5" height="7" rx="2" fill="#fffcba"/>
-  <rect x="112" y="42" width="5" height="7" rx="2" fill="#fffcba"/>
-  <rect x="2.5" y="13.5" width="7" height="10" rx="2" fill="#72233a" stroke="#ffe4b9" stroke-width="1"/>
-  <rect x="3.5" y="15" width="4.5" height="6.8" rx="1.5" fill="#ff5969"/>
-  <rect x="2.5" y="38.5" width="7" height="10" rx="2" fill="#72233a" stroke="#ffe4b9" stroke-width="1"/>
-  <rect x="3.5" y="40" width="4.5" height="6.8" rx="1.5" fill="#ff5969"/>
-  <rect x="10" y="28" width="4" height="8" rx="2" fill="#ffce67"/>
-  <path d="M 111 21 H 117 V 40 H 111" fill="#274b60"/>
-  <path d="M 113 27 H 118 M 113 34 H 118" stroke="#e2f7fb" stroke-width="1.8"/>
+  <!-- Deep road shadow, wheels and chassis: dimensional without realtime lights. -->
+  <ellipse cx="60" cy="59" rx="56" ry="4.5" fill="#1e324c" opacity=".35"/>
+  <rect x="19" y="1" width="21" height="10" rx="4" fill="#202b43"/>
+  <rect x="76" y="1" width="21" height="10" rx="4" fill="#202b43"/>
+  <rect x="19" y="54" width="21" height="10" rx="4" fill="#202b43"/>
+  <rect x="76" y="54" width="21" height="10" rx="4" fill="#202b43"/>
+  <path d="M 9 17 Q 7 28 10 44 L 14 52 L 109 52 L 112 45 V 19 L 108 11 H 17 Z" fill="#183453" opacity=".70"/>
+  <rect x="10" y="7" width="103" height="52" rx="12" fill="#1d3b5b"/>
+  <path d="M 12 20 Q 7 31 13 46 L 27 51 H 103 L 111 44 V 20 Z" fill="${color}" opacity=".66"/>
+  <path d="M 14 52 H 103" stroke="#f0ffff" stroke-opacity=".87" stroke-width="2.6"/>
+  <path d="M 13 11 H 102" stroke="#ffffff" stroke-opacity=".48" stroke-width="3"/>
+  <rect x="5" y="3" width="110" height="53" rx="12" fill="${color}" stroke="#fff9ea" stroke-width="2.3"/>
+  <path d="M 15 6 H 103 Q 109 6 111 14 V 18 H 9 V 13 Q 9 7 15 6Z" fill="#ffffff" opacity=".43"/>
+  <path d="M 11 47 Q 27 53 91 52 L 105 46" stroke="#163b66" stroke-opacity=".28" stroke-width="5" fill="none"/>
+  <!-- Side windows make the long horizontal bus read as a real vehicle. -->
+  <rect x="20" y="7" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <rect x="42" y="7" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <rect x="64" y="7" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <rect x="20" y="44" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <rect x="42" y="44" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <rect x="64" y="44" width="18" height="8" rx="2.6" fill="#17486b" stroke="#d6f8ff" stroke-width="1.1"/>
+  <path d="M 24 9 H 34 M 46 9 H 56 M 68 9 H 78 M 24 46 H 34 M 46 46 H 56 M 68 46 H 78" stroke="#d5f9ff" stroke-width="1.5" opacity=".95"/>
+  <path d="M 18 16 H 88 M 18 42 H 88" stroke="#154467" stroke-opacity=".48" stroke-width="2"/>
+  <circle cx="28" cy="5.8" r="3.2" fill="#132d47"/><circle cx="87" cy="5.8" r="3.2" fill="#132d47"/>
+  <circle cx="28" cy="56.8" r="3.2" fill="#132d47"/><circle cx="87" cy="56.8" r="3.2" fill="#132d47"/>
+  <circle cx="28" cy="5.8" r="1.4" fill="#c2d1e3"/><circle cx="87" cy="5.8" r="1.4" fill="#c2d1e3"/>
+  <circle cx="28" cy="56.8" r="1.4" fill="#c2d1e3"/><circle cx="87" cy="56.8" r="1.4" fill="#c2d1e3"/>
+  <!-- High front glass, steering side and pale headlamps point toward +X. -->
+  <path d="M 92 7 Q 109 6 111 17 V 42 Q 109 53 92 52 Z" fill="#214768" stroke="#f9ffff" stroke-width="1.9"/>
+  <path d="M 95 13 Q 106 12 107 20 V 38 Q 106 44 95 46 Z" fill="#83cee6"/>
+  <path d="M 97 17 Q 103 14 105 22" stroke="#eafcff" stroke-width="2.2" fill="none"/>
+  <path d="M 111 25 H 117 V 37 H 111" stroke="#143454" stroke-width="3.3"/>
+  <rect x="111" y="12" width="7" height="9" rx="3" fill="#fffcba" stroke="#d8f4fc" stroke-width="1"/>
+  <rect x="111" y="42" width="7" height="9" rx="3" fill="#fffcba" stroke="#d8f4fc" stroke-width="1"/>
+  <!-- Red brake lamps and rear-window silhouette. -->
+  <path d="M 6 22 H 13 V 42 H 6Z" fill="#2b425c"/>
+  <rect x="2" y="14" width="7" height="10" rx="2.4" fill="#ff5969" stroke="#ffeddb" stroke-width=".9"/>
+  <rect x="2" y="40" width="7" height="10" rx="2.4" fill="#ff5969" stroke="#ffeddb" stroke-width=".9"/>
+  <!-- Main readable roof sign, separate from glass. -->
   <g class="roof-direction" data-direction="${dir}">
-   <rect x="44" y="19" width="54" height="26" rx="9" fill="#14374f" stroke="#effbff" stroke-width="2.5"/>
-   <path d="M 50 27 H 69 V 22 L 89 32 L 69 42 V 37 H 50 Z" fill="${covered?"#ffe56c":"#ffffff"}" stroke="#174059" stroke-width="1.3" stroke-linejoin="round"/>
-   <path d="M 54 30 H 74" stroke="#c5eefa" stroke-width="2" stroke-linecap="round" opacity=".74"/>
+   <rect x="42" y="18" width="55" height="29" rx="8" fill="#1b3454" stroke="#effbff" stroke-width="2.6"/>
+   <path d="M 49 28 H 69 V 22 L 90 33 L 69 43 V 37 H 49 Z" fill="${covered?"#ffdf65":"#ffffff"}" stroke="#dbeffa" stroke-width=".5" stroke-linejoin="round"/>
   </g>
-  <path d="M 11 31 L 15 27 L 20 31 L 15 35 Z" fill="#fff" opacity=".7"/>
-  <path d="M 10 52 H 104" stroke="#24394e" stroke-opacity=".45" stroke-width="2.1"/>
-  ${covered?'<text x="31" y="41" font-size="24" text-anchor="middle" font-weight="1000" fill="#ffed83" stroke="#283247" stroke-width="1.3">?</text>':bus[6]?`<rect x="43" y="2" width="29" height="17" rx="6" fill="#fafffff0" stroke="#375e74" stroke-width="1.2"/><text x="57" y="14.5" font-size="12" text-anchor="middle" font-weight="1000" fill="#26475f">${seats}</text>`:""}
+  ${covered?'<text x="27" y="39" font-size="23" text-anchor="middle" font-weight="1000" fill="#ffeb75" stroke="#203b58" stroke-width="1.3">?</text>':bus[6]?`<rect x="42" y="2" width="29" height="17" rx="6" fill="#f9fffd" stroke="#386383" stroke-width="1.2"/><text x="56" y="14.5" font-size="12" text-anchor="middle" font-weight="1000" fill="#234863">${seats}</text>`:""}
  </g></g></svg>`;
 }
 
@@ -1796,7 +2360,9 @@ function renderStageNav(){
 function render(){
  const level=LEVELS[stage],size=level.size||5,cell=100/size,left=waiting.reduce((n,g)=>n+g.count,0),total=routeTotal(level.queue);
  updateScenarioBadges();
- $("levelLabel").textContent=`${stage+1} / ${LEVELS.length} · ${level.name}`;
+ $("levelLabel").textContent=`المستوى ${stage+1}`;
+ $("levelLabel").title=`المرحلة ${stage+1} من ${LEVELS.length}: ${level.name}`;
+ $("levelLabel").setAttribute("aria-label",$("levelLabel").title);
  $("levelLabel").classList.toggle("is-hard",level.difficulty==="hard");
  $("bestScore").textContent=bestStars[stage]?"أفضل نتيجة: "+"⭐".repeat(bestStars[stage]):"أفضل نتيجة: —";
  $("undo").disabled=phase!=="play"||moving||history.length===0;
@@ -1909,7 +2475,8 @@ function releaseTunnelWave(){
 }
 
 function start(index){
- clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;moving=false;
+ clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;clearDepartingEffects();moving=false;
+ if(trafficWorld3D){trafficWorld3D.moving=null;trafficWorld3D.blockBump=null;trafficWorld3D.schedule()}
  stage=index;
  const scenario=LEVELS[index],held=new Set(scenario.tunnel?.ids||[]);
  remaining=scenario.buses.filter(b=>!held.has(b[0])).map(b=>b.slice());
@@ -1921,6 +2488,78 @@ function start(index){
  hideModal();closeBusPicker();$("extrasMenu").classList.add("hidden");$("extrasToggle").setAttribute("aria-expanded","false");say("اختر حافلة لها طريق مفتوح. طابق رمزها مع الركاب لتُفرغ المواقف.");
  render();beginEmergencyClock();scheduleBoarding();
 }
+/* Street route outside the puzzle board: start, exit arrow edge, follow
+   the perimeter lane and pull into the selected unoccupied parking bay. */
+function streetWaypoints(boardRect,fromRect,toRect,direction,vip=false){
+ const start={x:fromRect.left+fromRect.width/2,y:fromRect.top+fromRect.height/2};
+ const goal={x:toRect.left+toRect.width/2,y:toRect.top+toRect.height/2};
+ if(vip)return [start,{x:start.x,y:start.y-42},goal];
+ const pad=Math.max(10,Math.min(30,document.getElementById("boardWrap").getBoundingClientRect().width*.052));
+ const parkingLane=$("parkingRoad")?.getBoundingClientRect();
+ const topLane=parkingLane?.height?parkingLane.top+parkingLane.height/2:Math.min(boardRect.top-pad,toRect.top-pad);
+ const edge={
+  right:{x:boardRect.right+pad,y:start.y},
+  left:{x:boardRect.left-pad,y:start.y},
+  up:{x:start.x,y:boardRect.top-pad},
+  down:{x:start.x,y:boardRect.bottom+pad}
+ }[direction];
+ const path=[start,edge];
+ if(direction==="down"){
+  const side=goal.x>boardRect.left+boardRect.width/2?boardRect.right+pad:boardRect.left-pad;
+  path.push({x:side,y:edge.y},{x:side,y:topLane});
+ }else path.push({x:edge.x,y:topLane});
+ path.push({x:goal.x,y:topLane},{x:goal.x,y:toRect.bottom+3},goal);
+ return path.filter((p,i)=>i===0||Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y)>.5);
+}
+/* Corner-aware one-off CSS keyframes: no active JS render loop.
+   Drivers stay on the exterior street, take gradual bends, then enter the bay. */
+function roundedStreetPath(points,radius=15){
+ if(points.length<3)return points.slice();
+ const out=[points[0]];
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  const lenA=Math.hypot(b.x-a.x,b.y-a.y),lenB=Math.hypot(c.x-b.x,c.y-b.y);
+  if(lenA<.5||lenB<.5){out.push(b);continue}
+  const r=Math.min(radius,lenA*.35,lenB*.35);
+  const pre={x:b.x-(b.x-a.x)/lenA*r,y:b.y-(b.y-a.y)/lenA*r};
+  const post={x:b.x+(c.x-b.x)/lenB*r,y:b.y+(c.y-b.y)/lenB*r};
+  out.push(pre);
+  for(let k=1;k<=4;k++){
+   const t=k/4,u=1-t;
+   out.push({x:u*u*pre.x+2*u*t*b.x+t*t*post.x,y:u*u*pre.y+2*u*t*b.y+t*t*post.y});
+  }
+ }
+ out.push(points[points.length-1]);
+ return out;
+}
+function streetKeyframes(path,rect,direction,targetWidth){
+ const samples=roundedStreetPath(path,Math.min(22,Math.max(8,rect.width*.35)));
+ const entryAngle={right:0,left:180,down:90,up:-90}[direction];
+ const endScale=Math.max(.40,Math.min(.80,targetWidth/Math.max(1,rect.width)*.86));
+ const distance=samples.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-samples[i].x,p.y-samples[i].y),0)||1;
+ let traveled=0,previousHeading=entryAngle;
+ return samples.map((p,i)=>{
+  if(i)traveled+=Math.hypot(p.x-samples[i-1].x,p.y-samples[i-1].y);
+  const earlier=samples[Math.max(0,i-1)],later=samples[Math.min(i+1,samples.length-1)];
+  let heading=i===0?entryAngle:Math.atan2(later.y-earlier.y,later.x-earlier.x)*180/Math.PI;
+  if(i===samples.length-1)heading=previousHeading;
+  // shortest rotation: never spin 270° at an ordinary 90° street corner
+  while(heading-previousHeading>180)heading-=360;
+  while(heading-previousHeading< -180)heading+=360;
+  previousHeading=heading;
+  const offset=i===samples.length-1?1:traveled/distance;
+  return {offset,transform:`translate(${(p.x-samples[0].x).toFixed(1)}px,${(p.y-samples[0].y).toFixed(1)}px) rotate(${(heading-entryAngle).toFixed(1)}deg) scale(${(1+(endScale-1)*offset).toFixed(3)})`,opacity:1};
+ });
+}
+function boardVehicleRect(bus,button){
+ const dom=button.getBoundingClientRect(),world=trafficWorld3D;
+ if(!isWebGLWorld())return dom;
+ const screen=$("world3d").getBoundingClientRect();world.camera();
+ const [x,,z]=world.coordinates(bus),[px,py]=world.projection(x,.95,z);
+ const cell=Math.max(22,screen.width/(LEVELS[stage].size||5));
+ const width=cell*(bus[3]==="h"?1.55:.82),height=cell*(bus[3]==="v"?1.55:.82);
+ return {left:screen.left+px-width/2,top:screen.top+py-height/2,width,height,right:screen.left+px+width/2,bottom:screen.top+py+height/2};
+}
 function dispatch(bus,button){
  if(phase!=="play"||moving)return;
  const vip=vipPicking;
@@ -1928,59 +2567,58 @@ function dispatch(bus,button){
  if(!vip&&!clearExit(bus)){
   playSound("blocked");
   const obstacle=blockerFor(bus),other=[...$("board").querySelectorAll(".bus")].find(el=>el.dataset.busId===obstacle?.[0]);
-  button.style.setProperty("--bump-x",bus[4]==="right"?"6px":bus[4]==="left"?"-6px":"0px");
-  button.style.setProperty("--bump-y",bus[4]==="down"?"6px":bus[4]==="up"?"-6px":"0px");
-  button.classList.add("blocked");other?.classList.add("obstacle");
-  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0]);
-  say(`الطريق محجوب بحافلة ${ROUTES[obstacle[5]].name}. حرّكها أولًا.`);
-  setTimeout(()=>{button.classList.remove("blocked");other?.classList.remove("obstacle")},700);return;
+  const approach=collisionApproach(bus,obstacle);
+  const push=$("board").getBoundingClientRect().width/(LEVELS[stage].size||5)*approach;
+  const hitMs=Math.round(Math.max(500,Math.min(920,500+approach*140)));
+  const dx=bus[4]==="right"?push:bus[4]==="left"?-push:0;
+  const dy=bus[4]==="down"?push:bus[4]==="up"?-push:0;
+  button.style.setProperty("--bump-x",dx+"px");button.style.setProperty("--bump-y",dy+"px");
+  button.classList.remove("blocked");void button.offsetWidth;button.classList.add("blocked");
+  button.style.animationDuration=hitMs+"ms";
+  other?.classList.add("obstacle");
+  if(isWebGLWorld())trafficWorld3D.pulseBlock(bus[0],obstacle?.[0],approach,hitMs);
+  say(`💥 اصطدم الباص بحافلة ${ROUTES[obstacle[5]].name} وعاد إلى مكانه. حرّك الحافلة المعيقة أولاً.`);
+  setTimeout(()=>{button.classList.remove("blocked");button.style.animationDuration="";other?.classList.remove("obstacle")},hitMs+25);
+  return;
  }
- if(!vip&&normalBays().length>=bayLimit){say("المواقف مشغولة. استخدم أداة أو أضف موقفًا.");return}
+ const slot=vip?-1:firstOpenBay();
+ if(!vip&&slot<0){say("🅿️ جميع المواقف ممتلئة. لن يتحرك الباص حتى يتوفر موقف.");return}
  recordHistory();moving=true;playSound(vip?"vip":"move");
- const active3D=isWebGLWorld();
- const reducedMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- if(active3D&&!reducedMotion)trafficWorld3D.depart(bus,vip);
- const boardRect=$("board").getBoundingClientRect(),rect=button.getBoundingClientRect();
- const destination=vip?$("vipBay"):[...$("bays").children][firstOpenBay()];
- const goal=destination?.getBoundingClientRect();
- const reduced=reducedMotion;
- const fly=!!(goal&&button.animate&&!reduced&&!active3D);
- let travelDuration=active3D&&!reduced?860:380;
+ const active3D=isWebGLWorld(),reduced=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ const boardRect=$("board").getBoundingClientRect();
+ const destination=vip?$("vipBay"):[...$("bays").children][slot];
+ const goal=destination?.getBoundingClientRect(),rect=boardVehicleRect(bus,button);
+ const fly=!!(goal&&button.animate&&!reduced);
+ let travelDuration=reduced?380:860;
+ if(active3D&&!reduced)trafficWorld3D.depart(bus,vip);
  if(fly){
-  const ghost=button.cloneNode(true);ghost.classList.add("travel-bus");ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
-  ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;z-index:60;pointer-events:none;transform-origin:center`;
-  document.body.append(ghost);travelGhost=ghost;button.style.visibility="hidden";destination.classList.add("receiving");
-  const dx=goal.left+goal.width/2-rect.left-rect.width/2,dy=goal.top+goal.height/2-rect.top-rect.height/2;
-  const edge={
-   right:[boardRect.right-rect.left+12,0],left:[boardRect.left-rect.right-12,0],
-   down:[0,boardRect.bottom-rect.top+12],up:[0,boardRect.top-rect.bottom-12]
-  }[bus[4]];
-  // Exit in the arrow direction, turn toward the station, then enter the bay.
-  const exitPoint=vip?[dx*.28,dy*.28-42]:edge;
-  const turnPoint=vip?[dx*.65,dy*.58-52]:[edge[0]+(dx-edge[0])*.45,edge[1]+(dy-edge[1])*.45];
-  const animation=ghost.animate([
-   {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
-   {transform:`translate(${exitPoint[0]}px,${exitPoint[1]}px) scale(.95)`,opacity:1,offset:.33},
-   {transform:`translate(${turnPoint[0]}px,${turnPoint[1]}px) scale(.77)`,opacity:1,offset:.68},
-   {transform:`translate(${dx}px,${dy}px) scale(.51)`,opacity:.12,offset:1}
-  ],{duration:860,easing:"cubic-bezier(.2,.7,.22,1)",fill:"forwards"});
-  animation.onfinish=()=>{ghost.remove();if(travelGhost===ghost)travelGhost=null};
-  travelDuration=860;
- }else{
-  const travel={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
-  button.style.setProperty("--travel",travel+"px");
-  button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
+  const ghost=button.cloneNode(true);
+  ghost.classList.add("travel-bus");
+  ghost.classList.remove("is-blocked","tutorial","blocked","depart-right","depart-left","depart-up","depart-down");
+  ghost.setAttribute("aria-hidden","true");ghost.tabIndex=-1;
+  ghost.style.cssText=`--bus:${ROUTES[bus[5]].color};position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;margin:0;pointer-events:none;transform-origin:center;z-index:500`;
+  document.body.append(ghost);travelGhost=ghost;destination.classList.add("receiving");
+  if(active3D){trafficWorld3D.moving.ghost=true;trafficWorld3D.schedule()}
+  else button.style.visibility="hidden";
+  const path=streetWaypoints(boardRect,rect,goal,bus[4],vip);
+  const frames=streetKeyframes(path,rect,bus[4],goal.width);
+  const length=path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);
+  travelDuration=vip?950:Math.round(Math.max(1050,Math.min(1650,720+length*.60)));
+  ghost.animate(frames,{duration:travelDuration,easing:"linear",fill:"forwards"});
+ }else if(!active3D){
+  const distance={right:boardRect.right-rect.left+18,left:rect.right-boardRect.left+18,down:boardRect.bottom-rect.top+18,up:rect.bottom-boardRect.top+18}[bus[4]];
+  button.style.setProperty("--travel",distance+"px");button.classList.add(vip?"vip-lift":"depart-"+bus[4]);
  }
- say(vip?"🚁 المروحية تنقل الحافلة إلى موقف VIP...":"🚌 الحافلة تتحرك إلى الموقف...");
+ say(vip?"🚁 المروحية تنقل الباص إلى موقف VIP...":"🚌 الباص يسير على الشارع إلى الموقف "+(slot+1)+"...");
  travelTimer=setTimeout(()=>{
   travelGhost?.remove();travelGhost=null;destination?.classList.remove("receiving");
   if(phase!=="play")return;
   remaining=remaining.filter(b=>b!==bus);
-  parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot:vip?-1:firstOpenBay()});
-  const arrivedFromTunnel=releaseTunnelWave();
+  parked.push({route:bus[5],need:busSeats(bus),capacity:busSeats(bus),vip,slot});
+  const emerged=releaseTunnelWave();
   if(vip){tools.vip--;assistSpent++;vipPicking=false;saveMeta()}
   moves++;moving=false;playSound("park");
-  say(arrivedFromTunnel?`🚇 وصلت الحافلة وخرج ${arrivedFromTunnel} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف.`);
+  say(emerged?`🚇 وصلت الحافلة وخرج ${emerged} باص من النفق!`:vip?`وصلت حافلة ${ROUTES[bus[5]].name} إلى موقف VIP.`:`🅿️ وصلت حافلة ${ROUTES[bus[5]].name} إلى الموقف ${slot+1}.`);
   render();scheduleBoarding();checkState();
  },travelDuration);
 }
@@ -2012,6 +2650,59 @@ function animateBoarding(group,bus,amount=1){
   animation.oncancel=()=>rider.remove();
  }
 }
+/* The bus physically leaves the bay once its passenger counter reaches zero.
+   This is visual state only; puzzle inventory and costs are unchanged. */
+const departingEffects=new Set();
+function clearDepartingEffects(){
+ for(const e of [...departingEffects]){
+  e.animation?.cancel();e.node?.remove();departingEffects.delete(e);
+ }
+}
+function departureStreetPath(source,bayRoad,edgeX){
+ const from={x:source.left+source.width/2,y:source.top+source.height/2};
+ const lane={x:from.x,y:bayRoad.top+bayRoad.height/2};
+ return [from,lane,{x:Math.max(from.x+20,edgeX),y:lane.y}];
+}
+function launchFilledBus(bus){
+ if(typeof document==="undefined")return;
+ const target=bus.vip?$("vipBay").closest(".vipbay"):[...$("bays").children][bus.slot];
+ const source=target?.querySelector?.(".bay-bus")||target;
+ const road=$("parkingRoad");
+ if(!source||!road||!source.getBoundingClientRect)return;
+ const reduce=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+ if(reduce||!document.body?.append)return;
+ const bounds=source.getBoundingClientRect(),lane=road.getBoundingClientRect();
+ if(!bounds.width||!bounds.height||!lane.width)return;
+ const w=Math.max(29,Math.min(58,bounds.width*1.3));
+ const h=Math.max(18,Math.min(31,bounds.height*1.3));
+ const origin={left:bounds.left+bounds.width/2-w/2,
+  top:bounds.top+bounds.height/2-h/2,width:w,height:h};
+ const route=ROUTES[bus.route],capacity=bus.capacity||CAPACITY;
+ const sprite=document.createElement("span");
+ sprite.className="bay-exit-sprite";
+ sprite.setAttribute("aria-label","حافلة "+route.name+" ممتلئة وتغادر عبر شارع الخروج");
+ sprite.setAttribute("aria-hidden","true");
+ sprite.style.cssText=`position:fixed;left:${origin.left}px;top:${origin.top}px;width:${w}px;height:${h}px;--bus:${route.color}`;
+ sprite.innerHTML=renderBusRoof(["departed",0,0,"h","right",bus.route,capacity]);
+ document.body.append(sprite);
+ if(!sprite.animate){sprite.remove();return}
+ const path=departureStreetPath(origin,lane,Math.max(window.innerWidth,lane.right)+w);
+ const length=path.slice(1).reduce((d,p,i)=>d+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);
+ const duration=Math.round(Math.max(750,Math.min(1750,420+length*.92)));
+  const frames=streetKeyframes(path,origin,"right",w).map((frame,index,all)=>({
+   ...frame,opacity:index===all.length-1?0:1
+  }));
+ const effect={node:sprite,animation:null};departingEffects.add(effect);
+ try{
+  const anim=sprite.animate(frames,{duration,delay:110,easing:"ease-in-out",fill:"forwards"});
+  effect.animation=anim;
+  const done=()=>{
+   sprite.remove();departingEffects.delete(effect);
+   if(phase==="play")checkState();
+  };
+  anim.onfinish=done;anim.oncancel=()=>{sprite.remove();departingEffects.delete(effect)};
+ }catch(e){departingEffects.delete(effect);sprite.remove()}
+}
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
  if(phase!=="play"||!waiting.length)return;
@@ -2026,7 +2717,7 @@ function scheduleBoarding(){
    const amount=Math.min(4,group.count,bus.need);
    animateBoarding(group,bus,amount);
    group.count-=amount;bus.need-=amount;boarding+=amount;
-   if(bus.need===0){parked.splice(parked.indexOf(bus),1);say(`غادرت حافلة ${ROUTES[bus.route].name} بعد اكتمال الركاب.`)}
+   if(bus.need===0){launchFilledBus(bus);parked.splice(parked.indexOf(bus),1);say(`🚌 اكتمل ركاب حافلة ${ROUTES[bus.route].name}، تسير الآن على شارع الخروج.`)}
   }
   waiting=waiting.filter(g=>g.count>0);
   if(boarding){boardingSoundCount++;if(boardingSoundCount%3===1)playSound("board")}
@@ -2036,7 +2727,7 @@ function scheduleBoarding(){
 function checkState(){
  if(phase!=="play")return;
  clearTimeout(jamTimer);
- if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length){
+ if(!waiting.length&&!remaining.length&&!parked.length&&!tunnelPending.length&&!departingEffects.size){
   phase="won";stopEmergencyClock();unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,stage+1));
   const stars=Math.max(1,3-Number(assistSpent>0)-Number(hintsTaken>0));
   bestStars[stage]=Math.max(bestStars[stage]||0,stars);
@@ -2253,6 +2944,7 @@ $("shop").onclick=()=>{
  showModal("🪙 متجر الأدوات","استبدل العملات المكتسبة بالفوز بأدوات إضافية. لا دفع مالي ولا إعلانات.","إغلاق المتجر",hideModal);
  $("shopPanel").classList.remove("hidden");updateShop();
 };
+$("coinPlus").onclick=()=>$("shop").click();
 $("buySort").onclick=()=>purchaseTool("sort");
 $("buyShuffle").onclick=()=>purchaseTool("shuffle");
 $("buyVip").onclick=()=>purchaseTool("vip");
@@ -2518,9 +3210,17 @@ class TrafficWebGLWorld {
   }
   for(const bus of this.buses){
    const active=this.moving&&this.moving.id===bus[0];
+   if(active&&this.moving.ghost)continue;
    const p=active?Math.min(1,(now-this.moving.start)/this.moving.duration):0;
    if(p>.94)continue;
-   const [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   let [x,y,z]=this.coordinates(bus,p,active?this.moving.vip:false);
+   const hit=this.blockBump?.id===bus[0]?(now-this.blockBump.start)/this.blockBump.duration:2;
+   if(hit>=0&&hit<=1){
+    const delta=Math.sin(Math.PI*hit)*this.blockBump.steps;
+    const dir=bus[4];
+    x+=dir==="right"?delta:dir==="left"?-delta:0;
+    z+=dir==="down"?delta:dir==="up"?-delta:0;
+   }
    const spawn=this.tunnelSpawn?.ids.has(bus[0])?Math.min(1,Math.max(0,(now-this.tunnelSpawn.start)/this.tunnelSpawn.duration)):1;
    this.vehicle(bus,x,y-(1-spawn)*.66,z);
   }
@@ -2557,13 +3257,13 @@ class TrafficWebGLWorld {
  }
  depart(bus,vip=false){this.moving={id:bus[0],vip,start:performance.now(),duration:860};this.schedule()}
  spawnTunnel(ids){this.tunnelSpawn={ids:new Set(ids),start:performance.now(),duration:650};this.schedule()}
- pulseBlock(id,obstacle=null){this.blockFlash={id,obstacle,until:performance.now()+650};this.schedule()}
+ pulseBlock(id,obstacle=null,steps=.22,duration=500){const now=performance.now();this.blockFlash={id,obstacle,until:now+duration};this.blockBump={id,start:now,duration,steps};this.schedule()}
  turnCamera(){this.angle=1-this.angle;this.schedule()}
  cycleZoom(){this.zoom=this.zoom===1?1.12:this.zoom===1.12?1.24:1;this.schedule();return this.zoom}
  schedule(){
   if(!this.active||this.scheduled)return;
   this.scheduled=true;
-  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
+  requestAnimationFrame(now=>{this.scheduled=false;this.draw(now);if((this.moving&&now<this.moving.start+this.moving.duration)||(this.blockFlash&&now<this.blockFlash.until)||(this.blockBump&&now<this.blockBump.start+this.blockBump.duration)||(this.tunnelSpawn&&now<this.tunnelSpawn.start+this.tunnelSpawn.duration))this.schedule()});
  }
  drawSoftware(){
   const ctx=this.ctx2d,canvas=this.canvas,m=this.mvp;
@@ -2655,8 +3355,8 @@ $("viewQuick").onclick=()=> $("viewModeToggle").onclick();
 
 /* Simple 3D mode, independent from progress, stars, and gameplay logic. */
 const VIEW_KEY="trafficTwistViewModeV1";
-let viewMode="3d";
-try{viewMode=localStorage.getItem(VIEW_KEY)==="flat"?"flat":"3d"}catch(e){}
+let viewMode=window.matchMedia?.("(max-width:660px)")?.matches?"flat":"3d";
+try{const stored=localStorage.getItem(VIEW_KEY);if(stored==="flat"||stored==="3d")viewMode=stored}catch(e){}
 function applyViewMode(mode){
  viewMode=mode==="flat"?"flat":"3d";
  const enabled=viewMode==="3d";
@@ -2738,6 +3438,30 @@ $("layoutToggle").onclick=()=>{
 applyVisualLayout(visualLayout);
 if(!resumeRun())start(unlocked);
 
+</script>
+<script>
+/* Compact UI is a view on the same 80-stage puzzle, not a new game mode. */
+(()=>{
+ const el=id=>document.getElementById(id), drawer=el("compactDrawer"), settings=el("compactSettings");
+ // Keep same controls and original handlers, but outside the hidden mobile footer.
+ document.body.appendChild(el("extrasMenu"));
+ const close=()=>{drawer.classList.add("hidden");settings.setAttribute("aria-expanded","false")};
+ const toggle=()=>{const opening=drawer.classList.contains("hidden");drawer.classList.toggle("hidden",!opening);settings.setAttribute("aria-expanded",String(opening))};
+ settings.addEventListener("click",toggle);
+ el("compactClose").addEventListener("click",close);
+ const use=(button,original)=>el(button).addEventListener("click",()=>{close();el(original).click()});
+ use("compactUndo","undo");use("compactRestart","restart");
+ use("compactSort","sortTool");use("compactMode","viewModeToggle");
+ use("compactSound","soundToggle");use("compactTheme","themeToggle");
+ use("compactMore","extrasToggle");
+ el("compactStage").addEventListener("click",()=>{close();el("stagePicker").click()});
+ el("hintBoost").addEventListener("click",()=>el("hint").click());
+ el("levelLabel").setAttribute("role","button");el("levelLabel").setAttribute("tabindex","0");
+ el("levelLabel").addEventListener("click",()=>el("stagePicker").click());
+ el("levelLabel").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el("stagePicker").click()}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){close();el("extrasMenu").classList.add("hidden")}});
+ document.addEventListener("pointerdown",e=>{if(!drawer.classList.contains("hidden")&&!drawer.contains(e.target)&&!settings.contains(e.target))close()});
+})();
 </script>
 </body>
 </html>

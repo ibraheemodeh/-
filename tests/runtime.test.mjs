@@ -56,7 +56,7 @@ function launch(initialCache=new Map()){
  };
  const context={
   document,localStorage,
-  window:{matchMedia:()=>({matches:true})},
+  window:{matchMedia:query=>({matches:query.includes("prefers-reduced-motion")})},
   setTimeout:(callback)=>{const item={callback,canceled:false};tasks.push(item);return item},
   clearTimeout:(item)=>{if(item)item.canceled=true},
   console
@@ -349,7 +349,7 @@ test("largest 9x9 challenge starts and renders thirty buses without overlap",()=
  game.start(60);
  assert.equal(game.state().remaining,30);
  assert.equal(document.getElementById("board").children.length,30);
- assert.match(document.getElementById("levelLabel").textContent,/61 \/ 80/);
+ assert.match(document.getElementById("levelLabel").textContent,/المستوى 61/);
  assert.match(document.getElementById("boardCount").textContent,/تحدي مزدحم/);
  assert.match(document.getElementById("board").style.backgroundSize,/11\.111/);
  assert.ok(game.moveSuggested(),"Hard challenge needs a legal path forward");
