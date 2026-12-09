@@ -2631,6 +2631,7 @@ function recordHistory(){
 }
 function undoMove(){
  if(phase!=="play"||moving||!history.length)return;
+ resetFeverFlow();
  clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);clearDepartingEffects();
  document.querySelectorAll(".flying-rider").forEach(el=>el.remove());
  travelGhost?.remove();travelGhost=null;
@@ -2652,48 +2653,163 @@ function showModal(title,body,action,callback,secondary){
  $("modalAction").focus?.();
 }
 function hideModal(){$("overlay").classList.add("hidden")}
-/* Lightweight reference conveyor: colored dots/figures follow the real
-   passenger queue order. Visual-only (no change to FIFO boarding or rules).
-   Limit SVG nodes to avoid heating mobile devices on 9x9 hard levels. */
-function renderFeverCrowd(){
- const total=waiting.reduce((n,g)=>n+g.count,0);
+/* Persistent U-shaped crowd. Riders board in real groups of four. Their empty
+   places travel to the populated end of the walkway; waiting[] owns all rules. */
+let feverFlow=null;
+function feverList(){
  const riders=[];
- for(const group of waiting){
-  const count=Math.min(group.count,Math.max(0,210-riders.length));
-  for(let i=0;i<count;i++)riders.push(group.route);
-  if(riders.length>=210)break;
- }
- const lanes=9,cols=Math.max(1,Math.ceil(riders.length/lanes));
- const path=t=>{
-  if(t<.24){const p=t/.24;return [116-10*Math.sin(Math.PI*p),-16+p*153]}
-  if(t<=.76){const p=(t-.24)/.52;return [120+360*p,137+50*Math.sin(Math.PI*p)]}
-  const p=(t-.76)/.24;return [483+9*Math.sin(Math.PI*p),137-p*155];
+ for(const group of waiting)for(let i=0;i<group.count;i++)riders.push({id:riders.length+1,route:group.route});
+ return riders;
+}
+function feverPath(t){
+ if(t<.24){const p=t/.24;return [116-10*Math.sin(Math.PI*p),-16+p*153]}
+ if(t<=.76){const p=(t-.24)/.52;return [120+360*p,137+50*Math.sin(Math.PI*p)]}
+ const p=(t-.76)/.24;return [483+9*Math.sin(Math.PI*p),137-p*155]
+}
+function feverPose(columns,index){
+ const col=Math.floor(index/8),lane=index%8,t=.5+(lane<4?-1:1)*.5*(col+.5)/columns;
+ const base=feverPath(t),f=feverPath(Math.min(.999,t+.003)),b=feverPath(Math.max(.001,t-.003));
+ const dx=f[0]-b[0],dy=f[1]-b[1],len=Math.hypot(dx,dy)||1,offset=(lane%4-1.5)*11.2;
+ return {x:base[0]-dy/len*offset,y:base[1]+dx/len*offset};
+}
+function feverArt(color){
+ return '<ellipse cx=".8" cy="6.5" rx="5.3" ry="2.7" fill="#364963" opacity=".26"/>'+
+ '<rect x="-5.2" y="-3.4" width="10.4" height="13" rx="4.6" fill="'+color+'" stroke="#334f69" stroke-opacity=".18" stroke-width=".7"/>'+
+ '<circle cx="0" cy="-6.4" r="5.6" fill="'+color+'" stroke="#fff" stroke-opacity=".36" stroke-width=".7"/>'+
+ '<ellipse cx="-1.7" cy="-7.5" rx="1.7" ry="1" fill="#fff" opacity=".6"/>';
+}
+function resetFeverFlow(){
+ if(feverFlow)feverFlow.token++;
+ feverFlow=null;
+ document.querySelectorAll(".flying-fever-rider").forEach(node=>node.remove());
+}
+function feverPosition(node,p){
+ node.setAttribute("transform","translate("+p.x.toFixed(2)+" "+p.y.toFixed(2)+")");
+}
+function feverCreate(flow,rider,index,from){
+ const node=document.createElementNS("http://www.w3.org/2000/svg","g");
+ node.setAttribute("class","fever-rider");node.setAttribute("data-rider",String(rider.id));
+ node.innerHTML=feverArt(ROUTES[rider.route].color);
+ feverPosition(node,from||flow.poses[index]);flow.layer.append(node);
+ flow.nodes.set(rider.id,node);return node;
+}
+function feverTween(flow,node,from,to,duration,token,done){
+ let origin=null;
+ const frame=now=>{
+  if(feverFlow!==flow||token!==flow.token)return;
+  if(origin===null)origin=now;
+  const t=Math.min(1,(now-origin)/duration),s=t*t*(3-2*t);
+  feverPosition(node,{x:from.x+(to.x-from.x)*s,y:from.y+(to.y-from.y)*s});
+  if(t<1)requestAnimationFrame(frame);else done();
  };
- let html='<defs><linearGradient id="feverRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#8e9eb5"/></linearGradient></defs>'+
- '<path d="M 86 -15 L 85 100 Q 76 208 195 220 Q 306 247 414 220 Q 525 208 514 99 L 514 -15" stroke="#748ca7" stroke-width="6" fill="none"/>'+
- '<path d="M 95 -15 L 97 98 Q 100 206 203 211 Q 298 239 406 211 Q 501 202 503 98 L 505 -15" stroke="#f7fcff" stroke-width="8" fill="none"/>'+
- '<path d="M 105 -15 L 106 96 Q 111 190 204 201 Q 306 222 403 201 Q 496 191 494 98 L 495 -15" stroke="#c5d3df" stroke-width="3" fill="none"/>';
- for(let i=0;i<riders.length;i++){
-  const col=Math.floor(i/lanes),lane=i%lanes,t=cols<=1?.5:(cols<18?.17+.66*col/(cols-1):col/(cols-1));
-  const base=path(t),ahead=path(Math.min(.999,t+.003)),behind=path(Math.max(.001,t-.003));
-  let dx=ahead[0]-behind[0],dy=ahead[1]-behind[1],length=Math.hypot(dx,dy)||1;
-  const normal=[-dy/length,dx/length],offset=(lane-(lanes-1)/2)*11.1;
-  const x=base[0]+normal[0]*offset+Math.sin(i*3.17)*1.3,y=base[1]+normal[1]*offset+Math.cos(i*2.31)*1.5;
-  const color=ROUTES[riders[i]].color;
-  // Stroke, highlight and shadows read as a 3D-toy crowd but are cheap SVG.
-  html+='<g class="fever-rider" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+
-    '<ellipse cx=".8" cy="6.5" rx="5.3" ry="2.7" fill="#364963" opacity=".26"/>'+
-    '<rect x="-5.2" y="-3.4" width="10.4" height="13" rx="4.6" fill="'+color+'" stroke="#334f69" stroke-opacity=".18" stroke-width=".7"/>'+
-    '<circle cx="0" cy="-6.4" r="5.6" fill="'+color+'" stroke="#fff" stroke-opacity=".36" stroke-width=".7"/>'+
-    '<ellipse cx="-1.7" cy="-7.5" rx="1.7" ry="1" fill="#fff" opacity=".6"/>'+
-    '</g>';
+ requestAnimationFrame(frame);
+}
+function renderFeverCrowd(){
+ const total=waiting.reduce((n,g)=>n+g.count,0),svg=$("passengerArc");
+ if(!feverFlow||feverFlow.svg!==svg){
+  const riders=feverList(),visible=Math.min(128,Math.max(8,Math.floor((riders.length-8)/8)*8));
+  const columns=Math.ceil(visible/8);
+  const slots=Array.from({length:columns*8},()=>riders.shift()||null);
+  // The road, centre and endpoints stay at precisely the same coordinates.
+  svg.innerHTML='<defs><linearGradient id="feverRim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#8e9eb5"/></linearGradient></defs>'+
+   '<path d="M 86 -15 L 85 100 Q 76 208 195 220 Q 306 247 414 220 Q 525 208 514 99 L 514 -15" stroke="#748ca7" stroke-width="6" fill="none"/>'+
+   '<path d="M 95 -15 L 97 98 Q 100 206 203 211 Q 298 239 406 211 Q 501 202 503 98 L 505 -15" stroke="#f7fcff" stroke-width="8" fill="none"/>'+
+   '<path d="M 105 -15 L 106 96 Q 111 190 204 201 Q 306 222 403 201 Q 496 191 494 98 L 495 -15" stroke="#c5d3df" stroke-width="3" fill="none"/>'+
+   '<g id="feverCrowdActors"></g>';
+  feverFlow={svg,layer:svg.querySelector("#feverCrowdActors"),slots,backlog:riders,columns,
+   poses:Array.from({length:columns*8},(_,i)=>feverPose(columns,i)),nodes:new Map(),token:0,active:false};
+  feverFlow.slots.forEach((rider,i)=>{if(rider)feverCreate(feverFlow,rider,i)});
  }
- $("passengerArc").innerHTML=html;
- $("passengerArc").setAttribute("aria-label",total+" راكب ينتظرون في الممر");
+ svg.setAttribute("aria-label",total+" راكب ينتظرون في الممر");
+ $("boardingGate").textContent=waiting[0]?"الدور: "+ROUTES[waiting[0].route].name+" · "+waiting[0].count+" راكب":"اكتمل الصعود ✓";
+ $("queuePeek").innerHTML=waiting.slice(0,3).map((g,i)=>{
+  const route=ROUTES[g.route];
+  return '<span class="queue-peek-group '+(i===0?'is-next':'')+'" style="--route:'+route.color+'" title="'+route.name+': '+g.count+' ركاب"><b class="queue-peek-dot"></b>'+g.count+'</span>';
+ }).join("");
+}
+function feverFly(flow,node,route,target,index){
+ if(!node)return;
+ const bounds=node.getBoundingClientRect(),scene=flow.svg.getBoundingClientRect(),bay=target?.getBoundingClientRect();
+ if(!bounds.width||!bay?.width)return;
+ const x=bounds.left+bounds.width/2,y=bounds.top+bounds.height/2;
+ const toX=bay.left+bay.width/2,toY=bay.top+bay.height/2;
+ const size=Math.max(12,Math.min(22,bounds.width*1.9));
+ const clone=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ clone.setAttribute("viewBox","-10 -15 20 32");clone.setAttribute("aria-hidden","true");
+ clone.setAttribute("class","flying-fever-rider");clone.innerHTML=feverArt(ROUTES[route].color);
+ clone.style.cssText="position:fixed;pointer-events:none;z-index:550;overflow:visible;left:"+(x-size/2)+"px;top:"+(y-size*.7)+"px;width:"+size+"px;height:"+(size*1.6)+"px";
+ document.body.append(clone);
+ const dx=toX-x,dy=toY-y,exitY=Math.max(y+17,scene.bottom+7)-y;
+ if(!clone.animate){clone.remove();return}
+ const a=clone.animate([
+  {transform:"translate(0,0) scale(1)",opacity:1,offset:0},
+  {transform:"translate("+(dx*.12)+"px,"+exitY+"px) scale(.98)",opacity:1,offset:.57},
+  {transform:"translate("+dx+"px,"+dy+"px) scale(.55)",opacity:0,offset:1}
+ ],{duration:560+index*55,easing:"cubic-bezier(.35,.12,.28,1)",fill:"forwards"});
+ a.onfinish=()=>clone.remove();a.oncancel=()=>clone.remove();
+}
+function animateFeverBoarding(group,bus,amount){
+ const flow=feverFlow;
+ if(!flow||flow.active||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return false;
+ const front=flow.slots.slice(0,8).map((rider,index)=>({rider,index}))
+  .filter(item=>item.rider).sort((a,b)=>a.rider.id-b.rider.id).slice(0,amount);
+ if(front.length!==amount)return false;
+ flow.active=true;const token=++flow.token;
+ const target=bus.vip?$("vipBay"):[...$("bays").children][bus.slot];
+ const channels=front.map(item=>item.index%8);
+ front.forEach(({rider,index},i)=>{
+  const node=flow.nodes.get(rider.id);
+  feverFly(flow,node,rider.route,target,i);
+  node?.remove();flow.nodes.delete(rider.id);flow.slots[index]=null;
+ });
+ const done=()=>{
+  if(feverFlow!==flow||token!==flow.token)return;
+  flow.active=false;
+  if(phase==="play"&&!manualPause)scheduleBoarding();
+ };
+ const refill=()=>{
+  if(feverFlow!==flow||token!==flow.token)return;
+  const entering=[];
+  channels.forEach(channel=>{
+   const pos=(flow.columns-1)*8+channel;
+   if(flow.slots[pos]===null&&flow.backlog.length){
+    const rider=flow.backlog.shift(),end=flow.poses[pos];
+    const outside={x:end.x+(channel<4?-25:25),y:end.y-31};
+    flow.slots[pos]=rider;entering.push({node:feverCreate(flow,rider,pos,outside),outside,end});
+   }
+  });
+  if(!entering.length){done();return}
+  let count=0;
+  entering.forEach(entry=>feverTween(flow,entry.node,entry.outside,entry.end,270,token,()=>{
+   if(++count===entering.length)done();
+  }));
+ };
+ const step=column=>{
+  if(feverFlow!==flow||token!==flow.token)return;
+  if(column>=flow.columns-1){refill();return}
+  const changes=[];
+  channels.forEach(channel=>{
+   const dest=column*8+channel,src=(column+1)*8+channel;
+   if(!flow.slots[dest]&&flow.slots[src]){
+    const rider=flow.slots[src],node=flow.nodes.get(rider.id);
+    if(node)changes.push({dest,src,rider,node});
+   }
+  });
+  if(!changes.length){step(column+1);return}
+  let finished=0;
+  changes.forEach(move=>feverTween(flow,move.node,flow.poses[move.src],flow.poses[move.dest],
+   Math.max(45,Math.min(110,880/flow.columns)),token,()=>{
+    flow.slots[move.dest]=move.rider;flow.slots[move.src]=null;
+    if(++finished===changes.length)requestAnimationFrame(()=>step(column+1));
+   }));
+ };
+ setTimeout(()=>step(0),600);
+ return true;
 }
 
 function renderPassengerArc(){
  if(document.body?.dataset?.design==="fever"&&document.body?.dataset?.layout==="arcade"){renderFeverCrowd();return}
+ if(feverFlow)resetFeverFlow();
  // Draw an illustrative crowd without hundreds of DOM/SVG people on low-end phones;
  // the exact queue is still retained for boarding, calculations and the HUD.
  const visible=waiting.flatMap(group=>Array.from({length:group.count},()=>group.route)).slice(0,document.body?.dataset?.layout==="arcade"?23:160);
@@ -3014,6 +3130,7 @@ function releaseTunnelWave(){
 }
 
 function start(index){
+ resetFeverFlow();
  clearTimeout(boardingTimer);clearTimeout(jamTimer);clearTimeout(travelTimer);stopEmergencyClock();travelGhost?.remove();travelGhost=null;clearDepartingEffects();moving=false;
  if(trafficWorld3D){trafficWorld3D.moving=null;trafficWorld3D.blockBump=null;trafficWorld3D.schedule()}
  stage=index;manualPause=false;
@@ -3163,6 +3280,7 @@ function dispatch(bus,button){
  },travelDuration);
 }
 function animateBoarding(group,bus,amount=1){
+ if(document.body?.dataset?.design==="fever"&&document.body?.dataset?.layout==="arcade"&&animateFeverBoarding(group,bus,amount))return;
  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
  const position=waiting.indexOf(group);
  const riderOffset=waiting.slice(0,position).reduce((total,g)=>total+g.count,0);
@@ -3250,7 +3368,7 @@ function launchFilledBus(bus){
 }
 function scheduleBoarding(){
  clearTimeout(boardingTimer);
- if(manualPause||phase!=="play"||!frontBoardingBus())return;
+ if(feverFlow?.active||manualPause||phase!=="play"||!frontBoardingBus())return;
  boardingTimer=setTimeout(()=>{
   if(phase!=="play"||manualPause)return;
   const group=waiting[0],bus=frontBoardingBus();
@@ -3267,7 +3385,8 @@ function scheduleBoarding(){
   }
   boardingSoundCount++;
   if(boardingSoundCount%3===1)playSound("board");
-  render();checkState();scheduleBoarding();
+  render();checkState();
+  if(!feverFlow?.active)scheduleBoarding();
  },150);
 }
 function checkState(){
@@ -3422,7 +3541,7 @@ function sortQueue(){
  if(stage<1||tools.sort<1||phase!=="play"||moving)return;
  const index=usefulSortIndex();
  if(index<0){say("لا توجد مجموعة خلف الطابور يمكن تقديمها إلى موقف جاهز الآن. لم تُستهلك الأداة.");return}
- recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();
+ recordHistory();const [group]=waiting.splice(index,1);waiting.unshift(group);tools.sort--;assistSpent++;saveMeta();resetFeverFlow();
  playSound("tool");say(`تقدمت مجموعة ${ROUTES[group.route].name} للصعود.`);render();scheduleBoarding();checkState();
 }
 function shuffleBuses(){
