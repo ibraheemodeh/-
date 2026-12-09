@@ -4171,6 +4171,7 @@ const LAYOUT_KEY="trafficTwistArcadeLayoutV1";
 let visualLayout="arcade";
 try{visualLayout=localStorage.getItem(LAYOUT_KEY)==="classic"?"classic":"arcade"}catch(e){}
 function applyVisualLayout(mode){
+ const interruptedFlow=!!feverFlow?.active;
  visualLayout=mode==="classic"?"classic":"arcade";
  document.body.setAttribute("data-layout",visualLayout);
  const arcade=visualLayout==="arcade";
@@ -4179,6 +4180,7 @@ function applyVisualLayout(mode){
  $("layoutToggle").setAttribute("aria-label",arcade?"العودة إلى تصميم الواجهة السابق":"تفعيل الواجهة الجديدة");
  if(trafficWorld3D?.active)trafficWorld3D.schedule();
  renderPassengerArc();
+ if(interruptedFlow&&phase==="play"&&!manualPause)scheduleBoarding();
 }
 $("layoutToggle").onclick=()=>{
  applyVisualLayout(visualLayout==="arcade"?"classic":"arcade");
@@ -4211,7 +4213,7 @@ if(!resumeRun())start(unlocked);
  el("fever3d").addEventListener("click",()=>el("viewModeToggle").click());
  use("compactHint","hint");use("compactExtraBay","slotTool");
  const DESIGN_KEY="trafficTwistDesignV3";
- const applyDesign=mode=>{document.body.dataset.design=mode==="city"?"city":"fever";renderPassengerArc();};
+ const applyDesign=mode=>{const interruptedFlow=!!feverFlow?.active;document.body.dataset.design=mode==="city"?"city":"fever";renderPassengerArc();if(interruptedFlow&&phase==="play"&&!manualPause)scheduleBoarding();};
  let selected="fever";
  try{if(localStorage.getItem(DESIGN_KEY)==="city")selected="city"}catch(e){}
  applyDesign(selected);
